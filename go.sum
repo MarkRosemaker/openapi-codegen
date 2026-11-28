@@ -12,12 +12,12 @@ github.com/MarkRosemaker/openapi v0.0.0-20261128050245-8a974b6ad980 h1:ZnOh7rdwd
 github.com/MarkRosemaker/openapi v0.0.0-20261128050245-8a974b6ad980/go.mod h1:dcKCBsYfBM8IuhNcjRwViyq3lZpE0kOZ+yuEuDEaiR8=
 github.com/MarkRosemaker/openapi-compare v0.0.0-20261128050333-4849e5e21068 h1:XRY7IOL8GYJPd2g4K+RcbKiFNFmuatbn8D9OGe0vC40=
 github.com/MarkRosemaker/openapi-compare v0.0.0-20261128050333-4849e5e21068/go.mod h1:/UmvYqpwggOSp+LJD8KsIERmjD0XlMMlAKaJVfgMZ4o=
-github.com/MarkRosemaker/openapi-compress v0.0.0-20261128050602-1beac7bd80fc h1:D0MkJVoUyhsoZQQuvf+hf7yjMUdrU8D3VZ36/NN/vJU=
-github.com/MarkRosemaker/openapi-compress v0.0.0-20261128050602-1beac7bd80fc/go.mod h1:qZcD8RktnXd5VNoKRDrJwmxvRKq6dG36Q871rRqUe4M=
+github.com/MarkRosemaker/openapi-compress v0.0.0-20261128170429-52b6da0e4f72 h1:6dwBW1XY7VqB6VN3dzT84qzs+B1CCLuA9qL+NXxIO+k=
+github.com/MarkRosemaker/openapi-compress v0.0.0-20261128170429-52b6da0e4f72/go.mod h1:5oGed0AjZLmXnHZ4YOTDBFvyG8BJYd40ekKBnDK9Wok=
 github.com/MarkRosemaker/openapi-edit v0.0.0-20261128050334-47249ca2ca57 h1:nNQqUH2bmezIs5mER8xp0G9wvH/UX45YVHV7orhczT4=
 github.com/MarkRosemaker/openapi-edit v0.0.0-20261128050334-47249ca2ca57/go.mod h1:XYHPa62TcJntpdFl3en3/YS/7EbYtwASGDLEKfZVDNg=
-github.com/MarkRosemaker/openapi-enrich v0.0.0-20261128050526-5fce61f2e1dc h1:vs0RIOPDhWabwbSn4VkL8FZ+A8mf7HJbBZd2BDQSoL4=
-github.com/MarkRosemaker/openapi-enrich v0.0.0-20261128050526-5fce61f2e1dc/go.mod h1:w9YxEYG9oPCctlqCVB/PEZLDvbS8ZNN8Zqp0yyPi8UE=
+github.com/MarkRosemaker/openapi-enrich v0.0.0-20261128152615-f14f1f08d0fc h1:Szj+KI0T7PzBLSQ7UVBc4k6WFdU6vMexahwK7FpTzVk=
+github.com/MarkRosemaker/openapi-enrich v0.0.0-20261128152615-f14f1f08d0fc/go.mod h1:w9YxEYG9oPCctlqCVB/PEZLDvbS8ZNN8Zqp0yyPi8UE=
 github.com/MarkRosemaker/openapi-flatten v0.0.0-20261128050333-e8da22a00ef4 h1:bdFeYd8qYulsQ2WHAfJuQI6bzU8usIW70n2hNSfUI9A=
 github.com/MarkRosemaker/openapi-flatten v0.0.0-20261128050333-e8da22a00ef4/go.mod h1:RHFooYMxCwAIDbeK2QZ2/w/8Q6kDWCrOXJYamUmQanU=
 github.com/MarkRosemaker/openapi-merge v0.0.0-20261128050333-f71d0dc0b72c h1:BBXgWzVwB8zucpebviQX+0vCzr07tSxcqbrV/RFvvGE=
