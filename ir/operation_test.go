@@ -188,6 +188,23 @@ func TestFromOperation_JSONPreferredOverRawBytes(t *testing.T) {
 	}
 }
 
+// TestFromOperation_PluralInitialismName: an operation ID that writes a plural initialism as Go does keeps it, and one
+// that writes it as a word gets it, both ListAPIs, not ListApIs.
+func TestFromOperation_PluralInitialismName(t *testing.T) {
+	for _, id := range []string{"ListAPIs", "listApis", "list_apis"} {
+		op := &openapi.Operation{OperationID: id, Responses: openapi.OperationResponses{}} //nolint:exhaustive
+
+		got, err := ir.FromOperation("/apis", nil, "GET", op, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if got.Name != "ListAPIs" {
+			t.Errorf("%s: Name = %q, want ListAPIs", id, got.Name)
+		}
+	}
+}
+
 func TestFromOperation_PathParam(t *testing.T) {
 	params := openapi.ParameterList{
 		makeParam("petId", openapi.ParameterLocationPath, true, &openapi.Schema{Type: openapi.TypeInteger}),
