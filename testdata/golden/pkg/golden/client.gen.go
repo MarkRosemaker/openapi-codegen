@@ -83,7 +83,7 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 // An XML response is decoded with encoding/xml into the type its schema says: the root element, an attribute, child elements, a list whose items stand side by side, a wrapped list, and the elements only an error answer holds, which may be left out.
 //
 //	GET /statements
-func (c *Client) GetStatement(ctx context.Context, params *GetStatementParams) (*FlexStatementResponse, error) {
+func (c *Client) GetStatement(ctx context.Context, params *GetStatementParams) (*Statement, error) {
 	u := c.baseURL.JoinPath("statements")
 	if params != nil {
 		q := make(url.Values, 1)
@@ -115,18 +115,76 @@ func (c *Client) GetStatement(ctx context.Context, params *GetStatementParams) (
 
 	switch rsp.StatusCode {
 	case http.StatusOK:
-		// OK
+		// The report as CSV, or, while it is being made, XML that says so: the method returns a struct named after the response, of a field for each, of which the one the answer came in is set.
+		var out Statement
+
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "text/xml":
-			var out FlexStatementResponse
-			if err := xml.NewDecoder(rsp.Body).Decode(&out); err != nil {
+		case "text/plain":
+			b, err := io.ReadAll(rsp.Body)
+			if err != nil {
 				return nil, api.WrapDecodingError(rsp, err)
 			}
 
-			return &out, nil
+			out.Text = string(b)
+		case "text/xml":
+			if err := xml.NewDecoder(rsp.Body).Decode(&out.FlexStatementResponse); err != nil {
+				return nil, api.WrapDecodingError(rsp, err)
+			}
 		default:
 			return nil, api.NewErrUnknownContentType(rsp)
 		}
+
+		return &out, nil
+	default:
+		return nil, api.NewErrUnknownStatusCode(rsp)
+	}
+}
+
+// One success that comes in JSON or as CSV: the method returns a struct of a field for each, named after the operation as the response is inline, of which the one the answer came in is set.
+//
+//	GET /exports
+func (c *Client) GetExport(ctx context.Context) (*GetExportOk, error) {
+	u := c.baseURL.JoinPath("exports")
+	req := (&http.Request{
+		Header: http.Header{
+			"User-Agent": []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, err := c.cli.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// The export, as a link to it or as CSV
+		var out GetExportOk
+
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			if err := json.UnmarshalRead(rsp.Body, &out.Link, jsonOpts); err != nil {
+				return nil, api.WrapDecodingError(rsp, err)
+			}
+		case "text/csv":
+			b, err := io.ReadAll(rsp.Body)
+			if err != nil {
+				return nil, api.WrapDecodingError(rsp, err)
+			}
+
+			out.Text = string(b)
+		default:
+			return nil, api.NewErrUnknownContentType(rsp)
+		}
+
+		return &out, nil
 	default:
 		return nil, api.NewErrUnknownStatusCode(rsp)
 	}

@@ -35,19 +35,74 @@
 				{
 					"statusCode": "200",
 					"goConstant": "http.StatusOK",
-					"description": "OK",
-					"contentType": "text/xml",
+					"description": "The report as CSV, or, while it is being made, XML that says so: the method returns a struct named after the response, of a field for each, of which the one the answer came in is set.",
 					"goType": {
-						"name": "FlexStatementResponse"
+						"name": "Statement"
 					},
 					"isSuccess": true,
-					"isXML": true
+					"answer": {
+						"name": "Statement",
+						"description": "The report as CSV, or, while it is being made, XML that says so: the method returns a struct named after the response, of a field for each, of which the one the answer came in is set.",
+						"variants": [
+							{
+								"contentType": "text/plain",
+								"field": "Text"
+							},
+							{
+								"contentType": "text/xml",
+								"field": "FlexStatementResponse",
+								"goType": {
+									"name": "FlexStatementResponse"
+								},
+								"isXML": true
+							}
+						]
+					}
 				}
 			],
 			"successReturn": {
-				"name": "FlexStatementResponse"
-			},
-			"xmlSuccess": true
+				"name": "Statement"
+			}
+		},
+		{
+			"name": "GetExport",
+			"description": "One success that comes in JSON or as CSV: the method returns a struct of a field for each, named after the operation as the response is inline, of which the one the answer came in is set.",
+			"method": "GET",
+			"pathTemplate": "/exports",
+			"joinPathArgs": [
+				"\"exports\""
+			],
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "The export, as a link to it or as CSV",
+					"goType": {
+						"name": "GetExportOk"
+					},
+					"isSuccess": true,
+					"answer": {
+						"name": "GetExportOk",
+						"description": "The export, as a link to it or as CSV",
+						"variants": [
+							{
+								"contentType": "application/json",
+								"field": "Link",
+								"goType": {
+									"name": "Link"
+								}
+							},
+							{
+								"contentType": "text/csv",
+								"field": "Text"
+							}
+						]
+					}
+				}
+			],
+			"successReturn": {
+				"name": "GetExportOk"
+			}
 		},
 		{
 			"name": "GetPage",
@@ -1490,6 +1545,43 @@
 					"goConstant": "http.StatusNoContent",
 					"description": "ok",
 					"isSuccess": true
+				}
+			]
+		}
+	],
+	"answers": [
+		{
+			"name": "Statement",
+			"description": "The report as CSV, or, while it is being made, XML that says so: the method returns a struct named after the response, of a field for each, of which the one the answer came in is set.",
+			"variants": [
+				{
+					"contentType": "text/plain",
+					"field": "Text"
+				},
+				{
+					"contentType": "text/xml",
+					"field": "FlexStatementResponse",
+					"goType": {
+						"name": "FlexStatementResponse"
+					},
+					"isXML": true
+				}
+			]
+		},
+		{
+			"name": "GetExportOk",
+			"description": "The export, as a link to it or as CSV",
+			"variants": [
+				{
+					"contentType": "application/json",
+					"field": "Link",
+					"goType": {
+						"name": "Link"
+					}
+				},
+				{
+					"contentType": "text/csv",
+					"field": "Text"
 				}
 			]
 		}

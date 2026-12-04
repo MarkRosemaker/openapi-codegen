@@ -10,6 +10,7 @@
  * Usage:
  *   import './api.js';        // or <script src="api.js"></script>
  *   const result = await window.API.getStatement();
+ *   const result = await window.API.getExport();
  *   const result = await window.API.getPage(pageID);
  *   const result = await window.API.search();
  *   const result = await window.API.getTrial(id);
@@ -121,6 +122,10 @@ window.API = {
             operationId: "GetStatement",
         });
     },
+    // GET /exports
+    getExport: () => apiFetch("/exports", {
+        operationId: "GetExport",
+    }),
     // GET /pages/{id}
     // Retrieve a page
     getPage: (pageID) => apiFetch(`/pages/${pageID}`, {

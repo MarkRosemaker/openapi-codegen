@@ -1,7 +1,8 @@
 // This file is written by hand, not by the generator.
 //
 // It pins what the client decodes from an XML response: the attribute, the child elements, a list whose items stand
-// side by side and one wrapped in an element of its own, and the elements only an error answer holds.
+// side by side and one wrapped in an element of its own, and the elements only an error answer holds. The statement
+// comes as XML or as CSV, so the XML is the field of it that is set.
 
 package golden
 
@@ -68,8 +69,13 @@ func TestGetStatement_XML(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if !reflect.DeepEqual(*got, tc.want) {
-				t.Errorf("got %+v, want %+v", *got, tc.want)
+			// the statement's XML, not its CSV
+			if got.FlexStatementResponse == nil || got.Text != "" {
+				t.Fatalf("got %+v, want the XML alone", *got)
+			}
+
+			if !reflect.DeepEqual(*got.FlexStatementResponse, tc.want) {
+				t.Errorf("got %+v, want %+v", *got.FlexStatementResponse, tc.want)
 			}
 		})
 	}
