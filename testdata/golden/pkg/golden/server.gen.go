@@ -24,7 +24,8 @@ import (
 
 // Service defines the operations the server must implement.
 type Service interface {
-	GetStatement(ctx context.Context, params *GetStatementParams) (*FlexStatementResponse, error)
+	GetStatement(ctx context.Context, params *GetStatementParams) (*Statement, error)
+	GetExport(ctx context.Context) (*GetExportOk, error)
 	GetPage(ctx context.Context, pageID string) (*Page, error)
 	Search(ctx context.Context, body PropertyFilter) (PageOrPartials, error)
 	GetTrial(ctx context.Context, id string) (*Trial, error)
@@ -90,13 +91,75 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 				return
 			}
 
-			w.Header().Set("Content-Type", "text/xml")
-			w.WriteHeader(http.StatusOK)
+			switch {
+			case res.FlexStatementResponse != nil:
+				w.Header().Set("Content-Type", "text/xml")
+				w.WriteHeader(http.StatusOK)
 
-			if err := xml.NewEncoder(w).Encode(res); err != nil {
-				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
-				http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+				if err := xml.NewEncoder(w).Encode(res.FlexStatementResponse); err != nil {
+					l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+					return
+				}
+			default:
+				w.Header().Set("Content-Type", "text/plain")
+				w.WriteHeader(http.StatusOK)
+
+				if _, err := io.WriteString(w, res.Text); err != nil {
+					l.ErrorContext(ctx, "write error", slog.String("error", err.Error()))
+					return
+				}
+			}
+
+			l.DebugContext(ctx, "success")
+		})
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/exports")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "GetExport"))
+
+		mux.HandleFunc(fmt.Sprintf("GET %s", path), func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			res, err := svc.GetExport(ctx)
+			if err != nil {
+				sErr, ok := errors.AsType[*server.Error](err)
+				if !ok {
+					l.ErrorContext(ctx, "Internal Server Error", slog.String("error", err.Error()))
+					http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+					return
+				}
+
+				l.DebugContext(ctx, "graceful error", slog.String("error", err.Error()))
+
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(sErr.Code)
+
+				if err := json.MarshalWrite(w, err); err != nil {
+					l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+					http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+				}
 				return
+			}
+
+			switch {
+			case res.Link != nil:
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusOK)
+
+				if err := json.MarshalWrite(w, res.Link, jsonOptsResponse); err != nil {
+					l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+					return
+				}
+			default:
+				w.Header().Set("Content-Type", "text/csv")
+				w.WriteHeader(http.StatusOK)
+
+				if _, err := io.WriteString(w, res.Text); err != nil {
+					l.ErrorContext(ctx, "write error", slog.String("error", err.Error()))
+					return
+				}
 			}
 
 			l.DebugContext(ctx, "success")

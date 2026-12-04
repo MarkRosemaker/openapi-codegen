@@ -207,6 +207,13 @@ How the specification maps onto Go:
   `xml` objects say: `,attr` for an attribute, `wrapper>item` for a wrapped
   list, and `omitempty` where the member is optional. The server writes such a
   body with `encoding/xml`.
+- **A success in several content types** — a success response that declares
+  more than one content type with a schema, of JSON, XML and at most one kind
+  of text, returns a struct of a field for each: the decoded body by pointer,
+  named after its type, and text as `Text`. The field of the content type the
+  answer came in is set. The struct is named after the response where it is a
+  component, else after the operation, as `GetExportOk`. The server writes the
+  field that is set, text if no other is.
 - **Paging** — an operation whose list is paged through by cursor also gets
   `XPages`, which yields each page, and `XAll`, which yields every item, each
   fetching the next page as the one before is used up, and stopping when the

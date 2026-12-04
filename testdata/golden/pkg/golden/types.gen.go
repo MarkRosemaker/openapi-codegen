@@ -190,6 +190,22 @@ type QueryStylesParams struct {
 	Ratio float32
 }
 
+// Statement comes in one of several content types, and the field of the one it came in is set.
+//
+// The report as CSV, or, while it is being made, XML that says so: the method returns a struct named after the response, of a field for each, of which the one the answer came in is set.
+type Statement struct {
+	Text                  string                 // text/plain
+	FlexStatementResponse *FlexStatementResponse // text/xml
+}
+
+// GetExportOk comes in one of several content types, and the field of the one it came in is set.
+//
+// The export, as a link to it or as CSV
+type GetExportOk struct {
+	Link *Link  // application/json
+	Text string // text/csv
+}
+
 // Its account adds to an Account a member the Account declares already, as a correction of its type: the later part's definition wins, and the member stays required.
 type AccountHolder struct {
 	Account AccountHolderAccount `json:"account,omitzero"`
