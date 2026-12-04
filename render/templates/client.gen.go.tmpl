@@ -495,19 +495,9 @@ func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}}
 			{{ end -}}
 			{{- else if .IsJSONLD }}
 			{{- $out := .GoType }}{{ if and .IsSuccess $op.SuccessReturn }}{{ $out = $op.SuccessReturn }}{{ end }}
-			{{- /* the page itself is read, and what its JSON-LD holds decoded */}}
-			page, err := io.ReadAll(rsp.Body)
-			if err != nil {
-				return {{if $op.SuccessReturn}}nil, {{end}}api.WrapDecodingError(rsp, err)
-			}
-
-			ld, err := jsonld.Extract(page)
-			if err != nil {
-				return {{if $op.SuccessReturn}}nil, {{end}}{{ if $.Debug }}c.failed(ia, api.WrapDecodingError(rsp, err)){{ else }}api.WrapDecodingError(rsp, err){{ end }}
-			}
-
+			{{- /* each item of the page's JSON-LD decoded where it stands, as the page is read */}}
 			var out {{ $out }}
-			if err := json.Unmarshal(ld, &out, jsonOpts); err != nil {
+			if err := jsonld.DecodeAll(rsp.Body, &out, jsonOpts); err != nil {
 				return {{if $op.SuccessReturn}}nil, {{end}}{{ if $.Debug }}c.failed(ia, api.WrapDecodingError(rsp, err)){{ else }}api.WrapDecodingError(rsp, err){{ end }}
 			}
 

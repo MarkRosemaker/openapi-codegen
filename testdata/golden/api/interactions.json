@@ -322,7 +322,7 @@
 			"header": {
 				"Content-Type": "text/html; charset=utf-8"
 			},
-			"body": "<!DOCTYPE html><html><head><script type=\"application/ld+json\">{\"@type\":\"ProfilePage\"}</script></head><body><script type=\"application/ld+json\">{\"@type\":\"VideoObject\",\"name\":\"A walk\"}</script></body></html>"
+			"body": "<!DOCTYPE html><html><head><script type=\"application/ld+json\">{\"@type\":\"ProfilePage\",\"mainEntity\":{\"name\":\"Alice\"}}</script></head><body><script type=\"application/ld+json\">{\"@type\":\"VideoObject\",\"name\":\"A walk\"}</script></body></html>"
 		}
 	}
 ]

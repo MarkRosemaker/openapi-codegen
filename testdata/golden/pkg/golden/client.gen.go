@@ -169,18 +169,8 @@ func (c *Client) GetProfile(ctx context.Context) (LinkedData, error) {
 		// The profile page
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "text/html":
-			page, err := io.ReadAll(rsp.Body)
-			if err != nil {
-				return nil, api.WrapDecodingError(rsp, err)
-			}
-
-			ld, err := jsonld.Extract(page)
-			if err != nil {
-				return nil, api.WrapDecodingError(rsp, err)
-			}
-
 			var out LinkedData
-			if err := json.Unmarshal(ld, &out, jsonOpts); err != nil {
+			if err := jsonld.DecodeAll(rsp.Body, &out, jsonOpts); err != nil {
 				return nil, api.WrapDecodingError(rsp, err)
 			}
 
