@@ -143,10 +143,12 @@ func handWritten(path string) bool {
 	}
 }
 
+// compareFs walks both filesystems from ".", the root of any afero filesystem: a MemMapFs, since afero 1.16, takes ""
+// for no file at all.
 func compareFs(t *testing.T, expected, actual afero.Fs) {
 	t.Helper()
 
-	if err := afero.Walk(expected, "", func(path string, info fs.FileInfo, err error) error {
+	if err := afero.Walk(expected, ".", func(path string, info fs.FileInfo, err error) error {
 		if err != nil || info.IsDir() {
 			return err
 		}
@@ -172,7 +174,7 @@ func compareFs(t *testing.T, expected, actual afero.Fs) {
 		t.Fatal(err)
 	}
 
-	if err := afero.Walk(actual, "", func(path string, info fs.FileInfo, err error) error {
+	if err := afero.Walk(actual, ".", func(path string, info fs.FileInfo, err error) error {
 		if err != nil || info.IsDir() {
 			return err
 		}
