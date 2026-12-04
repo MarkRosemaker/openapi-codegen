@@ -22,6 +22,7 @@ import (
 
 	"cloud.google.com/go/civil"
 	"github.com/go-api-libs/api"
+	"github.com/go-api-libs/api/jsonld"
 	"github.com/go-api-libs/api/paging"
 )
 
@@ -135,6 +136,58 @@ func (c *Client) GetStatement(ctx context.Context, params *GetStatementParams) (
 		}
 
 		return &out, nil
+	default:
+		return nil, api.NewErrUnknownStatusCode(rsp)
+	}
+}
+
+// An HTML page whose schema is that of the JSON-LD it carries, as x-json-ld marks it: the client decodes that data from the page.
+//
+//	GET /profile
+func (c *Client) GetProfile(ctx context.Context) (LinkedData, error) {
+	u := c.baseURL.JoinPath("profile")
+	req := (&http.Request{
+		Header: http.Header{
+			"User-Agent": []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, err := c.cli.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// The profile page
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "text/html":
+			page, err := io.ReadAll(rsp.Body)
+			if err != nil {
+				return nil, api.WrapDecodingError(rsp, err)
+			}
+
+			ld, err := jsonld.Extract(page)
+			if err != nil {
+				return nil, api.WrapDecodingError(rsp, err)
+			}
+
+			var out LinkedData
+			if err := json.Unmarshal(ld, &out, jsonOpts); err != nil {
+				return nil, api.WrapDecodingError(rsp, err)
+			}
+
+			return out, nil
+		default:
+			return nil, api.NewErrUnknownContentType(rsp)
+		}
 	default:
 		return nil, api.NewErrUnknownStatusCode(rsp)
 	}

@@ -1225,6 +1225,9 @@ type Link struct {
 	URL string `json:"url"`
 }
 
+// What a page's JSON-LD elements hold.
+type LinkedData []Thing
+
 // ListEntriesOk defines a model
 type ListEntriesOk struct {
 	Results    Entries   `json:"results"`
@@ -2872,6 +2875,12 @@ func (v *Tags) MarshalJSONTo(enc *jsontext.Encoder) error {
 	}
 
 	return enc.WriteToken(jsontext.Null)
+}
+
+// A schema.org thing, as a JSON-LD element holds it.
+type Thing struct {
+	Type string `json:"@type"`
+	Name string `json:"name,omitzero"`
 }
 
 // A date that may be null is no pointer, since the zero date says what null does; a number that may be null is, since its zero is a number of its own.

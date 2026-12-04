@@ -29,6 +29,23 @@
         }
       }
     },
+    "/profile": {
+      "get": {
+        "operationId": "getProfile",
+        "description": "An HTML page whose schema is that of the JSON-LD it carries, as x-json-ld marks it: the client decodes that data from the page.",
+        "responses": {
+          "200": {
+            "description": "The profile page",
+            "content": {
+              "text/html": {
+                "schema": { "$ref": "#/components/schemas/LinkedData" },
+                "x-json-ld": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/exports": {
       "get": {
         "operationId": "getExport",
@@ -1190,6 +1207,20 @@
       }
     },
     "schemas": {
+      "LinkedData": {
+        "description": "What a page's JSON-LD elements hold.",
+        "type": "array",
+        "items": { "$ref": "#/components/schemas/Thing" }
+      },
+      "Thing": {
+        "description": "A schema.org thing, as a JSON-LD element holds it.",
+        "type": "object",
+        "properties": {
+          "@type": { "type": "string" },
+          "name": { "type": "string" }
+        },
+        "required": ["@type"]
+      },
       "FlexStatementResponse": {
         "type": "object",
         "properties": {

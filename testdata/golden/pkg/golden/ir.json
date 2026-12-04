@@ -65,6 +65,33 @@
 			}
 		},
 		{
+			"name": "GetProfile",
+			"description": "An HTML page whose schema is that of the JSON-LD it carries, as x-json-ld marks it: the client decodes that data from the page.",
+			"method": "GET",
+			"pathTemplate": "/profile",
+			"joinPathArgs": [
+				"\"profile\""
+			],
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "The profile page",
+					"contentType": "text/html",
+					"goType": {
+						"name": "LinkedData",
+						"isNilable": true
+					},
+					"isSuccess": true,
+					"isJSONLD": true
+				}
+			],
+			"successReturn": {
+				"name": "LinkedData",
+				"isNilable": true
+			}
+		},
+		{
 			"name": "GetExport",
 			"description": "One success that comes in JSON or as CSV: the method returns a struct of a field for each, named after the operation as the response is inline, of which the one the answer came in is set.",
 			"method": "GET",
@@ -2904,6 +2931,12 @@
 			]
 		},
 		{
+			"name": "LinkedData",
+			"description": "What a page's JSON-LD elements hold.",
+			"kind": 2,
+			"type": "[]Thing"
+		},
+		{
 			"name": "ListEntriesOk",
 			"description": "ListEntriesOk defines a model",
 			"fields": [
@@ -5009,6 +5042,25 @@
 				}
 			],
 			"isOneOf": true
+		},
+		{
+			"name": "Thing",
+			"description": "A schema.org thing, as a JSON-LD element holds it.",
+			"fields": [
+				{
+					"name": "Type",
+					"jsonName": "@type",
+					"type": "string",
+					"jsonTag": "json:\"@type\"",
+					"required": true
+				},
+				{
+					"name": "Name",
+					"jsonName": "name",
+					"type": "string",
+					"jsonTag": "json:\"name,omitzero\""
+				}
+			]
 		},
 		{
 			"name": "Trial",
