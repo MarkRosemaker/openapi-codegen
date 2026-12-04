@@ -1193,6 +1193,10 @@ func TestFieldGoName(t *testing.T) {
 		{"image_urls_by_size", "ImageURLsBySize"},
 		{"idsx", "Idsx"},
 		{"ids_urls", "IDsURLs"},
+		{"apis", "APIs"},
+		{"listed_apis", "ListedAPIs"},
+		{"ListedAPIs", "ListedAPIs"}, // already as Go writes it, which strcase would split into ListedApIs
+		{"ETFs", "ETFs"},             // any plural of capitals stays, as strcase would split it into EtFs
 		{"user_name", "UserName"},
 		{"_id", "UnderscoreID"},
 		{"created-at", "CreatedAt"},
