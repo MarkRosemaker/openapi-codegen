@@ -1260,7 +1260,12 @@
         "type": "object",
         "properties": {
           "kind": { "type": "string", "enum": ["image", "video"] },
-          "src": { "type": "string", "format": "uri" }
+          "src": { "type": "string", "format": "uri" },
+          "dwellMs": {
+            "description": "How long an image is shown: a duration of milliseconds beside others of seconds, read and written by its member name.",
+            "type": "integer",
+            "format": "duration-ms"
+          }
         },
         "required": ["kind", "src"]
       },

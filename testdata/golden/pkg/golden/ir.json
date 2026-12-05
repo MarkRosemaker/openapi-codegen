@@ -5250,6 +5250,14 @@
 					"type": "url.URL",
 					"jsonTag": "json:\"src\"",
 					"required": true
+				},
+				{
+					"name": "DwellMs",
+					"jsonName": "dwellMs",
+					"type": "*time.Duration",
+					"jsonTag": "json:\"dwellMs,omitzero\"",
+					"description": "How long an image is shown: a duration of milliseconds beside others of seconds, read and written by its member name.",
+					"isUnixMilli": true
 				}
 			]
 		},
@@ -6005,6 +6013,9 @@
 	],
 	"unixMilliTimeMembers": [
 		"seenAt"
+	],
+	"durationMilliMembers": [
+		"dwellMs"
 	],
 	"hasStringDateFields": true
 }

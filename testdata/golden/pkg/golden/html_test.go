@@ -15,6 +15,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/go-api-libs/api/apitest"
 )
@@ -59,12 +60,12 @@ func TestGetChannel_HTML(t *testing.T) {
 		{
 			name: "with a story",
 			payload: "1:I[1,[],\"LiveStory\"]\n" +
-				"2:{\"publicChannel\":\"$3\",\"children\":[[\"$\",\"$L1\",null,{\"snaps\":[{\"kind\":\"video\",\"src\":\"https://cdn.example.com/a.mp4\"}]}]]}\n" +
+				"2:{\"publicChannel\":\"$3\",\"children\":[[\"$\",\"$L1\",null,{\"snaps\":[{\"kind\":\"video\",\"src\":\"https://cdn.example.com/a.mp4\",\"dwellMs\":1500}]}]]}\n" +
 				"3:{\"name\":\"Ann\",\"subscribers\":3}\n",
 			want: ChannelPage{
 				LinkedData: linkedData,
 				Channel:    channel,
-				Story:      LiveStory{Snaps: Snaps{{Kind: SnapKindVideo, Src: *src}}},
+				Story:      LiveStory{Snaps: Snaps{{Kind: SnapKindVideo, Src: *src, DwellMs: new(1500 * time.Millisecond)}}},
 			},
 		},
 		{
@@ -127,7 +128,7 @@ func TestGetChannel_server(t *testing.T) {
 	want := ChannelPage{
 		LinkedData: LinkedData{{VideoObject: &VideoObject{Type: "VideoObject", Name: "</script>"}}},
 		Channel:    Channel{Name: "$Ann", Subscribers: 3},
-		Story:      LiveStory{Snaps: Snaps{{Kind: SnapKindImage, Src: *src}}},
+		Story:      LiveStory{Snaps: Snaps{{Kind: SnapKindImage, Src: *src, DwellMs: new(10 * time.Second)}}},
 	}
 
 	mux := http.NewServeMux()

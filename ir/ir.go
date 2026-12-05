@@ -45,6 +45,10 @@ type Document struct {
 	// HasUnixMilliTimeFields and UnixMilliTimeMembers are the same for date-times that are integers of unix milliseconds.
 	HasUnixMilliTimeFields bool     `json:"hasUnixMilliTimeFields,omitzero"`
 	UnixMilliTimeMembers   []string `json:"unixMilliTimeMembers,omitempty"`
+	// HasDurationMilliFields and DurationMilliMembers are the same for durations that are integers of milliseconds,
+	// beside those of seconds, which HasDurationFields writes and reads.
+	HasDurationMilliFields bool     `json:"hasDurationMilliFields,omitzero"`
+	DurationMilliMembers   []string `json:"durationMilliMembers,omitempty"`
 	// HasStringDateFields and HasStringTimeFields are set when a JSON body holds a civil.Date, or a time.Time, as the
 	// type writes it, so that an empty string, which an API may send for one it leaves out, reads as the zero value. A zero
 	// date is written as null, since civil.Date would write it as "0000-00-00", which is no date.

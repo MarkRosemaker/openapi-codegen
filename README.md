@@ -205,6 +205,11 @@ How the specification maps onto Go:
   way, through jsonutil's `TimeMarshalIntUnixMilli` and the like, by member name
   where other forms are about. A query parameter of the format is sent and read
   the same way.
+- **Durations in milliseconds** — an integer of format `duration-ms`, such as a
+  snap's `dwellMs` of `10000`, is a `time.Duration`, written and read as
+  milliseconds through jsonutil's `DurationMarshalIntMilli` and the like, by
+  member name beside durations of seconds, an integer `duration`'s form. A query
+  parameter of the format is sent and read the same way.
 - **Dates in ISO 8601's basic form** — a string of format `date-basic`, such as
   `"20260320"`, is a `civil.Date`, written and read without separators: by one
   marshaler where every date is in that form, else by the names of the members
