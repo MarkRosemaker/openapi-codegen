@@ -4,6 +4,7 @@ package golden
 
 import (
 	"context"
+	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"encoding/xml"
 	"errors"
@@ -25,6 +26,7 @@ import (
 // Service defines the operations the server must implement.
 type Service interface {
 	GetStatement(ctx context.Context, params *GetStatementParams) (*Statement, error)
+	GetProfile(ctx context.Context) (LinkedData, error)
 	GetExport(ctx context.Context) (*GetExportOk, error)
 	GetPage(ctx context.Context, pageID string) (*Page, error)
 	Search(ctx context.Context, body PropertyFilter) (PageOrPartials, error)
@@ -108,6 +110,53 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 					l.ErrorContext(ctx, "write error", slog.String("error", err.Error()))
 					return
 				}
+			}
+
+			l.DebugContext(ctx, "success")
+		})
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/profile")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "GetProfile"))
+
+		mux.HandleFunc(fmt.Sprintf("GET %s", path), func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			res, err := svc.GetProfile(ctx)
+			if err != nil {
+				sErr, ok := errors.AsType[*server.Error](err)
+				if !ok {
+					l.ErrorContext(ctx, "Internal Server Error", slog.String("error", err.Error()))
+					http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+					return
+				}
+
+				l.DebugContext(ctx, "graceful error", slog.String("error", err.Error()))
+
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(sErr.Code)
+
+				if err := json.MarshalWrite(w, err); err != nil {
+					l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+					http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+				}
+				return
+			}
+
+			w.Header().Set("Content-Type", "text/html")
+			w.WriteHeader(http.StatusOK)
+
+			ld, err := json.Marshal(res, jsonOptsResponse, jsontext.EscapeForHTML(true))
+			if err != nil {
+				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
+
+			if _, err := fmt.Fprintf(w, "<!DOCTYPE html><script type=\"application/ld+json\">%s</script>", ld); err != nil {
+				l.ErrorContext(ctx, "write error", slog.String("error", err.Error()))
+				return
 			}
 
 			l.DebugContext(ctx, "success")

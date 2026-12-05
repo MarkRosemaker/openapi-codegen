@@ -29,6 +29,23 @@
         }
       }
     },
+    "/profile": {
+      "get": {
+        "operationId": "getProfile",
+        "description": "An HTML page whose schema is that of the JSON-LD it carries, as x-json-ld marks it: the client decodes that data from the page.",
+        "responses": {
+          "200": {
+            "description": "The profile page",
+            "content": {
+              "text/html": {
+                "schema": { "$ref": "#/components/schemas/LinkedData" },
+                "x-json-ld": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/exports": {
       "get": {
         "operationId": "getExport",
@@ -1190,6 +1207,38 @@
       }
     },
     "schemas": {
+      "LinkedData": {
+        "description": "What a page's JSON-LD elements hold, each item decoded into the type its @type pins.",
+        "type": "array",
+        "items": { "$ref": "#/components/schemas/LinkedDataItem" }
+      },
+      "LinkedDataItem": {
+        "oneOf": [
+          { "$ref": "#/components/schemas/ProfilePage" },
+          { "$ref": "#/components/schemas/VideoObject" }
+        ]
+      },
+      "ProfilePage": {
+        "description": "A schema.org ProfilePage.",
+        "type": "object",
+        "properties": {
+          "@type": { "type": "string", "const": "ProfilePage" },
+          "mainEntity": {
+            "type": "object",
+            "properties": { "name": { "type": "string" } }
+          }
+        },
+        "required": ["@type"]
+      },
+      "VideoObject": {
+        "description": "A schema.org VideoObject.",
+        "type": "object",
+        "properties": {
+          "@type": { "type": "string", "const": "VideoObject" },
+          "name": { "type": "string" }
+        },
+        "required": ["@type", "name"]
+      },
       "FlexStatementResponse": {
         "type": "object",
         "properties": {

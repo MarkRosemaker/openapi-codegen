@@ -311,5 +311,18 @@
 			},
 			"body": "\"Symbol\",\"Quantity\"\n\"AAPL\",\"10\""
 		}
+	},
+	{
+		"request": {
+			"method": "GET",
+			"url": "https://api.example.com/v1/profile"
+		},
+		"response": {
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "text/html; charset=utf-8"
+			},
+			"body": "<!DOCTYPE html><html><head><script type=\"application/ld+json\">{\"@type\":\"ProfilePage\",\"mainEntity\":{\"name\":\"Alice\"}}</script></head><body><script type=\"application/ld+json\">{\"@type\":\"VideoObject\",\"name\":\"A walk\"}</script></body></html>"
+		}
 	}
 ]

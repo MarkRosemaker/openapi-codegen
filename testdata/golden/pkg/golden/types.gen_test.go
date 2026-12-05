@@ -251,6 +251,16 @@ func TestUnions_RoundTrip(t *testing.T) {
 		apitest.RoundTrip(t, IconResponse{Link: &v}, func(u IconResponse) bool { return u.Link != nil }, jsonOpts)
 	})
 
+	t.Run("LinkedDataItem/ProfilePage", func(t *testing.T) {
+		v := ProfilePage{Type: "ProfilePage"}
+		apitest.RoundTrip(t, LinkedDataItem{ProfilePage: &v}, func(u LinkedDataItem) bool { return u.ProfilePage != nil }, jsonOpts)
+	})
+
+	t.Run("LinkedDataItem/VideoObject", func(t *testing.T) {
+		v := VideoObject{Type: "VideoObject"}
+		apitest.RoundTrip(t, LinkedDataItem{VideoObject: &v}, func(u LinkedDataItem) bool { return u.VideoObject != nil }, jsonOpts)
+	})
+
 	t.Run("MaybeMember/NestedValue", func(t *testing.T) {
 		v := NestedValue{Type: "number", Number: new(1.5)}
 		apitest.RoundTrip(t, MaybeMember{NestedValue: &v}, func(u MaybeMember) bool { return u.NestedValue != nil }, jsonOpts)
@@ -336,6 +346,7 @@ func TestUnions_Null(t *testing.T) {
 	apitest.Null[Filter](t, jsonOpts)
 	apitest.Null[GroupBy](t, jsonOpts)
 	apitest.Null[IconResponse](t, jsonOpts)
+	apitest.Null[LinkedDataItem](t, jsonOpts)
 	apitest.Null[MaybeMember](t, jsonOpts)
 	apitest.Null[MemberAllOf1](t, jsonOpts)
 	apitest.Null[Node](t, jsonOpts)

@@ -1225,6 +1225,82 @@ type Link struct {
 	URL string `json:"url"`
 }
 
+// What a page's JSON-LD elements hold, each item decoded into the type its @type pins.
+type LinkedData []LinkedDataItem
+
+// LinkedDataItem defines a model
+// LinkedDataItem is an untagged oneOf union: exactly one field is set after unmarshaling.
+type LinkedDataItem struct {
+	ProfilePage *ProfilePage
+	VideoObject *VideoObject
+}
+
+// UnmarshalJSONFrom implements [json.UnmarshalerFrom]. Its member @type names the alternative, which then
+// decodes each further member as it is read. With @type first, nothing is read twice. Null sets no alternative.
+func (v *LinkedDataItem) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+	*v = LinkedDataItem{}
+
+	if dec.PeekKind() == 'n' {
+		_, err := dec.ReadToken()
+		return err
+	}
+
+	tag, first, dec, err := union.FirstMember(dec, "@type")
+	if err != nil {
+		return err
+	}
+
+	switch tag {
+	case "ProfilePage":
+		var vv ProfilePage
+		if err := union.MembersFrom(dec, "@type", first, vv.unmarshalJSONMember); err != nil {
+			return err
+		}
+
+		v.ProfilePage = &vv
+	case "VideoObject":
+		var vv VideoObject
+		if err := union.MembersFrom(dec, "@type", first, vv.unmarshalJSONMember); err != nil {
+			return err
+		}
+
+		v.VideoObject = &vv
+	default:
+		return union.UnknownValue("@type", tag)
+	}
+
+	return nil
+}
+
+// MarshalJSONTo implements [json.MarshalerTo]. It emits the first non-nil variant, with @type first, as decoding wants it, and set to the variant's value, or null
+// where none is set.
+func (v *LinkedDataItem) MarshalJSONTo(enc *jsontext.Encoder) error {
+	var (
+		variant any
+		tag     string
+	)
+
+	switch {
+	case v.ProfilePage != nil:
+		variant, tag = v.ProfilePage, "ProfilePage"
+	case v.VideoObject != nil:
+		variant, tag = v.VideoObject, "VideoObject"
+	default:
+		return enc.WriteToken(jsontext.Null)
+	}
+
+	out, err := json.Marshal(variant, jsonOptsTo(enc))
+	if err != nil {
+		return err
+	}
+
+	if out, err = union.First(out, "@type", tag); err != nil {
+		return err
+	}
+
+	return enc.WriteValue(out)
+}
+
 // ListEntriesOk defines a model
 type ListEntriesOk struct {
 	Results    Entries   `json:"results"`
@@ -1240,6 +1316,11 @@ type ListPeopleOk struct {
 	// A union that can be null, of a tagged union and an object: no field means null, so no discriminator can decide first.
 	Value   MaybeMember `json:"value,omitzero"`
 	Members Members     `json:"members,omitzero"`
+}
+
+// MainEntity defines a model
+type MainEntity struct {
+	Name string `json:"name,omitzero"`
 }
 
 // A union that can be null, of a tagged union and an object: no field means null, so no discriminator can decide first.
@@ -2375,6 +2456,24 @@ type Problem struct {
 	Message string `json:"message"`
 }
 
+// A schema.org ProfilePage.
+type ProfilePage struct {
+	Type       string      `json:"@type"`
+	MainEntity *MainEntity `json:"mainEntity,omitzero"`
+}
+
+// unmarshalJSONMember decodes the value of the member name into its field, reporting whether ProfilePage declares it.
+func (v *ProfilePage) unmarshalJSONMember(dec *jsontext.Decoder, name string) (bool, error) {
+	switch name {
+	case "@type":
+		return true, json.UnmarshalDecode(dec, &v.Type, jsonOptsOf(dec))
+	case "mainEntity":
+		return true, json.UnmarshalDecode(dec, &v.MainEntity, jsonOptsOf(dec))
+	}
+
+	return false, nil
+}
+
 // PropertyFilter defines a model
 type PropertyFilter struct {
 	Property string             `json:"property"`
@@ -3285,6 +3384,24 @@ func (v *ValueAllOf1) MarshalJSONTo(enc *jsontext.Encoder) error {
 	}
 
 	return enc.WriteToken(jsontext.Null)
+}
+
+// A schema.org VideoObject.
+type VideoObject struct {
+	Type string `json:"@type"`
+	Name string `json:"name"`
+}
+
+// unmarshalJSONMember decodes the value of the member name into its field, reporting whether VideoObject declares it.
+func (v *VideoObject) unmarshalJSONMember(dec *jsontext.Decoder, name string) (bool, error) {
+	switch name {
+	case "@type":
+		return true, json.UnmarshalDecode(dec, &v.Type, jsonOptsOf(dec))
+	case "name":
+		return true, json.UnmarshalDecode(dec, &v.Name, jsonOptsOf(dec))
+	}
+
+	return false, nil
 }
 
 // A property filter or a compound one. No property filter requires its type, so neither does PropertyFilter: a filter without one is still a property filter.

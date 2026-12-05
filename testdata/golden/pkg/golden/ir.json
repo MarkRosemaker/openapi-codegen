@@ -65,6 +65,33 @@
 			}
 		},
 		{
+			"name": "GetProfile",
+			"description": "An HTML page whose schema is that of the JSON-LD it carries, as x-json-ld marks it: the client decodes that data from the page.",
+			"method": "GET",
+			"pathTemplate": "/profile",
+			"joinPathArgs": [
+				"\"profile\""
+			],
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "The profile page",
+					"contentType": "text/html",
+					"goType": {
+						"name": "LinkedData",
+						"isNilable": true
+					},
+					"isSuccess": true,
+					"isJSONLD": true
+				}
+			],
+			"successReturn": {
+				"name": "LinkedData",
+				"isNilable": true
+			}
+		},
+		{
 			"name": "GetExport",
 			"description": "One success that comes in JSON or as CSV: the method returns a struct of a field for each, named after the operation as the response is inline, of which the one the answer came in is set.",
 			"method": "GET",
@@ -2904,6 +2931,102 @@
 			]
 		},
 		{
+			"name": "LinkedData",
+			"description": "What a page's JSON-LD elements hold, each item decoded into the type its @type pins.",
+			"kind": 2,
+			"type": "[]LinkedDataItem"
+		},
+		{
+			"name": "LinkedDataItem",
+			"description": "LinkedDataItem defines a model",
+			"kind": 5,
+			"unionVariants": [
+				{
+					"fieldName": "ProfilePage",
+					"type": "ProfilePage",
+					"value": "ProfilePage",
+					"members": [
+						"@type",
+						"mainEntity"
+					],
+					"required": [
+						"@type"
+					],
+					"object": true,
+					"pinned": [
+						{
+							"name": "@type",
+							"value": "\"ProfilePage\""
+						}
+					]
+				},
+				{
+					"fieldName": "VideoObject",
+					"type": "VideoObject",
+					"value": "VideoObject",
+					"members": [
+						"@type",
+						"name"
+					],
+					"required": [
+						"@type",
+						"name"
+					],
+					"object": true,
+					"pinned": [
+						{
+							"name": "@type",
+							"value": "\"VideoObject\""
+						}
+					]
+				}
+			],
+			"choices": [
+				{
+					"fieldName": "ProfilePage",
+					"type": "ProfilePage",
+					"value": "ProfilePage",
+					"members": [
+						"@type",
+						"mainEntity"
+					],
+					"required": [
+						"@type"
+					],
+					"object": true,
+					"pinned": [
+						{
+							"name": "@type",
+							"value": "\"ProfilePage\""
+						}
+					]
+				},
+				{
+					"fieldName": "VideoObject",
+					"type": "VideoObject",
+					"value": "VideoObject",
+					"members": [
+						"@type",
+						"name"
+					],
+					"required": [
+						"@type",
+						"name"
+					],
+					"object": true,
+					"pinned": [
+						{
+							"name": "@type",
+							"value": "\"VideoObject\""
+						}
+					]
+				}
+			],
+			"isOneOf": true,
+			"discriminator": "@type",
+			"streamed": true
+		},
+		{
 			"name": "ListEntriesOk",
 			"description": "ListEntriesOk defines a model",
 			"fields": [
@@ -2959,6 +3082,18 @@
 					"jsonName": "members",
 					"type": "Members",
 					"jsonTag": "json:\"members,omitzero\""
+				}
+			]
+		},
+		{
+			"name": "MainEntity",
+			"description": "MainEntity defines a model",
+			"fields": [
+				{
+					"name": "Name",
+					"jsonName": "name",
+					"type": "string",
+					"jsonTag": "json:\"name,omitzero\""
 				}
 			]
 		},
@@ -4330,6 +4465,27 @@
 			]
 		},
 		{
+			"name": "ProfilePage",
+			"description": "A schema.org ProfilePage.",
+			"fields": [
+				{
+					"name": "Type",
+					"jsonName": "@type",
+					"type": "string",
+					"jsonTag": "json:\"@type\"",
+					"required": true,
+					"fixed": "\"ProfilePage\""
+				},
+				{
+					"name": "MainEntity",
+					"jsonName": "mainEntity",
+					"type": "*MainEntity",
+					"jsonTag": "json:\"mainEntity,omitzero\""
+				}
+			],
+			"memberDecoder": true
+		},
+		{
 			"name": "PropertyFilter",
 			"description": "PropertyFilter defines a model",
 			"fields": [
@@ -5507,6 +5663,28 @@
 				}
 			],
 			"isOneOf": true
+		},
+		{
+			"name": "VideoObject",
+			"description": "A schema.org VideoObject.",
+			"fields": [
+				{
+					"name": "Type",
+					"jsonName": "@type",
+					"type": "string",
+					"jsonTag": "json:\"@type\"",
+					"required": true,
+					"fixed": "\"VideoObject\""
+				},
+				{
+					"name": "Name",
+					"jsonName": "name",
+					"type": "string",
+					"jsonTag": "json:\"name\"",
+					"required": true
+				}
+			],
+			"memberDecoder": true
 		},
 		{
 			"name": "ViewFilter",
