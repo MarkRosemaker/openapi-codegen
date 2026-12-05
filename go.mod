@@ -3,15 +3,15 @@ module github.com/MarkRosemaker/openapi-codegen
 go 1.27
 
 require (
-	github.com/MarkRosemaker/cassette v0.0.0-20261205110208-5cff963e7b15
+	github.com/MarkRosemaker/cassette v0.0.0-20261205222446-931d1349e84f
 	github.com/MarkRosemaker/errpath v0.0.0-20261204161426-8a020848f27e
 	github.com/MarkRosemaker/openapi v0.0.0-20261205110223-ca34d7fbda40
-	github.com/MarkRosemaker/openapi-compress v0.0.0-20261205110544-107fcc8cae36
+	github.com/MarkRosemaker/openapi-compress v0.0.0-20261205230627-f3811b48fbf7
 	github.com/MarkRosemaker/openapi-edit v0.0.0-20261205110307-f0defb90cd1b
 	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261205110306-fec080968c0e
 	github.com/MarkRosemaker/ordmap v0.0.0-20261205050244-8ecf31dfc1f8
 	github.com/ettle/strcase v0.2.0
-	github.com/go-api-libs/api v0.0.0-20261205110244-6c30de616305
+	github.com/go-api-libs/api v0.0.0-20261205230415-db9cd3477dec
 	github.com/spf13/afero v1.16.1
 	mvdan.cc/gofumpt v0.12.0
 )
