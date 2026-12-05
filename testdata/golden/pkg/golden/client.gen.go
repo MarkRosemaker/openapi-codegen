@@ -23,6 +23,7 @@ import (
 	"cloud.google.com/go/civil"
 	"github.com/go-api-libs/api"
 	"github.com/go-api-libs/api/jsonld"
+	"github.com/go-api-libs/api/nextflight"
 	"github.com/go-api-libs/api/paging"
 )
 
@@ -175,6 +176,48 @@ func (c *Client) GetProfile(ctx context.Context) (LinkedData, error) {
 			}
 
 			return out, nil
+		default:
+			return nil, api.NewErrUnknownContentType(rsp)
+		}
+	default:
+		return nil, api.NewErrUnknownStatusCode(rsp)
+	}
+}
+
+// An HTML page whose schema is that of values it carries, as x-html names them: its JSON-LD, a member of its Next.js flight payload and the props of a client component it renders. The client decodes them from the page at once.
+//
+//	GET /channel
+func (c *Client) GetChannel(ctx context.Context) (*ChannelPage, error) {
+	u := c.baseURL.JoinPath("channel")
+	req := (&http.Request{
+		Header: http.Header{
+			"User-Agent": []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, err := c.cli.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// The channel page
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "text/html":
+			var out ChannelPage
+			if err := nextflight.Decode(rsp.Body, &out, []nextflight.Source{{Name: "linkedData", JSONLD: true}, {Name: "channel", Member: "publicChannel"}, {Name: "story", Props: "LiveStory"}}, jsonOpts); err != nil {
+				return nil, api.WrapDecodingError(rsp, err)
+			}
+
+			return &out, nil
 		default:
 			return nil, api.NewErrUnknownContentType(rsp)
 		}

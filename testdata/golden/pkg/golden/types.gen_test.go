@@ -192,6 +192,16 @@ func TestEnums_Valid(t *testing.T) {
 		t.Errorf("SimpleOrArrayType(%v): valid, though no member", "not a member")
 	}
 
+	for _, v := range []SnapKind{SnapKindImage, SnapKindVideo} {
+		if !v.Valid() {
+			t.Errorf("SnapKind %v: not valid", v)
+		}
+	}
+
+	if SnapKind("not a member").Valid() {
+		t.Errorf("SnapKind(%v): valid, though no member", "not a member")
+	}
+
 	for _, v := range []UserObjectResponseType{UserObjectResponseTypePerson, UserObjectResponseTypeBot} {
 		if !v.Valid() {
 			t.Errorf("UserObjectResponseType %v: not valid", v)
