@@ -5,7 +5,7 @@ go 1.27
 require (
 	github.com/MarkRosemaker/cassette v0.0.0-20261204161455-66653c8bc940
 	github.com/MarkRosemaker/errpath v0.0.0-20261204161426-8a020848f27e
-	github.com/MarkRosemaker/openapi v0.0.0-20261205050324-02924df3ef90
+	github.com/MarkRosemaker/openapi v0.0.0-20261205094843-1a9494d828a9
 	github.com/MarkRosemaker/openapi-compress v0.0.0-20261205083952-30e8f1a0e5c5
 	github.com/MarkRosemaker/openapi-edit v0.0.0-20261205050413-6082c1327c73
 	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261205050412-92ffba17d1c5
@@ -19,7 +19,7 @@ require (
 require (
 	cloud.google.com/go v0.123.0 // indirect
 	github.com/MarkRosemaker/json2yaml v0.0.0-20261204161427-cf0ccbe8a6a1 // indirect
-	github.com/MarkRosemaker/jsonutil v0.0.0-20261204161428-cf407c45971b // indirect
+	github.com/MarkRosemaker/jsonutil v0.0.0-20261205094752-8fccb1fceedf // indirect
 	github.com/MarkRosemaker/openapi-compare v0.0.0-20261205050412-9a87d324d1c2 // indirect
 	github.com/MarkRosemaker/yaml v0.0.0-20261204161450-c61f0496ce87 // indirect
 	github.com/MarkRosemaker/yaml2json v0.0.0-20261204161427-500b828157d3 // indirect

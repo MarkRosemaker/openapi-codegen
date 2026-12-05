@@ -24,6 +24,7 @@ var jsonOpts = json.JoinOptions(
 	json.RejectUnknownMembers(true),
 	json.WithMarshalers(json.JoinMarshalers(
 		json.MarshalToFunc(jsonutil.URLMarshal),
+		json.MarshalToFunc(jsonutil.DurationMarshalIntMilliFor("dwellMs")),
 		json.MarshalToFunc(jsonutil.DurationMarshalIntSeconds),
 		json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("at")),
 		json.MarshalToFunc(jsonutil.DateMarshalIntUnixFor("expires", "raw")),
@@ -39,6 +40,7 @@ var jsonOpts = json.JoinOptions(
 		json.UnmarshalFromFunc(jsonutil.URLUnmarshal),
 		json.UnmarshalFromFunc(jsonutil.Float64UnmarshalStringOrNumber),
 		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalStringOrIntUnix),
+		json.UnmarshalFromFunc(jsonutil.DurationUnmarshalIntMilliFor("dwellMs")),
 		json.UnmarshalFromFunc(jsonutil.DurationUnmarshalIntSeconds),
 		json.UnmarshalFromFunc(jsonutil.DateUnmarshalEmptyAsZero),
 	)),
@@ -52,6 +54,7 @@ var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false
 // specification marks readOnly.
 var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMarshalers(
 	json.MarshalToFunc(jsonutil.URLMarshal),
+	json.MarshalToFunc(jsonutil.DurationMarshalIntMilliFor("dwellMs")),
 	json.MarshalToFunc(jsonutil.DurationMarshalIntSeconds),
 	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("at")),
 	json.MarshalToFunc(jsonutil.DateMarshalIntUnixFor("expires", "raw")),
@@ -89,6 +92,7 @@ var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMa
 // specification marks writeOnly.
 var jsonOptsResponse = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMarshalers(
 	json.MarshalToFunc(jsonutil.URLMarshal),
+	json.MarshalToFunc(jsonutil.DurationMarshalIntMilliFor("dwellMs")),
 	json.MarshalToFunc(jsonutil.DurationMarshalIntSeconds),
 	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("at")),
 	json.MarshalToFunc(jsonutil.DateMarshalIntUnixFor("expires", "raw")),
@@ -2933,6 +2937,8 @@ func (v *SimpleOrArray) MarshalJSONTo(enc *jsontext.Encoder) error {
 type Snap struct {
 	Kind SnapKind `json:"kind"`
 	Src  url.URL  `json:"src"`
+	// How long an image is shown: a duration of milliseconds beside others of seconds, read and written by its member name.
+	DwellMs *time.Duration `json:"dwellMs,omitzero"`
 }
 
 // SnapKind defines a model

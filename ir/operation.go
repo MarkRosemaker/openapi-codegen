@@ -257,6 +257,9 @@ func (p *Param) setType(s *openapi.Schema) error {
 
 		if p.IsUnixMilli {
 			p.ParseExpr, p.ParseConv, p.ParseErrFree = "strconv.ParseInt(%s, 10, 64)", "time.UnixMilli(%s)", false
+			if p.Type == "time.Duration" {
+				p.ParseConv = "time.Duration(%s) * time.Millisecond"
+			}
 		}
 
 		return nil
@@ -625,6 +628,10 @@ func (p Param) FormatExpr() string {
 	case "net.IP":
 		return v + ".String()"
 	case "time.Duration":
+		if p.IsUnixMilli {
+			return "strconv.FormatInt(" + v + ".Milliseconds(), 10)"
+		}
+
 		return "strconv.FormatInt(int64(" + v + "/time.Second), 10)"
 	default:
 		return "fmt.Sprint(" + v + ")"
