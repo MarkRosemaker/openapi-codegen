@@ -540,6 +540,21 @@ type Bound struct {
 	Value int `json:"value,omitzero"`
 }
 
+// Channel defines a model
+type Channel struct {
+	Name        string `json:"name"`
+	Subscribers int    `json:"subscribers"`
+}
+
+// What a channel page carries.
+type ChannelPage struct {
+	// What a page's JSON-LD elements hold, each item decoded into the type its @type pins.
+	LinkedData LinkedData `json:"linkedData,omitzero"`
+	Channel    Channel    `json:"channel,omitzero"`
+	// The channel's current story, which a page without one lacks.
+	Story LiveStory `json:"story,omitzero"`
+}
+
 // An object as a query parameter: each member a single value.
 type Color struct {
 	R int `json:"r"`
@@ -1316,6 +1331,11 @@ type ListPeopleOk struct {
 	// A union that can be null, of a tagged union and an object: no field means null, so no discriminator can decide first.
 	Value   MaybeMember `json:"value,omitzero"`
 	Members Members     `json:"members,omitzero"`
+}
+
+// The channel's current story, which a page without one lacks.
+type LiveStory struct {
+	Snaps Snaps `json:"snaps"`
 }
 
 // MainEntity defines a model
@@ -2908,6 +2928,33 @@ func (v *SimpleOrArray) MarshalJSONTo(enc *jsontext.Encoder) error {
 
 	return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
 }
+
+// Snap defines a model
+type Snap struct {
+	Kind SnapKind `json:"kind"`
+	Src  url.URL  `json:"src"`
+}
+
+// SnapKind defines a model
+type SnapKind string
+
+const (
+	SnapKindImage SnapKind = "image"
+	SnapKindVideo SnapKind = "video"
+)
+
+// Valid indicates whether the value is a known member of the SnapKind enum.
+func (e SnapKind) Valid() bool {
+	switch e {
+	case SnapKindImage, SnapKindVideo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Snaps defines a model
+type Snaps []Snap
 
 // Tags defines a model
 // Tags is an untagged oneOf union: exactly one field is set after unmarshaling.

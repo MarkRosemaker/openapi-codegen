@@ -46,6 +46,27 @@
         }
       }
     },
+    "/channel": {
+      "get": {
+        "operationId": "getChannel",
+        "description": "An HTML page whose schema is that of values it carries, as x-html names them: its JSON-LD, a member of its Next.js flight payload and the props of a client component it renders. The client decodes them from the page at once.",
+        "responses": {
+          "200": {
+            "description": "The channel page",
+            "content": {
+              "text/html": {
+                "schema": { "$ref": "#/components/schemas/ChannelPage" },
+                "x-html": {
+                  "linkedData": { "jsonLD": true },
+                  "channel": { "nextFlight": { "member": "publicChannel" } },
+                  "story": { "nextFlight": { "props": "LiveStory" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/exports": {
       "get": {
         "operationId": "getExport",
@@ -1207,6 +1228,42 @@
       }
     },
     "schemas": {
+      "ChannelPage": {
+        "description": "What a channel page carries.",
+        "type": "object",
+        "properties": {
+          "linkedData": { "$ref": "#/components/schemas/LinkedData" },
+          "channel": { "$ref": "#/components/schemas/Channel" },
+          "story": { "$ref": "#/components/schemas/LiveStory" }
+        }
+      },
+      "Channel": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "subscribers": { "type": "integer" }
+        },
+        "required": ["name", "subscribers"]
+      },
+      "LiveStory": {
+        "description": "The channel's current story, which a page without one lacks.",
+        "type": "object",
+        "properties": {
+          "snaps": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Snap" }
+          }
+        },
+        "required": ["snaps"]
+      },
+      "Snap": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "enum": ["image", "video"] },
+          "src": { "type": "string", "format": "uri" }
+        },
+        "required": ["kind", "src"]
+      },
       "LinkedData": {
         "description": "What a page's JSON-LD elements hold, each item decoded into the type its @type pins.",
         "type": "array",

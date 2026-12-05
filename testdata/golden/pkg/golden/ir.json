@@ -92,6 +92,44 @@
 			}
 		},
 		{
+			"name": "GetChannel",
+			"description": "An HTML page whose schema is that of values it carries, as x-html names them: its JSON-LD, a member of its Next.js flight payload and the props of a client component it renders. The client decodes them from the page at once.",
+			"method": "GET",
+			"pathTemplate": "/channel",
+			"joinPathArgs": [
+				"\"channel\""
+			],
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "The channel page",
+					"contentType": "text/html",
+					"goType": {
+						"name": "ChannelPage"
+					},
+					"isSuccess": true,
+					"htmlSources": [
+						{
+							"name": "linkedData",
+							"jsonLD": true
+						},
+						{
+							"name": "channel",
+							"member": "publicChannel"
+						},
+						{
+							"name": "story",
+							"props": "LiveStory"
+						}
+					]
+				}
+			],
+			"successReturn": {
+				"name": "ChannelPage"
+			}
+		},
+		{
 			"name": "GetExport",
 			"description": "One success that comes in JSON or as CSV: the method returns a struct of a field for each, named after the operation as the response is inline, of which the one the answer came in is set.",
 			"method": "GET",
@@ -2020,6 +2058,52 @@
 			]
 		},
 		{
+			"name": "Channel",
+			"description": "Channel defines a model",
+			"fields": [
+				{
+					"name": "Name",
+					"jsonName": "name",
+					"type": "string",
+					"jsonTag": "json:\"name\"",
+					"required": true
+				},
+				{
+					"name": "Subscribers",
+					"jsonName": "subscribers",
+					"type": "int",
+					"jsonTag": "json:\"subscribers\"",
+					"required": true
+				}
+			]
+		},
+		{
+			"name": "ChannelPage",
+			"description": "What a channel page carries.",
+			"fields": [
+				{
+					"name": "LinkedData",
+					"jsonName": "linkedData",
+					"type": "LinkedData",
+					"jsonTag": "json:\"linkedData,omitzero\"",
+					"description": "What a page's JSON-LD elements hold, each item decoded into the type its @type pins."
+				},
+				{
+					"name": "Channel",
+					"jsonName": "channel",
+					"type": "Channel",
+					"jsonTag": "json:\"channel,omitzero\""
+				},
+				{
+					"name": "Story",
+					"jsonName": "story",
+					"type": "LiveStory",
+					"jsonTag": "json:\"story,omitzero\"",
+					"description": "The channel's current story, which a page without one lacks."
+				}
+			]
+		},
+		{
 			"name": "Color",
 			"description": "An object as a query parameter: each member a single value.",
 			"fields": [
@@ -3082,6 +3166,19 @@
 					"jsonName": "members",
 					"type": "Members",
 					"jsonTag": "json:\"members,omitzero\""
+				}
+			]
+		},
+		{
+			"name": "LiveStory",
+			"description": "The channel's current story, which a page without one lacks.",
+			"fields": [
+				{
+					"name": "Snaps",
+					"jsonName": "snaps",
+					"type": "Snaps",
+					"jsonTag": "json:\"snaps\"",
+					"required": true
 				}
 			]
 		},
@@ -5135,6 +5232,50 @@
 					}
 				]
 			}
+		},
+		{
+			"name": "Snap",
+			"description": "Snap defines a model",
+			"fields": [
+				{
+					"name": "Kind",
+					"jsonName": "kind",
+					"type": "SnapKind",
+					"jsonTag": "json:\"kind\"",
+					"required": true
+				},
+				{
+					"name": "Src",
+					"jsonName": "src",
+					"type": "url.URL",
+					"jsonTag": "json:\"src\"",
+					"required": true
+				}
+			]
+		},
+		{
+			"name": "SnapKind",
+			"description": "SnapKind defines a model",
+			"kind": 1,
+			"type": "string",
+			"enumValues": [
+				{
+					"goName": "SnapKindImage",
+					"value": "image",
+					"literal": "\"image\""
+				},
+				{
+					"goName": "SnapKindVideo",
+					"value": "video",
+					"literal": "\"video\""
+				}
+			]
+		},
+		{
+			"name": "Snaps",
+			"description": "Snaps defines a model",
+			"kind": 2,
+			"type": "[]Snap"
 		},
 		{
 			"name": "Tags",

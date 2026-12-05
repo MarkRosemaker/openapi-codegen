@@ -797,6 +797,9 @@ func fromResponses(responses openapi.OperationResponses, opName string) (Respons
 			xmlSchema         *openapi.Schema
 			jsonLDContentType string
 			jsonLDSchema      *openapi.Schema
+			htmlContentType   string
+			htmlSchema        *openapi.Schema
+			htmlSources       []HTMLSource
 			firstContentType  string
 		)
 		for mr, mt := range r.Content.ByIndex() {
@@ -806,6 +809,17 @@ func fromResponses(responses openapi.OperationResponses, opName string) (Respons
 
 			if jsonLDContentType == "" && isJSONLD(mt) {
 				jsonLDContentType, jsonLDSchema = string(mr), mt.Schema
+			}
+
+			if htmlContentType == "" && mt.Schema != nil {
+				sources, err := htmlSourcesOf(mt)
+				if err != nil {
+					return nil, nil, false, false, false, false, fmt.Errorf("response %s: %s: %w", code, mr, err)
+				}
+
+				if sources != nil {
+					htmlContentType, htmlSchema, htmlSources = string(mr), mt.Schema, sources
+				}
 			}
 
 			if xmlContentType == "" && isXMLMediaType(string(mr)) && mt.Schema != nil {
@@ -826,6 +840,7 @@ func fromResponses(responses openapi.OperationResponses, opName string) (Respons
 			isStream    bool
 			isXML       bool
 			isJSONLD    bool
+			sources     []HTMLSource
 		)
 
 		switch {
@@ -851,6 +866,17 @@ func fromResponses(responses openapi.OperationResponses, opName string) (Respons
 
 			contentType, isXML = xmlContentType, true
 			jsonSchema = xmlSchema // the body's schema, whatever its encoding
+		case htmlContentType != "":
+			// an HTML page, decoded into the type its schema says from the values it carries
+			var err error
+
+			goType, err = SchemaGoType(htmlSchema)
+			if err != nil {
+				return nil, nil, false, false, false, false, fmt.Errorf("response %s: %w", code, err)
+			}
+
+			contentType, sources = htmlContentType, htmlSources
+			jsonSchema = htmlSchema // the data's schema, whatever carries it
 		case jsonLDContentType != "":
 			// an HTML page, decoded into the type its schema says from the JSON-LD it carries
 			var err error
@@ -889,6 +915,7 @@ func fromResponses(responses openapi.OperationResponses, opName string) (Respons
 			IsStream:    isStream,
 			IsXML:       isXML,
 			IsJSONLD:    isJSONLD,
+			HTMLSources: sources,
 
 			BodyDescription: refDescription(jsonSchema),
 		})

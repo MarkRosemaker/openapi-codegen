@@ -11,6 +11,7 @@
  *   import './api.js';        // or <script src="api.js"></script>
  *   const result = await window.API.getStatement();
  *   const result = await window.API.getProfile();
+ *   const result = await window.API.getChannel();
  *   const result = await window.API.getExport();
  *   const result = await window.API.getPage(pageID);
  *   const result = await window.API.search();
@@ -126,6 +127,10 @@ window.API = {
     // GET /profile
     getProfile: () => apiFetch("/profile", {
         operationId: "GetProfile",
+    }),
+    // GET /channel
+    getChannel: () => apiFetch("/channel", {
+        operationId: "GetChannel",
     }),
     // GET /exports
     getExport: () => apiFetch("/exports", {

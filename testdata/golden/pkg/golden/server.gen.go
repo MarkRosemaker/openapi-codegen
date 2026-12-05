@@ -20,6 +20,7 @@ import (
 	"uuid"
 
 	"cloud.google.com/go/civil"
+	"github.com/go-api-libs/api/nextflight"
 	"github.com/go-api-libs/api/server"
 )
 
@@ -27,6 +28,7 @@ import (
 type Service interface {
 	GetStatement(ctx context.Context, params *GetStatementParams) (*Statement, error)
 	GetProfile(ctx context.Context) (LinkedData, error)
+	GetChannel(ctx context.Context) (*ChannelPage, error)
 	GetExport(ctx context.Context) (*GetExportOk, error)
 	GetPage(ctx context.Context, pageID string) (*Page, error)
 	Search(ctx context.Context, body PropertyFilter) (PageOrPartials, error)
@@ -155,6 +157,47 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			}
 
 			if _, err := fmt.Fprintf(w, "<!DOCTYPE html><script type=\"application/ld+json\">%s</script>", ld); err != nil {
+				l.ErrorContext(ctx, "write error", slog.String("error", err.Error()))
+				return
+			}
+
+			l.DebugContext(ctx, "success")
+		})
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/channel")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "GetChannel"))
+
+		mux.HandleFunc(fmt.Sprintf("GET %s", path), func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			res, err := svc.GetChannel(ctx)
+			if err != nil {
+				sErr, ok := errors.AsType[*server.Error](err)
+				if !ok {
+					l.ErrorContext(ctx, "Internal Server Error", slog.String("error", err.Error()))
+					http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+					return
+				}
+
+				l.DebugContext(ctx, "graceful error", slog.String("error", err.Error()))
+
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(sErr.Code)
+
+				if err := json.MarshalWrite(w, err); err != nil {
+					l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+					http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+				}
+				return
+			}
+
+			w.Header().Set("Content-Type", "text/html")
+			w.WriteHeader(http.StatusOK)
+
+			if err := nextflight.Encode(w, res, []nextflight.Source{{Name: "linkedData", JSONLD: true}, {Name: "channel", Member: "publicChannel"}, {Name: "story", Props: "LiveStory"}}, jsonOptsResponse); err != nil {
 				l.ErrorContext(ctx, "write error", slog.String("error", err.Error()))
 				return
 			}
