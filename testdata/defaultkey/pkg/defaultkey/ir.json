@@ -1,0 +1,116 @@
+{
+	"title": "Problems API",
+	"production": true,
+	"packageName": "defaultkey",
+	"baseURL": {
+		"scheme": "https",
+		"host": "api.example.com",
+		"path": "/api"
+	},
+	"userAgent": "Problems API",
+	"operations": [
+		{
+			"auth": "apiKey",
+			"name": "ListProblems",
+			"description": "JSON the server calls text/html.",
+			"method": "GET",
+			"pathTemplate": "/problems/{category}/",
+			"joinPathArgs": [
+				"\"problems\"",
+				"escapePathSegment(string(category))",
+				"\"/\""
+			],
+			"pathParams": [
+				{
+					"varName": "category",
+					"goName": "category",
+					"fieldName": "Category",
+					"jsonName": "category",
+					"type": "Category",
+					"required": true,
+					"parseExpr": "Category(%s)",
+					"parseErrFree": true,
+					"isEnum": true,
+					"baseType": "string"
+				}
+			],
+			"hasParams": true,
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "ok",
+					"contentType": "text/html",
+					"goType": {
+						"name": "ProblemList"
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "ProblemList"
+			}
+		},
+		{
+			"auth": "apiKey",
+			"name": "GetHome",
+			"description": "A path of no parameter that ends in a slash.",
+			"method": "GET",
+			"pathTemplate": "/home/",
+			"joinPathArgs": [
+				"\"home\"",
+				"\"/\""
+			],
+			"responses": [
+				{
+					"statusCode": "204",
+					"goConstant": "http.StatusNoContent",
+					"description": "ok",
+					"isSuccess": true
+				}
+			]
+		}
+	],
+	"schemas": [
+		{
+			"name": "Category",
+			"description": "Category defines a model",
+			"kind": 1,
+			"type": "string",
+			"enumValues": [
+				{
+					"goName": "CategoryAll",
+					"value": "all",
+					"literal": "\"all\""
+				},
+				{
+					"goName": "CategoryAlgorithms",
+					"value": "algorithms",
+					"literal": "\"algorithms\""
+				}
+			]
+		},
+		{
+			"name": "ProblemList",
+			"description": "ProblemList defines a model",
+			"fields": [
+				{
+					"name": "NumTotal",
+					"jsonName": "num_total",
+					"type": "int",
+					"jsonTag": "json:\"num_total\"",
+					"required": true
+				}
+			]
+		}
+	],
+	"security": {
+		"apiKey": {
+			"in": "header",
+			"name": "X-Csrftoken",
+			"envName": "PROBLEMS_CSRF_TOKEN",
+			"default": "abcdefghijklmnopqrstuvwxyz012345"
+		},
+		"default": "apiKey"
+	}
+}
