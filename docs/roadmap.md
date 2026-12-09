@@ -69,3 +69,18 @@ The others do not fit: `x-omitempty` is `x-omitzero`'s older form,
 `x-oapi-codegen-only-honour-go-name` an unexported field, and
 `x-oapi-codegen-enum-merge` a choice between ways of merging one property's
 enums across an `allOf`'s parts, which the generator does not merge.
+
+## Unknown enum values outside debug mode
+
+A value an `enum` does not list decodes into its type as any other string or
+number would, and only debug mode records it. That leaves the one place where
+decoding is lenient without being asked to be: strict decoding could fail on it
+as it does on an unknown member, and lenient decoding accept it, so that an API
+adding a value shows itself the same way an API adding a member does.
+
+## More than one API key
+
+`Auth` holds one `apiKey` scheme. An API that takes two, such as LeetCode with a
+session cookie beside its CSRF header, cannot say both: each scheme needs its
+own variable, option and place to send it, and an operation whose `security`
+names both sends both.
