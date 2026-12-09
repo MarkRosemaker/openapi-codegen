@@ -192,11 +192,13 @@ func compareFs(t *testing.T, expected, actual afero.Fs) {
 }
 
 func writeJSON(t *testing.T, fsys afero.Fs, path string, in any) {
+	t.Helper()
+
 	f, err := fsys.Create(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close() //nolint:errcheck
+	defer f.Close()
 
 	if ias, ok := in.(cassette.Interactions); ok {
 		if err := ias.MarshalWrite(f); err != nil {

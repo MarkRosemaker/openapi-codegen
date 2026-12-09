@@ -32,6 +32,8 @@ import (
 // client against the interactions it was generated from -- the replay compares
 // request headers exactly, so a wrong default reaches this and nothing else.
 func TestCodegen_Golden(t *testing.T) {
+	t.Parallel()
+
 	entries, err := os.ReadDir("testdata")
 	if err != nil {
 		t.Fatal(err)

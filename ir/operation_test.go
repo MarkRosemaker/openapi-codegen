@@ -2,6 +2,7 @@ package ir_test
 
 import (
 	"encoding/json/jsontext"
+	"net/http"
 	"testing"
 
 	"github.com/MarkRosemaker/openapi"
@@ -58,7 +59,7 @@ func TestFromOperation_Basic(t *testing.T) {
 		t.Errorf("Name = %q, want ListPets", got.Name)
 	}
 
-	if got.Method != "GET" {
+	if got.Method != http.MethodGet {
 		t.Errorf("Method = %q, want GET", got.Method)
 	}
 
