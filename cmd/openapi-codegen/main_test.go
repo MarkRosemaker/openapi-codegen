@@ -77,7 +77,7 @@ func TestRun(t *testing.T) {
 		dir  string // where the files go, relative to the working directory
 		want []string
 	}{
-		// the package and output directory default to the directory's name, lower case and without dashes
+		// without a go.mod, the package and output directory default to the directory's name, lower case and without dashes
 		{"client", []string{"-client"}, "pkg/myapi", []string{"client.gen.go", "client.gen_test.go", "types.gen.go"}},
 		{"server", []string{"-server"}, "pkg/myapi", []string{"server.gen.go", "types.gen.go"}},
 		{"js alone needs no types", []string{"-js", "-out", "web"}, "web", []string{"api.js"}},
@@ -169,5 +169,73 @@ func TestRun_Help(t *testing.T) {
 
 	if !strings.Contains(stderr.String(), "-client") {
 		t.Errorf("usage lists no flags:\n%s", stderr.String())
+	}
+}
+
+func TestDefaultPackage(t *testing.T) {
+	for _, tc := range []struct {
+		name, folder, gomod, want string
+	}{
+		// atelier's: a clone in a folder of another name.
+		{"from the module", "atelier-main", "module github.com/MarkRosemaker/atelier\n\ngo 1.27\n", "atelier"},
+		{"dashes and case", "x", "module github.com/go-api-libs/Snapchat-Unofficial\n", "snapchatunofficial"},
+		{"a major version", "x", "module example.com/pets/v2\n", "pets"},
+		{"quoted", "x", "module \"example.com/pets\"\n", "pets"},
+		{"after a comment", "x", "// module example.com/not\nmodule example.com/pets\n", "pets"},
+		{"a one-element path", "x", "module pets\n", "pets"},
+		{"no module line", "my-API", "go 1.27\n", "myapi"},
+		{"no go.mod", "my-API", "", "myapi"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			wd := filepath.Join(t.TempDir(), tc.folder)
+			if err := os.MkdirAll(wd, 0o755); err != nil {
+				t.Fatal(err)
+			}
+
+			if tc.gomod != "" {
+				if err := os.WriteFile(filepath.Join(wd, "go.mod"), []byte(tc.gomod), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			got, err := defaultPackage(wd)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if got != tc.want {
+				t.Errorf("defaultPackage = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+// TestRun_EventsAreTheRepositorys: api.js names its events after the repository, whatever folder it is cloned in, so a
+// generated file is the same in every clone and make verify passes in each.
+func TestRun_EventsAreTheRepositorys(t *testing.T) {
+	wd := project(t)
+
+	clone := filepath.Join(filepath.Dir(wd), "atelier-main")
+	if err := os.Rename(wd, clone); err != nil {
+		t.Fatal(err)
+	}
+
+	t.Chdir(clone)
+
+	if err := os.WriteFile(filepath.Join(clone, "go.mod"), []byte("module github.com/MarkRosemaker/atelier\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := run([]string{"-js", "-out", "web"}, clone, &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+
+	js, err := os.ReadFile(filepath.Join(clone, "web", "api.js"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !bytes.Contains(js, []byte(`"atelier:api-error"`)) || bytes.Contains(js, []byte("ateliermain")) {
+		t.Errorf("api.js names its events after the folder, not the repository:\n%s", js)
 	}
 }
