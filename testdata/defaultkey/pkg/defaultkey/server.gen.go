@@ -48,7 +48,6 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 
 				if err := json.MarshalWrite(w, err); err != nil {
 					l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
-					http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 				}
 				return
 			}
@@ -58,7 +57,6 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 
 			if err := json.MarshalWrite(w, res, jsonOpts); err != nil {
 				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
-				http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 				return
 			}
 
@@ -89,7 +87,6 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 
 				if err := json.MarshalWrite(w, err); err != nil {
 					l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
-					http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 				}
 				return
 			}
