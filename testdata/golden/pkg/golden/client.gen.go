@@ -1001,7 +1001,7 @@ func (c *Client) ListReports(ctx context.Context, params ListReportsParams) (Rep
 // A person is a user, itself a union, or a group: the choices of a nested union.
 //
 //	GET /people
-func (c *Client) ListPeople(ctx context.Context) (*ListPeopleOk, error) {
+func (c *Client) ListPeople(ctx context.Context) (*People, error) {
 	u := c.baseURL.JoinPath("people")
 	req := (&http.Request{
 		Header: http.Header{
@@ -1026,7 +1026,7 @@ func (c *Client) ListPeople(ctx context.Context) (*ListPeopleOk, error) {
 		// ok
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
-			var out ListPeopleOk
+			var out People
 			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
 				return nil, api.WrapDecodingError(rsp, err)
 			}
