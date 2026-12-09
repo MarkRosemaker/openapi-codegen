@@ -836,13 +836,13 @@
 					"description": "ok",
 					"contentType": "application/json",
 					"goType": {
-						"name": "ListPeopleOk"
+						"name": "People"
 					},
 					"isSuccess": true
 				}
 			],
 			"successReturn": {
-				"name": "ListPeopleOk"
+				"name": "People"
 			}
 		},
 		{
@@ -3138,38 +3138,6 @@
 			]
 		},
 		{
-			"name": "ListPeopleOk",
-			"description": "ListPeopleOk defines a model",
-			"fields": [
-				{
-					"name": "Results",
-					"jsonName": "results",
-					"type": "PeopleArrayBasedPropertyValueResponsePeopleItems",
-					"jsonTag": "json:\"results,omitzero\""
-				},
-				{
-					"name": "Owner",
-					"jsonName": "owner",
-					"type": "Owner",
-					"jsonTag": "json:\"owner,omitzero\"",
-					"description": "A union that can be null of alternatives a discriminator tells apart: being null comes first."
-				},
-				{
-					"name": "Value",
-					"jsonName": "value",
-					"type": "MaybeMember",
-					"jsonTag": "json:\"value,omitzero\"",
-					"description": "A union that can be null, of a tagged union and an object: no field means null, so no discriminator can decide first."
-				},
-				{
-					"name": "Members",
-					"jsonName": "members",
-					"type": "Members",
-					"jsonTag": "json:\"members,omitzero\""
-				}
-			]
-		},
-		{
 			"name": "LiveStory",
 			"description": "The channel's current story, which a page without one lacks.",
 			"fields": [
@@ -4346,6 +4314,38 @@
 				}
 			],
 			"memberDecoder": true
+		},
+		{
+			"name": "People",
+			"description": "People defines a model",
+			"fields": [
+				{
+					"name": "Results",
+					"jsonName": "results",
+					"type": "PeopleArrayBasedPropertyValueResponsePeopleItems",
+					"jsonTag": "json:\"results,omitzero\""
+				},
+				{
+					"name": "Owner",
+					"jsonName": "owner",
+					"type": "Owner",
+					"jsonTag": "json:\"owner,omitzero\"",
+					"description": "A union that can be null of alternatives a discriminator tells apart: being null comes first."
+				},
+				{
+					"name": "Value",
+					"jsonName": "value",
+					"type": "MaybeMember",
+					"jsonTag": "json:\"value,omitzero\"",
+					"description": "A union that can be null, of a tagged union and an object: no field means null, so no discriminator can decide first."
+				},
+				{
+					"name": "Members",
+					"jsonName": "members",
+					"type": "Members",
+					"jsonTag": "json:\"members,omitzero\""
+				}
+			]
 		},
 		{
 			"name": "PeopleArrayBasedPropertyValueResponsePeopleItem",

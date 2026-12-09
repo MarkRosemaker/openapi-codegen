@@ -1327,16 +1327,6 @@ type ListEntriesOk struct {
 	HasMore    bool      `json:"has_more"`
 }
 
-// ListPeopleOk defines a model
-type ListPeopleOk struct {
-	Results PeopleArrayBasedPropertyValueResponsePeopleItems `json:"results,omitzero"`
-	// A union that can be null of alternatives a discriminator tells apart: being null comes first.
-	Owner Owner `json:"owner,omitzero"`
-	// A union that can be null, of a tagged union and an object: no field means null, so no discriminator can decide first.
-	Value   MaybeMember `json:"value,omitzero"`
-	Members Members     `json:"members,omitzero"`
-}
-
 // The channel's current story, which a page without one lacks.
 type LiveStory struct {
 	Snaps Snaps `json:"snaps"`
@@ -2313,6 +2303,16 @@ func (v *PartialUserObjectResponse) unmarshalJSONMember(dec *jsontext.Decoder, n
 	}
 
 	return false, nil
+}
+
+// People defines a model
+type People struct {
+	Results PeopleArrayBasedPropertyValueResponsePeopleItems `json:"results,omitzero"`
+	// A union that can be null of alternatives a discriminator tells apart: being null comes first.
+	Owner Owner `json:"owner,omitzero"`
+	// A union that can be null, of a tagged union and an object: no field means null, so no discriminator can decide first.
+	Value   MaybeMember `json:"value,omitzero"`
+	Members Members     `json:"members,omitzero"`
 }
 
 // PeopleArrayBasedPropertyValueResponsePeopleItem defines a model

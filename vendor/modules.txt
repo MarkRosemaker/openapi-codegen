@@ -25,7 +25,7 @@ github.com/MarkRosemaker/openapi-compress
 # github.com/MarkRosemaker/openapi-edit v0.0.0-20261209151404-d955852322a7
 ## explicit; go 1.27
 github.com/MarkRosemaker/openapi-edit
-# github.com/MarkRosemaker/openapi-flatten v0.0.0-20261209151408-c021958fed90
+# github.com/MarkRosemaker/openapi-flatten v0.0.0-20261209203943-0faacdbfaca2
 ## explicit; go 1.27
 github.com/MarkRosemaker/openapi-flatten
 # github.com/MarkRosemaker/ordmap v0.0.0-20261209150725-560194fd7e9d

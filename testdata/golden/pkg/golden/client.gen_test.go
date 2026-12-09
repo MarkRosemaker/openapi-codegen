@@ -1963,7 +1963,7 @@ func TestClient_Error(t *testing.T) {
 		})
 
 		t.Run("unknown member", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, ListPeopleOk{}, jsonOpts))))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, People{}, jsonOpts))))
 			if err != nil {
 				t.Fatal(err)
 			}

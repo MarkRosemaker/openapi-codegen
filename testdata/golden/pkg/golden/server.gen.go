@@ -43,7 +43,7 @@ type Service interface {
 	CreateDatabase(ctx context.Context, body CreateDatabaseParent) (*AgentModel, error)
 	GetProperty(ctx context.Context, id string) (*NestedValue, error)
 	ListReports(ctx context.Context, params ListReportsParams) (Reports, error)
-	ListPeople(ctx context.Context) (*ListPeopleOk, error)
+	ListPeople(ctx context.Context) (*People, error)
 	CreateSchedule(ctx context.Context, body Schedule) (*CreateScheduleCreated, error)
 	DownloadReport(ctx context.Context, format ScheduleFormat) (io.ReadCloser, error)
 	DeleteSchedule(ctx context.Context, id string) error
