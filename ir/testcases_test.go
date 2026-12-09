@@ -21,7 +21,7 @@ func TestOperation_ErrorResponses(t *testing.T) {
 	}}
 
 	got := op.ErrorResponses()
-	if len(got) != 1 || got[0].StatusCode != "404" {
+	if len(got) != 1 || got[0].StatusCode != "404" { //nolint:usestdlibvars // StatusCode is a string, as "4XX" may be
 		t.Fatalf("got %+v, want the 404 alone", got)
 	}
 
@@ -131,7 +131,7 @@ func TestDocument_DebugAndBodilessResponses(t *testing.T) {
 	debug.Debug = true
 	debug.Operations = []ir.Operation{op}
 
-	if r := debug.DebugDecoded(op); r == nil || r.StatusCode != "200" {
+	if r := debug.DebugDecoded(op); r == nil || r.StatusCode != "200" { //nolint:usestdlibvars // StatusCode is a string, as "4XX" may be
 		t.Errorf("in debug mode: got %+v, want the 200", r)
 	}
 
@@ -160,7 +160,7 @@ func TestDocument_DebugAndBodilessResponses(t *testing.T) {
 		}
 	}
 
-	if got := op.BodilessFailures(); len(got) != 1 || got[0].StatusCode != "409" {
+	if got := op.BodilessFailures(); len(got) != 1 || got[0].StatusCode != "409" { //nolint:usestdlibvars // StatusCode is a string, as "4XX" may be
 		t.Errorf("got %+v, want the 409 alone", got)
 	}
 }

@@ -1,6 +1,7 @@
 package ir_test
 
 import (
+	"net/http"
 	"testing"
 
 	"github.com/MarkRosemaker/openapi"
@@ -139,7 +140,7 @@ func TestFromDocument_OperationDetails(t *testing.T) {
 		t.Fatal("ListPets operation not found")
 	}
 
-	if listPets.Method != "GET" {
+	if listPets.Method != http.MethodGet {
 		t.Errorf("ListPets.Method = %q, want GET", listPets.Method)
 	}
 
