@@ -540,11 +540,7 @@ func TestFiles_APIJS(t *testing.T) {
 		t.Error("missing reportApiError function")
 	}
 
-	if !contains(content, `"petapi:ws-message"`) {
-		t.Errorf("missing package-namespaced ws-message event name; content:\n%s", content)
-	}
-
-	if !contains(content, "reportApiError(operationId, statusCode, message)") {
+	if !contains(content, `reportApiError(operationId, statusCode, reason(body, "Request failed"))`) {
 		t.Error("missing reportApiError call in mock branch")
 	}
 

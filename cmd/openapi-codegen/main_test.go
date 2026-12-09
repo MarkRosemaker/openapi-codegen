@@ -235,7 +235,7 @@ func TestRun_EventsAreTheRepositorys(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if !bytes.Contains(js, []byte(`"atelier:ws-message"`)) || bytes.Contains(js, []byte("ateliermain")) {
+	if !bytes.Contains(js, []byte(`"atelier:api-error"`)) || bytes.Contains(js, []byte("ateliermain")) {
 		t.Errorf("api.js names its events after the folder, not the repository:\n%s", js)
 	}
 }
