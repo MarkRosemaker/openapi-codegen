@@ -80,7 +80,7 @@ adding a value shows itself the same way an API adding a member does.
 
 ## More than one API key
 
-`Auth` holds one `apiKey` scheme. An API that takes two, such as LeetCode with a
-session cookie beside its CSRF header, cannot say both: each scheme needs its
-own variable, option and place to send it, and an operation whose `security`
-names both sends both.
+Only once a library needs it: no API so far does. `Auth` holds one `apiKey`
+scheme, so an API whose calls need two keys at once could not say both. Each
+would need its own variable, option and place to send it, and an operation
+whose `security` names both would send both.
