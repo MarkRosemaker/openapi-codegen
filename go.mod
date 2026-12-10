@@ -8,7 +8,7 @@ require (
 	github.com/MarkRosemaker/openapi v0.0.0-20261209230456-ca9f5a0a1d66
 	github.com/MarkRosemaker/openapi-compress v0.0.0-20261210051220-ef1f41f25afd
 	github.com/MarkRosemaker/openapi-edit v0.0.0-20261209230706-21b16db3edbd
-	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261210050709-b83916ead1a8
+	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261210094024-2dea60bc4454
 	github.com/MarkRosemaker/ordmap v0.0.0-20261209150725-560194fd7e9d
 	github.com/ettle/strcase v0.2.0
 	github.com/go-api-libs/api v0.0.0-20261209230545-3a29172011cb
