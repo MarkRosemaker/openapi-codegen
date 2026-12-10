@@ -19,7 +19,7 @@ github.com/MarkRosemaker/openapi
 # github.com/MarkRosemaker/openapi-compare v0.0.0-20261210171052-7886555a3606
 ## explicit; go 1.27
 github.com/MarkRosemaker/openapi-compare/schema
-# github.com/MarkRosemaker/openapi-compress v0.0.0-20261210172027-3e9d112cb313
+# github.com/MarkRosemaker/openapi-compress v0.0.0-20261210184123-d991c0b20066
 ## explicit; go 1.27
 github.com/MarkRosemaker/openapi-compress
 # github.com/MarkRosemaker/openapi-edit v0.0.0-20261210171053-406a6d10fc1c
