@@ -5994,6 +5994,26 @@
 				}
 			],
 			"isOneOf": true
+		},
+		{
+			"name": "Visit",
+			"description": "Its seenAt is a time in Unix seconds, which DateWrapper's seenAt holds in milliseconds: it reads and writes it itself.",
+			"fields": [
+				{
+					"name": "SeenAt",
+					"jsonName": "seenAt",
+					"type": "time.Time",
+					"jsonTag": "json:\"seenAt\"",
+					"required": true,
+					"isUnix": true
+				}
+			],
+			"scoped": [
+				{
+					"marshaler": "jsonutil.TimeMarshalIntUnixFor(\"seenAt\")",
+					"unmarshaler": "jsonutil.TimeUnmarshalIntUnixFor(\"seenAt\")"
+				}
+			]
 		}
 	],
 	"hasURLFields": true,

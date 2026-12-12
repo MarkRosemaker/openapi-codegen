@@ -93,12 +93,39 @@ func TestUnix_AmongStrings(t *testing.T) {
 func TestUnix_AmongStrings_SameName(t *testing.T) {
 	t.Parallel()
 
-	// a name holding an integer date in one schema and a string one in another cannot tell them apart: it fails
-	_, err := ir.FromDocument(unixDoc(map[string]*openapi.Schema{
+	// a name holding an integer date in one schema and a string one in another: the schema of the integer reads and
+	// writes it itself, and no package-wide option names it
+	irDoc, err := ir.FromDocument(unixDoc(map[string]*openapi.Schema{
 		"A": object("day", intDate()),
 		"B": object("day", strDate()),
 	}), "pkg", "", false, false)
-	if err == nil || !strings.Contains(err.Error(), "cannot tell apart") {
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := []ir.Scoped{{Marshaler: `jsonutil.DateMarshalIntUnixFor("day")`, Unmarshaler: `jsonutil.DateUnmarshalIntUnixFor("day")`}}
+
+	for _, s := range irDoc.Schemas {
+		switch {
+		case s.Name == "A" && !reflect.DeepEqual(s.Scoped, want):
+			t.Errorf("A: got %v, want %v", s.Scoped, want)
+		case s.Name == "B" && s.Scoped != nil:
+			t.Errorf("B: got %v, want none", s.Scoped)
+		}
+	}
+
+	if irDoc.HasUnixDateFields || irDoc.UnixDateMembers != nil {
+		t.Errorf("got package-wide %t and members %v, want neither", irDoc.HasUnixDateFields, irDoc.UnixDateMembers)
+	}
+
+	// one that holds, within it, the name in the other form cannot read both: it fails
+	b := object("day", strDate())
+
+	_, err = ir.FromDocument(unixDoc(map[string]*openapi.Schema{
+		"A": object("day", intDate(), "b", &openapi.Schema{Ref: &openapi.SchemaRef{Identifier: "#/components/schemas/B", Value: b}}),
+		"B": b,
+	}), "pkg", "", false, false)
+	if err == nil || !strings.Contains(err.Error(), "within it holds one in another form") {
 		t.Errorf("got %v, want an error saying why", err)
 	}
 }
@@ -170,12 +197,16 @@ func TestDateBasic(t *testing.T) {
 		t.Errorf("got basic %v and integer %v, want [day] and [raw], neither package-wide", irDoc.BasicDateMembers, irDoc.UnixDateMembers)
 	}
 
-	// one name in two forms cannot be told apart
-	_, err = ir.FromDocument(unixDoc(map[string]*openapi.Schema{
+	// one name in two forms: the schema of the basic form reads and writes it itself
+	irDoc, err = ir.FromDocument(unixDoc(map[string]*openapi.Schema{
 		"A": object("day", basic()),
 		"B": object("day", strDate()),
 	}), "pkg", "", false, false)
-	if err == nil || !strings.Contains(err.Error(), "cannot tell apart") {
-		t.Errorf("got %v, want an error saying why", err)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if irDoc.BasicDateMembers != nil || !irDoc.HasScoped() {
+		t.Errorf("got basic members %v and scoped %t, want none and true", irDoc.BasicDateMembers, irDoc.HasScoped())
 	}
 }

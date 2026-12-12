@@ -23,6 +23,14 @@ import (
 var jsonOpts = json.JoinOptions(
 	json.RejectUnknownMembers(true),
 	json.WithMarshalers(json.JoinMarshalers(
+		json.MarshalToFunc(func(enc *jsontext.Encoder, v Visit) error {
+			type plain Visit
+			others, _ := json.GetOption(enc.Options(), json.WithMarshalers)
+			return json.MarshalEncode(enc, plain(v), json.WithMarshalers(json.JoinMarshalers(
+				json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("seenAt")),
+				others,
+			)))
+		}),
 		json.MarshalToFunc(jsonutil.URLMarshal),
 		json.MarshalToFunc(jsonutil.DurationMarshalIntMilliFor("dwellMs")),
 		json.MarshalToFunc(jsonutil.DurationMarshalIntSeconds),
@@ -33,6 +41,14 @@ var jsonOpts = json.JoinOptions(
 		json.MarshalToFunc(jsonutil.DateMarshalZeroAsNull),
 	)),
 	json.WithUnmarshalers(json.JoinUnmarshalers(
+		json.UnmarshalFromFunc(func(dec *jsontext.Decoder, v *Visit) error {
+			type plain Visit
+			others, _ := json.GetOption(dec.Options(), json.WithUnmarshalers)
+			return json.UnmarshalDecode(dec, (*plain)(v), json.WithUnmarshalers(json.JoinUnmarshalers(
+				json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixFor("seenAt")),
+				others,
+			)))
+		}),
 		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixFor("at")),
 		json.UnmarshalFromFunc(jsonutil.DateUnmarshalIntUnixFor("expires", "raw")),
 		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixMilliFor("seenAt")),
@@ -53,6 +69,14 @@ var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false
 // jsonOptsRequest is jsonOpts for a request body: it leaves out the members only responses carry, which the
 // specification marks readOnly.
 var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMarshalers(
+	json.MarshalToFunc(func(enc *jsontext.Encoder, v Visit) error {
+		type plain Visit
+		others, _ := json.GetOption(enc.Options(), json.WithMarshalers)
+		return json.MarshalEncode(enc, plain(v), json.WithMarshalers(json.JoinMarshalers(
+			json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("seenAt")),
+			others,
+		)))
+	}),
 	json.MarshalToFunc(jsonutil.URLMarshal),
 	json.MarshalToFunc(jsonutil.DurationMarshalIntMilliFor("dwellMs")),
 	json.MarshalToFunc(jsonutil.DurationMarshalIntSeconds),
@@ -91,6 +115,14 @@ var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMa
 // jsonOptsResponse is jsonOpts for a response body: it leaves out the members only requests carry, which the
 // specification marks writeOnly.
 var jsonOptsResponse = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMarshalers(
+	json.MarshalToFunc(func(enc *jsontext.Encoder, v Visit) error {
+		type plain Visit
+		others, _ := json.GetOption(enc.Options(), json.WithMarshalers)
+		return json.MarshalEncode(enc, plain(v), json.WithMarshalers(json.JoinMarshalers(
+			json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("seenAt")),
+			others,
+		)))
+	}),
 	json.MarshalToFunc(jsonutil.URLMarshal),
 	json.MarshalToFunc(jsonutil.DurationMarshalIntMilliFor("dwellMs")),
 	json.MarshalToFunc(jsonutil.DurationMarshalIntSeconds),
@@ -3607,6 +3639,11 @@ func (v *ViewGroupBy) MarshalJSONTo(enc *jsontext.Encoder) error {
 	}
 
 	return enc.WriteToken(jsontext.Null)
+}
+
+// Its seenAt is a time in Unix seconds, which DateWrapper's seenAt holds in milliseconds: it reads and writes it itself.
+type Visit struct {
+	SeenAt time.Time `json:"seenAt"`
 }
 
 // jsonOptsOf is jsonOpts, or jsonOptsLenient where dec accepts members the specification does not know.
