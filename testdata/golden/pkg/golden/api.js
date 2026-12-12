@@ -38,6 +38,7 @@
  *   const result = await window.API.getStatus();
  *   window.API.queryStyles(page);
  *   window.API.createView();
+ *   window.API.sendChunk();
  **/
 
 const API_BASE = "https://api.example.com/v1";
@@ -67,7 +68,7 @@ async function apiFetch(path, options = {}) {
         const res = await fetch(API_BASE + path, {
             ...options,
             signal: ctrl.signal,
-                headers: {
+                headers: options.body instanceof FormData ? options.headers : {
                     "Content-Type": "application/json",
                     ...options.headers,
                 },
@@ -109,6 +110,16 @@ const esc = (v) => encodeURIComponent(String(v)).replace(/%20/g, "+");
 const escR = (v) => encodeURI(String(v)).replace(/[&#+]/g, encodeURIComponent).replace(/%20/g, "+").replace(/%5B/g, "[").replace(/%5D/g, "]");
 // join escapes each of parts and joins them by sep, escaping sep within a part.
 const join = (parts, sep, escape) => parts.map((p) => escape(p).replaceAll(sep, encodeURIComponent(sep))).join(sep);
+
+// formData is a form of the members of body that are set, each a part: a Blob as a file, anything else as text. Its
+// Content-Type, which names the boundary between the parts, is the browser's to set.
+const formData = (body) => {
+    const form = new FormData();
+    for (const [name, v] of Object.entries(body ?? {})) {
+        if (v !== undefined && v !== null) form.append(name, v instanceof Blob ? v : String(v));
+    }
+    return form;
+};
 
 // ====================== PUBLIC API ======================
 
@@ -288,5 +299,11 @@ window.API = {
         method: "POST",
         body: JSON.stringify(body),
         operationId: "CreateView",
+    }),
+    // POST /chunks
+    sendChunk: (body) => apiFetch("/chunks", {
+        method: "POST",
+        body: formData(body),
+        operationId: "SendChunk",
     }),
 };

@@ -53,6 +53,7 @@ type Service interface {
 	GetStatus(ctx context.Context) ([]byte, error)
 	QueryStyles(ctx context.Context, page int, params QueryStylesParams) error
 	CreateView(ctx context.Context, body CreateView) error
+	SendChunk(ctx context.Context, body *Chunk) error
 }
 
 // RegisterService registers a [Service] with an [*http.ServeMux].
@@ -1250,6 +1251,47 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			l.DebugContext(ctx, "success")
 		})
 	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/chunks")
+		l := slog.Default().With(slog.String("method", "POST"), slog.String("path", path), slog.String("function", "SendChunk"))
+
+		mux.HandleFunc(fmt.Sprintf("POST %s", path), func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			var body Chunk
+			if err := readSendChunkForm(r, &body); err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			if err := svc.SendChunk(ctx, &body); err != nil {
+				sErr, ok := errors.AsType[*server.Error](err)
+				if !ok {
+					l.ErrorContext(ctx, "Internal Server Error", slog.String("error", err.Error()))
+					http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+					return
+				}
+
+				l.DebugContext(ctx, "graceful error", slog.String("error", err.Error()))
+
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(sErr.Code)
+
+				if err := json.MarshalWrite(w, err); err != nil {
+					l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				}
+				return
+			}
+
+			w.WriteHeader(http.StatusNoContent)
+
+			l.DebugContext(ctx, "success")
+		})
+	}
 }
 
 // parseGetStatementArgs reads the path and query parameters of GetStatement from req.
@@ -1705,6 +1747,48 @@ func parseQueryStylesArgs(req *http.Request) (page int, params QueryStylesParams
 		params.Ratio = float32(v)
 	}
 	return page, params, nil
+}
+
+// formMemory is how much of a form is held in memory as it is read; a file beyond it is kept in a temporary file.
+const formMemory = 32 << 20
+
+// readSendChunkForm reads the form SendChunk is sent from req into body.
+func readSendChunkForm(req *http.Request, body *Chunk) error {
+	if err := req.ParseMultipartForm(formMemory); err != nil {
+		return err
+	}
+
+	if s := req.PostFormValue("session_id"); s != "" {
+		body.SessionID = s
+	}
+
+	if s := req.PostFormValue("offset"); s != "" {
+		v, err := strconv.ParseInt(s, 10, 64)
+		if err != nil {
+			return fmt.Errorf("invalid offset: %w", err)
+		}
+
+		body.Offset = v
+	}
+
+	if s := req.PostFormValue("size"); s != "" {
+		v, err := strconv.Atoi(s)
+		if err != nil {
+			return fmt.Errorf("invalid size: %w", err)
+		}
+
+		body.Size = new(v)
+	}
+
+	if f, _, err := req.FormFile("data"); err == nil {
+		body.Data = f
+
+		context.AfterFunc(req.Context(), func() { _ = f.Close() })
+	} else if !errors.Is(err, http.ErrMissingFile) {
+		return err
+	}
+
+	return nil
 }
 
 // queryParts returns the parts of the value of the query parameter name in the query string raw, split at sep before

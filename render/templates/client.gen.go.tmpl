@@ -320,6 +320,9 @@ func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}}
 {{ end }}
 {{ if and .RequestBody .RequestBody.Required -}}
 	pr, pw := io.Pipe()
+	{{- if .RequestBody.Form }}
+	form := multipart.NewWriter(pw)
+	{{- end }}
 {{ end -}}
 	req := (&http.Request{
 		Header: http.Header{
@@ -339,7 +342,7 @@ func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}}
 			{{ end -}}
 			"User-Agent":     []string{c.userAgent},
 			{{ if and .RequestBody .RequestBody.Required -}}
-			"Content-Type": []string{ {{printf "%q" .RequestBody.ContentType}} },
+			"Content-Type": []string{ {{if .RequestBody.Form}}form.FormDataContentType(){{else}}{{printf "%q" .RequestBody.ContentType}}{{end}} },
 			{{ end -}}
 		},
 		Host:       u.Host,
@@ -366,16 +369,28 @@ func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}}
 {{- end }}{{ end }}
 
 {{ if .RequestBody }}{{ if .RequestBody.Required }}
+	{{- if .RequestBody.Form }}
+	go func() { pw.CloseWithError(write{{ .Name }}Form(form, body)) }()
+	{{- else }}
 	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, {{ if $.HasReadOnly }}jsonOptsRequest{{ else }}jsonOpts{{ end }})) }()
+	{{- end }}
 	defer pr.Close()
 {{- else }}
-	// an optional body left out is sent as no body at all, not as JSON null
+	// an optional body left out is sent as no body at all, {{ if .RequestBody.Form }}not as an empty form{{ else }}not as JSON null{{ end }}
 	if body != nil {
 		pr, pw := io.Pipe()
+		{{- if .RequestBody.Form }}
+		form := multipart.NewWriter(pw)
+		req.Body, req.ContentLength = pr, -1
+		req.Header["Content-Type"] = []string{form.FormDataContentType()}
+
+		go func() { pw.CloseWithError(write{{ .Name }}Form(form, *body)) }()
+		{{- else }}
 		req.Body, req.ContentLength = pr, -1
 		req.Header["Content-Type"] = []string{ {{printf "%q" .RequestBody.ContentType}} }
 
 		go func() { pw.CloseWithError(json.MarshalWrite(pw, body, {{ if $.HasReadOnly }}jsonOptsRequest{{ else }}jsonOpts{{ end }})) }()
+		{{- end }}
 		defer pr.Close()
 	}
 {{- end }}{{- end}}
@@ -588,7 +603,26 @@ func (c *Client) {{ $op.Name }}All(ctx context.Context{{ $op.ArgsDecl }}) iter.S
 	})
 }
 {{- end }}
+{{- if and .RequestBody .RequestBody.Form }}
+
+{{ .WriteForm }}
+{{- end }}
 {{end}}
+{{- if .HasFormFiles }}
+
+// writeFormFile writes what r reads to form as the file part name, named so too, as a server reading a part as a file
+// requires; an empty file if r is nil.
+func writeFormFile(form *multipart.Writer, name string, r io.Reader) error {
+	w, err := form.CreateFormFile(name, name)
+	if err != nil || r == nil {
+		return err
+	}
+
+	_, err = io.Copy(w, r)
+
+	return err
+}
+{{- end }}
 {{- if .EscapesQuery }}
 
 // encodeQuery encodes q as [url.Values.Encode] does, sorted by key, along with escaped, whose values are escaped

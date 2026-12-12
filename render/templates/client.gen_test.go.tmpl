@@ -283,9 +283,17 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal("a body given was not sent")
 			}
 
+			{{- if .RequestBody.Form }}
+
+			if ct := got.Header.Get("Content-Type"); !strings.HasPrefix(ct, "multipart/form-data; boundary=") {
+				t.Fatalf("got Content-Type %q, want multipart/form-data with its boundary", ct)
+			}
+			{{- else }}
+
 			if ct := got.Header.Get("Content-Type"); ct != {{printf "%q" .RequestBody.ContentType}} {
 				t.Fatalf("got Content-Type %q, want %q", ct, {{printf "%q" .RequestBody.ContentType}})
 			}
+			{{- end }}
 		})
 		{{- end }}
 		{{- with $.StrictSuccess . }}

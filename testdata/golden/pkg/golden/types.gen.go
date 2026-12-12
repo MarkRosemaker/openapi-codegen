@@ -9,6 +9,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/url"
 	"time"
@@ -557,6 +558,14 @@ type ChannelPage struct {
 	Channel    Channel    `json:"channel,omitzero"`
 	// The channel's current story, which a page without one lacks.
 	Story LiveStory `json:"story,omitzero"`
+}
+
+// Chunk defines a model
+type Chunk struct {
+	SessionID string    `json:"session_id"`
+	Offset    int64     `json:"offset"`
+	Size      *int      `json:"size,omitzero"`
+	Data      io.Reader `json:"-"`
 }
 
 // An object as a query parameter: each member a single value.
