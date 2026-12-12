@@ -2921,6 +2921,20 @@
           }
         ]
       },
+      "Visit": {
+        "description": "Its seenAt is a time in Unix seconds, which DateWrapper's seenAt holds in milliseconds: it reads and writes it itself.",
+        "type": "object",
+        "properties": {
+          "seenAt": {
+            "type": "integer",
+            "format": "date-time",
+            "example": 1795464914
+          }
+        },
+        "required": [
+          "seenAt"
+        ]
+      },
       "DateWrapper": {
         "description": "A date written twice: as an integer, a Unix time among dates written as strings, and formatted.",
         "type": "object",
