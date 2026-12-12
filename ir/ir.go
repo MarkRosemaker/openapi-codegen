@@ -513,6 +513,9 @@ type Param struct {
 	Props Params `json:"props,omitempty"`
 	// Pointer is set for a member of an object parameter whose field is a pointer, nil when the member is not sent.
 	Pointer bool `json:"pointer,omitzero"`
+	// File marks a member of a multipart/form-data body of format binary: an io.Reader, sent as a file part of what it
+	// reads.
+	File bool `json:"file,omitzero"`
 	// MapValue is one value of a map parameter, with v as its variable.
 	MapValue *Param `json:"mapValue,omitzero"`
 	// Delimiter joins the values of an array, or the names and values of an object, sent as the one value of a query
@@ -754,6 +757,9 @@ type ReqBody struct {
 	// Description is what the specification says beside the reference to the body's schema, of this operation's
 	// body alone, which the type's own description, shared by every operation, cannot say.
 	Description string `json:"description,omitzero"`
+	// Form is the members of a multipart/form-data body, each a part of its own, in the order the schema lists them,
+	// with the body's field as their variable; nil for any other body.
+	Form Params `json:"form,omitempty"`
 }
 
 // Auth is the credentials the document's security schemes ask for; a scheme it does not declare is the zero value.

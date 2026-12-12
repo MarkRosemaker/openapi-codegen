@@ -1211,6 +1211,26 @@
           }
         }
       }
+    },
+    "/chunks": {
+      "post": {
+        "operationId": "sendChunk",
+        "description": "A form: each member a part of its own, a binary one a file.",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Chunk"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "ok"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3001,6 +3021,16 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/Module"
+        }
+      },
+      "Chunk": {
+        "type": "object",
+        "required": ["session_id", "offset", "data"],
+        "properties": {
+          "session_id": { "type": "string" },
+          "offset": { "type": "integer", "format": "int64" },
+          "size": { "type": "integer" },
+          "data": { "type": "string", "format": "binary" }
         }
       }
     }

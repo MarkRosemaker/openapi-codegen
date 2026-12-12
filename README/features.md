@@ -218,6 +218,16 @@ How the specification maps onto Go:
   not JSON is returned as `[]byte`. The server copies a returned reader into
   the response, and the JavaScript client returns such a body as a `Blob`, or
   text as a string.
+- **Form bodies** — a `multipart/form-data` request body is an object whose
+  members are each sent as a part of its own: a single value as text, written
+  as a query parameter's is, and a `string` of format `binary` as a file, an
+  `io.Reader` read as the body is sent, never held whole in memory, and left
+  out of the type's JSON. An optional member not set is not sent, and a
+  required file left nil is sent empty. The boundary is the writer's own,
+  random for every request. The server reads such a body with
+  `ParseMultipartForm`, a file beyond 32 MB into a temporary file, and closes
+  each file once the request is answered. The JavaScript client sends a
+  `FormData`, a `Blob` member as a file.
 - **XML responses** — a `text/xml`, `application/xml` or `+xml` body with a
   schema, where no JSON is declared, is decoded with `encoding/xml` into the
   type its schema says, and returned as a JSON body would be. The fields of
