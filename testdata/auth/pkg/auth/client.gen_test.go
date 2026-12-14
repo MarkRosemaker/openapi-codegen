@@ -26,6 +26,8 @@ func TestClient_Error(t *testing.T) {
 
 		t.Setenv("API_KEY", "****")
 
+		t.Setenv("AUTH_USER_AGENT", "Sample Company Name AdminContact@sample.com")
+
 		t.Run("transport error", func(t *testing.T) {
 			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
 				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
@@ -124,6 +126,8 @@ func TestClient_Error(t *testing.T) {
 		t.Setenv("API_PASSWORD", "pass")
 
 		t.Setenv("API_KEY", "****")
+
+		t.Setenv("AUTH_USER_AGENT", "Sample Company Name AdminContact@sample.com")
 
 		t.Run("transport error", func(t *testing.T) {
 			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
@@ -224,6 +228,8 @@ func TestClient_Error(t *testing.T) {
 
 		t.Setenv("API_KEY", "****")
 
+		t.Setenv("AUTH_USER_AGENT", "Sample Company Name AdminContact@sample.com")
+
 		t.Run("transport error", func(t *testing.T) {
 			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
 				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
@@ -271,6 +277,8 @@ func TestClient_Error(t *testing.T) {
 		t.Setenv("API_PASSWORD", "pass")
 
 		t.Setenv("API_KEY", "****")
+
+		t.Setenv("AUTH_USER_AGENT", "Sample Company Name AdminContact@sample.com")
 
 		t.Run("transport error", func(t *testing.T) {
 			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
@@ -321,6 +329,8 @@ func TestClient_Interactions(t *testing.T) {
 	t.Setenv("API_PASSWORD", "pass")
 
 	t.Setenv("API_KEY", "****")
+
+	t.Setenv("AUTH_USER_AGENT", "Sample Company Name AdminContact@sample.com")
 
 	last := &apitest.LastBody{Next: apitest.Replay(t, "../../api/interactions.json")}
 

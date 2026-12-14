@@ -9,25 +9,25 @@
   "security": [{"bearerAuth": []}],
   "paths": {
     "/items": {
-      "parameters": [{"$ref": "#/components/parameters/X-Client"}, {"$ref": "#/components/parameters/X-Api-Key"}],
+      "parameters": [{"$ref": "#/components/parameters/X-Client"}, {"$ref": "#/components/parameters/X-Api-Key"}, {"$ref": "#/components/parameters/User-Agent"}],
       "get": {"operationId": "listItems", "description": "Requires the token.", "responses": {
         "200": {"description": "ok", "content": {"application/json": {"schema": {"type": "array", "items": {"type": "string"}}}}}
       }}
     },
     "/feed": {
-      "parameters": [{"$ref": "#/components/parameters/X-Client"}, {"$ref": "#/components/parameters/X-Api-Key"}],
+      "parameters": [{"$ref": "#/components/parameters/X-Client"}, {"$ref": "#/components/parameters/X-Api-Key"}, {"$ref": "#/components/parameters/User-Agent"}],
       "get": {"operationId": "getFeed", "description": "Takes the token if there is one.", "security": [{}, {"bearerAuth": []}], "responses": {
         "200": {"description": "ok", "content": {"application/json": {"schema": {"type": "array", "items": {"type": "string"}}}}}
       }}
     },
     "/admin": {
-      "parameters": [{"$ref": "#/components/parameters/X-Client"}, {"$ref": "#/components/parameters/X-Api-Key"}],
+      "parameters": [{"$ref": "#/components/parameters/X-Client"}, {"$ref": "#/components/parameters/X-Api-Key"}, {"$ref": "#/components/parameters/User-Agent"}],
       "get": {"operationId": "getAdmin", "description": "Takes a username and password instead.", "security": [{"basicAuth": []}], "responses": {
         "204": {"description": "ok"}
       }}
     },
     "/health": {
-      "parameters": [{"$ref": "#/components/parameters/X-Client"}, {"$ref": "#/components/parameters/X-Api-Key"}],
+      "parameters": [{"$ref": "#/components/parameters/X-Client"}, {"$ref": "#/components/parameters/X-Api-Key"}, {"$ref": "#/components/parameters/User-Agent"}],
       "get": {"operationId": "health", "description": "Never takes the token.", "security": [], "responses": {
         "204": {"description": "ok"}
       }}
@@ -41,6 +41,14 @@
         "description": "On every path too: a client field, read from the environment.",
         "required": true,
         "schema": {"type": "string"}
+      },
+      "User-Agent": {
+        "name": "User-Agent",
+        "in": "header",
+        "description": "Required, as an API that refuses a request whose agent names no contact requires it: read from the variable x-env-name names, or given with WithUserAgent.",
+        "required": true,
+        "schema": {"type": "string", "example": "Sample Company Name AdminContact@sample.com"},
+        "x-env-name": "AUTH_USER_AGENT"
       },
       "X-Client": {
         "name": "X-Client",

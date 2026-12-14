@@ -16,12 +16,16 @@ type Document struct {
 	Debug bool `json:"debug,omitzero"`
 	// enums tells what each type holds of an enum, see [Document.UnknownEnum].
 	enums       *enums
-	Title       string      `json:"title,omitzero"`
-	Production  bool        `json:"production,omitzero"`
-	PackageName string      `json:"packageName,omitzero"`
-	BaseURL     URLParts    `json:"baseURL,omitzero"`
-	UserAgent   string      `json:"userAgent,omitzero"`
-	Operations  []Operation `json:"operations,omitempty"`
+	Title       string   `json:"title,omitzero"`
+	Production  bool     `json:"production,omitzero"`
+	PackageName string   `json:"packageName,omitzero"`
+	BaseURL     URLParts `json:"baseURL,omitzero"`
+	UserAgent   string   `json:"userAgent,omitzero"`
+	// UserAgentParam is the required User-Agent header the operations declare, if any: the client then reads the agent
+	// from its environment variable, takes one by WithUserAgent, and requires it, as an API that refuses a request whose
+	// agent names no contact needs one from the caller.
+	UserAgentParam *Param      `json:"userAgentParam,omitzero"`
+	Operations     []Operation `json:"operations,omitempty"`
 	// Answers are the structs operations return whose success comes in more than one content type.
 	Answers                 []Answer `json:"answers,omitempty"`
 	GlobalParams            Params   `json:"globalParams,omitempty"`
@@ -564,6 +568,24 @@ func (p Param) ZeroVal() string {
 // APIKey is the global parameter holding the API key, or nil if there is none.
 func (doc Document) APIKey() *Param {
 	return doc.getGlobal(GlobalAPIKey)
+}
+
+// UserAgentEnv is the environment variable the client reads its required User-Agent from, or "" where none is required.
+func (doc Document) UserAgentEnv() string {
+	if doc.UserAgentParam == nil {
+		return ""
+	}
+
+	return doc.UserAgentParam.EnvName
+}
+
+// UserAgentExample is the Go literal of an agent the generated tests send, the parameter's example where it has one.
+func (doc Document) UserAgentExample() string {
+	if doc.UserAgentParam == nil || doc.UserAgentParam.Example == "" {
+		return `"Test test@example.com"`
+	}
+
+	return doc.UserAgentParam.Example
 }
 
 // Client is the global parameter X-Client, or nil if there is none.

@@ -5,7 +5,9 @@
 package {{.PackageName}}
 
 
+{{- if not .UserAgentEnv }}
 const defaultUserAgent = "{{.UserAgent}}"
+{{- end }}
 {{- with .Auth.APIKey.Default }}
 
 // defaultAPIKey is the API key sent where neither the environment nor [WithAPIKey] gives one.
@@ -120,6 +122,14 @@ func WithAPIKey(apiKey string) ClientOption {
 }
 {{ end }}
 
+{{ with .UserAgentEnv }}
+// WithUserAgent returns a [ClientOption] that sets the User-Agent the client sends, in place of the one
+// [os.Getenv]("{{ . }}") gives.
+func WithUserAgent(agent string) ClientOption {
+	return func(c *Client) { c.userAgent = agent }
+}
+{{ end }}
+
 {{ with .Client }}
 // WithClient returns a [ClientOption] that sets a custom client parameter.
 func WithClient({{ .VarName }} string) ClientOption {
@@ -160,7 +170,7 @@ func (c *Client) serverURL(server *url.URL) *url.URL {
 }
 {{ end }}
 
-// NewClient creates a new Client{{ with .Auth.Bearer.Name }}, reading the bearer token from [os.Getenv]("{{ . }}"){{ end }}{{ with .Auth.Basic.UsernameEnvName }}, reading the basic auth username and password from [os.Getenv]("{{ . }}") and [os.Getenv]("{{ $.Auth.Basic.PasswordEnvName }}"){{ end }}{{ with .Auth.APIKey.EnvName }}, reading the API key from [os.Getenv]("{{ . }}"){{ if $.Auth.APIKey.Default }}, or else sending a default one{{ end }}{{ end }}.
+// NewClient creates a new Client{{ with .UserAgentEnv }}, reading the User-Agent from [os.Getenv]("{{ . }}"){{ end }}{{ with .Auth.Bearer.Name }}, reading the bearer token from [os.Getenv]("{{ . }}"){{ end }}{{ with .Auth.Basic.UsernameEnvName }}, reading the basic auth username and password from [os.Getenv]("{{ . }}") and [os.Getenv]("{{ $.Auth.Basic.PasswordEnvName }}"){{ end }}{{ with .Auth.APIKey.EnvName }}, reading the API key from [os.Getenv]("{{ . }}"){{ if $.Auth.APIKey.Default }}, or else sending a default one{{ end }}{{ end }}.
 func NewClient(opts ...ClientOption) (*Client, error) {
 	c := &Client{
 		cli:       http.DefaultClient,
@@ -168,7 +178,7 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 		{{ with .Client }}{{ if .Example -}}
 		{{ .VarName }}: {{ .Example }},
 		{{ end }}{{ end -}}
-		userAgent: defaultUserAgent,
+		userAgent: {{ with .UserAgentEnv }}os.Getenv("{{ . }}"){{ else }}defaultUserAgent{{ end }},
 	}
 
 	{{ with .Auth.Bearer.Name }}
@@ -229,6 +239,12 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 	{{ with .Client }}
 	if {{ .FormatExpr }} == "" {
 		return nil, errors.New("client parameter not provided")
+	}
+	{{ end }}
+
+	{{ with .UserAgentEnv }}
+	if c.userAgent == "" {
+		return nil, errors.New("user agent {{ . }} not provided")
 	}
 	{{ end }}
 

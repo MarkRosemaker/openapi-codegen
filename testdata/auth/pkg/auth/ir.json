@@ -7,6 +7,20 @@
 		"host": "api.example.com"
 	},
 	"userAgent": "API",
+	"userAgentParam": {
+		"globalType": "User-Agent",
+		"varName": "userAgent",
+		"envName": "AUTH_USER_AGENT",
+		"goName": "userAgent",
+		"fieldName": "UserAgent",
+		"jsonName": "User-Agent",
+		"type": "string",
+		"required": true,
+		"parseExpr": "%s",
+		"parseErrFree": true,
+		"description": "Required, as an API that refuses a request whose agent names no contact requires it: read from the variable x-env-name names, or given with WithUserAgent.",
+		"example": "\"Sample Company Name AdminContact@sample.com\""
+	},
 	"operations": [
 		{
 			"auth": "bearer",
