@@ -553,6 +553,8 @@ func (p Param) NotZero() string {
 		return p.VarName + " != (civil.Date{})"
 	case "time.Duration":
 		return p.VarName + " != 0"
+	case "io.Reader":
+		return p.VarName + " != nil"
 	default:
 		// int, int32, int64, uint*, float32, float64
 		return p.VarName + " != 0"
@@ -745,12 +747,20 @@ func fromRequestBody(rb *openapi.RequestBody) (*ReqBody, error) {
 			return nil, err
 		}
 
-		return &ReqBody{
+		body := &ReqBody{
 			TypeName:    tp.String(),
 			ContentType: string(mr),
 			Required:    rb.Required,
 			Description: refDescription(mt.Schema),
-		}, nil
+		}
+
+		if mr == mediaTypeForm {
+			if body.Form, err = formMembers(mt.Schema); err != nil {
+				return nil, fmt.Errorf("%s: %w", mr, err)
+			}
+		}
+
+		return body, nil
 	}
 
 	return nil, nil

@@ -1612,6 +1612,62 @@
 					"isSuccess": true
 				}
 			]
+		},
+		{
+			"name": "SendChunk",
+			"description": "A form: each member a part of its own, a binary one a file.",
+			"method": "POST",
+			"pathTemplate": "/chunks",
+			"joinPathArgs": [
+				"\"chunks\""
+			],
+			"requestBody": {
+				"typeName": "Chunk",
+				"contentType": "multipart/form-data",
+				"form": [
+					{
+						"varName": "body.SessionID",
+						"fieldName": "SessionID",
+						"jsonName": "session_id",
+						"type": "string",
+						"required": true,
+						"parseExpr": "%s",
+						"parseErrFree": true
+					},
+					{
+						"varName": "body.Offset",
+						"fieldName": "Offset",
+						"jsonName": "offset",
+						"type": "int64",
+						"required": true,
+						"parseExpr": "strconv.ParseInt(%s, 10, 64)"
+					},
+					{
+						"varName": "body.Size",
+						"fieldName": "Size",
+						"jsonName": "size",
+						"type": "int",
+						"parseExpr": "strconv.Atoi(%s)",
+						"pointer": true
+					},
+					{
+						"varName": "body.Data",
+						"fieldName": "Data",
+						"jsonName": "data",
+						"type": "io.Reader",
+						"required": true,
+						"file": true
+					}
+				]
+			},
+			"responses": [
+				{
+					"statusCode": "204",
+					"goConstant": "http.StatusNoContent",
+					"description": "ok",
+					"isSuccess": true
+				}
+			]
 		}
 	],
 	"answers": [
@@ -2100,6 +2156,39 @@
 					"type": "LiveStory",
 					"jsonTag": "json:\"story,omitzero\"",
 					"description": "The channel's current story, which a page without one lacks."
+				}
+			]
+		},
+		{
+			"name": "Chunk",
+			"description": "Chunk defines a model",
+			"fields": [
+				{
+					"name": "SessionID",
+					"jsonName": "session_id",
+					"type": "string",
+					"jsonTag": "json:\"session_id\"",
+					"required": true
+				},
+				{
+					"name": "Offset",
+					"jsonName": "offset",
+					"type": "int64",
+					"jsonTag": "json:\"offset\"",
+					"required": true
+				},
+				{
+					"name": "Size",
+					"jsonName": "size",
+					"type": "*int",
+					"jsonTag": "json:\"size,omitzero\""
+				},
+				{
+					"name": "Data",
+					"jsonName": "data",
+					"type": "io.Reader",
+					"jsonTag": "json:\"-\"",
+					"required": true
 				}
 			]
 		},

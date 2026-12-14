@@ -12,6 +12,7 @@ import (
 	"io"
 	"iter"
 	"maps"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"slices"
@@ -1587,6 +1588,91 @@ func (c *Client) CreateView(ctx context.Context, body CreateView) error {
 	default:
 		return api.NewErrUnknownStatusCode(rsp)
 	}
+}
+
+// A form: each member a part of its own, a binary one a file.
+//
+//	POST /chunks
+func (c *Client) SendChunk(ctx context.Context, body *Chunk) error {
+	u := c.baseURL.JoinPath("chunks")
+	req := (&http.Request{
+		Header: http.Header{
+			"User-Agent": []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	// an optional body left out is sent as no body at all, not as an empty form
+	if body != nil {
+		pr, pw := io.Pipe()
+		form := multipart.NewWriter(pw)
+		req.Body, req.ContentLength = pr, -1
+		req.Header["Content-Type"] = []string{form.FormDataContentType()}
+
+		go func() { pw.CloseWithError(writeSendChunkForm(form, *body)) }()
+		defer pr.Close()
+	}
+
+	rsp, err := c.cli.Do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusNoContent:
+		// ok
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "":
+
+			return nil
+		default:
+			return api.NewErrUnknownContentType(rsp)
+		}
+	default:
+		return api.NewErrUnknownStatusCode(rsp)
+	}
+}
+
+// writeSendChunkForm writes body, the form SendChunk sends, to form, each member set a part, and closes it.
+func writeSendChunkForm(form *multipart.Writer, body Chunk) error {
+	if err := form.WriteField("session_id", body.SessionID); err != nil {
+		return err
+	}
+
+	if err := form.WriteField("offset", strconv.FormatInt(body.Offset, 10)); err != nil {
+		return err
+	}
+
+	if body.Size != nil {
+		if err := form.WriteField("size", strconv.Itoa(*body.Size)); err != nil {
+			return err
+		}
+	}
+
+	if err := writeFormFile(form, "data", body.Data); err != nil {
+		return err
+	}
+
+	return form.Close()
+}
+
+// writeFormFile writes what r reads to form as the file part name, named so too, as a server reading a part as a file
+// requires; an empty file if r is nil.
+func writeFormFile(form *multipart.Writer, name string, r io.Reader) error {
+	w, err := form.CreateFormFile(name, name)
+	if err != nil || r == nil {
+		return err
+	}
+
+	_, err = io.Copy(w, r)
+
+	return err
 }
 
 // encodeQuery encodes q as [url.Values.Encode] does, sorted by key, along with escaped, whose values are escaped
