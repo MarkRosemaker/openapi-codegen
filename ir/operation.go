@@ -347,6 +347,16 @@ func fromParam(p *openapi.Parameter, apiTitle string) (Param, error) {
 		case "X-Client":
 			param.GlobalType = GlobalClient
 			param.VarName = "client"
+		case "User-Agent":
+			// an API that refuses a request whose agent names no contact, as SEC EDGAR does, requires the header: the
+			// client takes it from the caller, by the environment or WithUserAgent, and sends it with every request
+			param.GlobalType = GlobalUserAgent
+			param.VarName = "userAgent"
+			param.EnvName = extString(p.Extensions, "x-env-name")
+
+			if param.EnvName == "" && apiTitle != "" {
+				param.EnvName = strcase.ToSNAKE(apiTitle + "_USER_AGENT")
+			}
 		default:
 			param.Value = fixedValue(deref(schema))
 		}

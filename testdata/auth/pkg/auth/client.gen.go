@@ -17,8 +17,6 @@ import (
 	"github.com/go-api-libs/api"
 )
 
-const defaultUserAgent = "API"
-
 var defaultBaseURL = &url.URL{
 	Scheme: "https",
 	Host:   "api.example.com",
@@ -88,18 +86,24 @@ func WithAPIKey(apiKey string) ClientOption {
 	return func(c *Client) { c.apiKey = apiKey }
 }
 
+// WithUserAgent returns a [ClientOption] that sets the User-Agent the client sends, in place of the one
+// [os.Getenv]("AUTH_USER_AGENT") gives.
+func WithUserAgent(agent string) ClientOption {
+	return func(c *Client) { c.userAgent = agent }
+}
+
 // WithClient returns a [ClientOption] that sets a custom client parameter.
 func WithClient(client string) ClientOption {
 	return func(c *Client) { c.client = client }
 }
 
-// NewClient creates a new Client, reading the bearer token from [os.Getenv]("API_TOKEN"), reading the basic auth username and password from [os.Getenv]("API_USERNAME") and [os.Getenv]("API_PASSWORD").
+// NewClient creates a new Client, reading the User-Agent from [os.Getenv]("AUTH_USER_AGENT"), reading the bearer token from [os.Getenv]("API_TOKEN"), reading the basic auth username and password from [os.Getenv]("API_USERNAME") and [os.Getenv]("API_PASSWORD").
 func NewClient(opts ...ClientOption) (*Client, error) {
 	c := &Client{
 		cli:       http.DefaultClient,
 		baseURL:   defaultBaseURL,
 		client:    "golden-test",
-		userAgent: defaultUserAgent,
+		userAgent: os.Getenv("AUTH_USER_AGENT"),
 	}
 
 	WithBearer(os.Getenv("API_TOKEN"))(c)
@@ -122,6 +126,10 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 
 	if c.client == "" {
 		return nil, errors.New("client parameter not provided")
+	}
+
+	if c.userAgent == "" {
+		return nil, errors.New("user agent AUTH_USER_AGENT not provided")
 	}
 
 	return c, nil
