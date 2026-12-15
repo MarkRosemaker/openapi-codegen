@@ -134,6 +134,35 @@ func TestDecoding_RequiredMemberPresent(t *testing.T) {
 	}
 }
 
+func TestEncoding_RequiredMemberLeftUnset(t *testing.T) {
+	// a member the alternative requires but allows to be null, left unset, is sent as null, as Notion clears a number
+	for v, want := range map[*PropertyValue]string{
+		{Type: PropertyValueTypeNumber}:                  `{"type":"number","number":null}`,
+		{Type: PropertyValueTypeNumber, Number: new(2.)}: `{"type":"number","number":2}`,
+		{Number: new(2.)}:                                `{"type":"number","number":2}`,
+	} {
+		got, err := json.Marshal(v, jsonOpts)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if string(got) != want {
+			t.Errorf("got %s, want %s", got, want)
+		}
+
+		// and decodes back, as decoding requires the member there
+		var back PropertyValue
+		if err := json.Unmarshal(got, &back, jsonOpts); err != nil {
+			t.Errorf("%s: %v", got, err)
+		}
+	}
+
+	// one it requires and does not allow to be null is still refused
+	if _, err := json.Marshal(&PropertyValue{Type: PropertyValueTypeDate}, jsonOpts); err == nil {
+		t.Error("encoded a date property without its date")
+	}
+}
+
 func TestDecoding_UnionChecksRequiredAndPinned(t *testing.T) {
 	// a member pinned to another value rules its alternative out: only the select form matches
 	var g GroupBy
