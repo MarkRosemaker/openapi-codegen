@@ -26,6 +26,8 @@ func TestClient_Error(t *testing.T) {
 
 		t.Setenv("API_KEY", "****")
 
+		t.Setenv("AUTH_USER_ID", "00000000-0000-0000-0000-000000000000")
+
 		t.Setenv("AUTH_USER_AGENT", "Sample Company Name AdminContact@sample.com")
 
 		t.Run("transport error", func(t *testing.T) {
@@ -126,6 +128,8 @@ func TestClient_Error(t *testing.T) {
 		t.Setenv("API_PASSWORD", "pass")
 
 		t.Setenv("API_KEY", "****")
+
+		t.Setenv("AUTH_USER_ID", "00000000-0000-0000-0000-000000000000")
 
 		t.Setenv("AUTH_USER_AGENT", "Sample Company Name AdminContact@sample.com")
 
@@ -228,6 +232,8 @@ func TestClient_Error(t *testing.T) {
 
 		t.Setenv("API_KEY", "****")
 
+		t.Setenv("AUTH_USER_ID", "00000000-0000-0000-0000-000000000000")
+
 		t.Setenv("AUTH_USER_AGENT", "Sample Company Name AdminContact@sample.com")
 
 		t.Run("transport error", func(t *testing.T) {
@@ -277,6 +283,8 @@ func TestClient_Error(t *testing.T) {
 		t.Setenv("API_PASSWORD", "pass")
 
 		t.Setenv("API_KEY", "****")
+
+		t.Setenv("AUTH_USER_ID", "00000000-0000-0000-0000-000000000000")
 
 		t.Setenv("AUTH_USER_AGENT", "Sample Company Name AdminContact@sample.com")
 
@@ -329,6 +337,8 @@ func TestClient_Interactions(t *testing.T) {
 	t.Setenv("API_PASSWORD", "pass")
 
 	t.Setenv("API_KEY", "****")
+
+	t.Setenv("AUTH_USER_ID", "00000000-0000-0000-0000-000000000000")
 
 	t.Setenv("AUTH_USER_AGENT", "Sample Company Name AdminContact@sample.com")
 

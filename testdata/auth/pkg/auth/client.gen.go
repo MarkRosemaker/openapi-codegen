@@ -33,6 +33,8 @@ type Client struct {
 	basic string
 	// On every path too: a client field, read from the environment.
 	apiKey string
+	// The user the key belongs to: read from the variable x-env-name names, or given with WithAPIUser. Its tests send the recorded, masked value, not the example.
+	apiUser string
 	// On every path, so a client field; it has no example, so its value comes from the recordings.
 	client string
 	// The base URL
@@ -92,12 +94,17 @@ func WithUserAgent(agent string) ClientOption {
 	return func(c *Client) { c.userAgent = agent }
 }
 
+// WithAPIUser returns a [ClientOption] that sets the user the API key belongs to.
+func WithAPIUser(apiUser string) ClientOption {
+	return func(c *Client) { c.apiUser = apiUser }
+}
+
 // WithClient returns a [ClientOption] that sets a custom client parameter.
 func WithClient(client string) ClientOption {
 	return func(c *Client) { c.client = client }
 }
 
-// NewClient creates a new Client, reading the User-Agent from [os.Getenv]("AUTH_USER_AGENT"), reading the bearer token from [os.Getenv]("API_TOKEN"), reading the basic auth username and password from [os.Getenv]("API_USERNAME") and [os.Getenv]("API_PASSWORD").
+// NewClient creates a new Client, reading the User-Agent from [os.Getenv]("AUTH_USER_AGENT"), reading the bearer token from [os.Getenv]("API_TOKEN"), reading the basic auth username and password from [os.Getenv]("API_USERNAME") and [os.Getenv]("API_PASSWORD"), reading the user the API key belongs to from [os.Getenv]("AUTH_USER_ID").
 func NewClient(opts ...ClientOption) (*Client, error) {
 	c := &Client{
 		cli:       http.DefaultClient,
@@ -112,6 +119,8 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 
 	c.apiKey = os.Getenv("API_KEY")
 
+	c.apiUser = os.Getenv("AUTH_USER_ID")
+
 	for _, opt := range opts {
 		opt(c)
 	}
@@ -122,6 +131,10 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 
 	if c.apiKey == "" {
 		return nil, errors.New("api key API_KEY not provided")
+	}
+
+	if c.apiUser == "" {
+		return nil, errors.New("api user AUTH_USER_ID not provided")
 	}
 
 	if c.client == "" {
@@ -148,6 +161,7 @@ func (c *Client) ListItems(ctx context.Context) ([]string, error) {
 		Header: http.Header{
 			"Authorization": []string{c.bearer},
 			"X-Api-Key":     []string{c.apiKey},
+			"X-Api-User":    []string{c.apiUser},
 			"X-Client":      []string{c.client},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -197,6 +211,7 @@ func (c *Client) GetFeed(ctx context.Context) ([]string, error) {
 		Header: http.Header{
 			"Authorization": []string{c.bearer},
 			"X-Api-Key":     []string{c.apiKey},
+			"X-Api-User":    []string{c.apiUser},
 			"X-Client":      []string{c.client},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -246,6 +261,7 @@ func (c *Client) GetAdmin(ctx context.Context) error {
 		Header: http.Header{
 			"Authorization": []string{c.basic},
 			"X-Api-Key":     []string{c.apiKey},
+			"X-Api-User":    []string{c.apiUser},
 			"X-Client":      []string{c.client},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -286,6 +302,7 @@ func (c *Client) Health(ctx context.Context) error {
 	req := (&http.Request{
 		Header: http.Header{
 			"X-Api-Key":  []string{c.apiKey},
+			"X-Api-User": []string{c.apiUser},
 			"X-Client":   []string{c.client},
 			"User-Agent": []string{c.userAgent},
 		},
