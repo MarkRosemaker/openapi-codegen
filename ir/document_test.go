@@ -378,3 +378,33 @@ func TestFromDocument_SpecialImports_StringTime(t *testing.T) {
 		t.Error("HasStringTimeFields = false, want true")
 	}
 }
+
+func TestFromDocument_APIUser(t *testing.T) {
+	doc := buildMinimalDoc()
+
+	// A parameter is only global when every path declares it.
+	p := makeParam("X-Api-User", openapi.ParameterLocationHeader, true,
+		&openapi.Schema{Type: openapi.TypeString, Format: openapi.FormatUUID})
+	for _, pi := range doc.Paths {
+		pi.Parameters = openapi.ParameterList{p}
+	}
+
+	irDoc, err := ir.FromDocument(doc, "petapi", "", false, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	user := irDoc.APIUser()
+	if user == nil {
+		t.Fatal("APIUser() = nil, want the parameter")
+	}
+
+	// without x-env-name, the variable is named after the API
+	if user.EnvName != "PET_API_USER_ID" {
+		t.Errorf("EnvName = %q, want PET_API_USER_ID", user.EnvName)
+	}
+
+	if got := user.FormatExpr(); got != "c.apiUser" {
+		t.Errorf("FormatExpr() = %q, want c.apiUser", got)
+	}
+}

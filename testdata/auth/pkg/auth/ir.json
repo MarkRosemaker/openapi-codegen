@@ -128,6 +128,19 @@
 			"description": "On every path too: a client field, read from the environment."
 		},
 		{
+			"globalType": "APIUser",
+			"varName": "apiUser",
+			"envName": "AUTH_USER_ID",
+			"goName": "xAPIUser",
+			"fieldName": "XAPIUser",
+			"jsonName": "X-Api-User",
+			"type": "uuid.UUID",
+			"required": true,
+			"parseExpr": "uuid.Parse(%s)",
+			"description": "The user the key belongs to: read from the variable x-env-name names, or given with WithAPIUser. Its tests send the recorded, masked value, not the example.",
+			"example": "\"b0413351-405f-416f-8787-947ec1c85199\""
+		},
+		{
 			"globalType": "Client",
 			"varName": "client",
 			"goName": "xClient",
