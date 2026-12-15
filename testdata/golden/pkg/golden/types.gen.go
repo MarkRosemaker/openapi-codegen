@@ -462,7 +462,8 @@ func (v *Block) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 }
 
 // MarshalJSONTo implements [json.MarshalerTo]. It checks the members as decoding does; with type left empty, it sends
-// the value whose member is set, or null where none is.
+// the value whose member is set, or null where none is. A member the alternative requires but allows to be null, left
+// unset, is sent as null.
 func (v *Block) MarshalJSONTo(enc *jsontext.Encoder) error {
 	type plain Block
 
@@ -478,7 +479,22 @@ func (v *Block) MarshalJSONTo(enc *jsontext.Encoder) error {
 		return err
 	}
 
-	return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	// a member the alternative requires but allows to be null, left unset, can only be null
+	nulls := union.Nulls(tagsOfBlock, string(out.Type), set)
+	if len(nulls) == 0 {
+		return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	}
+
+	raw, err := json.Marshal((*plain)(&out), jsonOptsTo(enc))
+	if err != nil {
+		return err
+	}
+
+	if raw, err = union.WithNulls(raw, nulls); err != nil {
+		return err
+	}
+
+	return enc.WriteValue(raw)
 }
 
 // Bot defines a model
@@ -692,7 +708,8 @@ func (v *CoverResponse) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 }
 
 // MarshalJSONTo implements [json.MarshalerTo]. It checks the members as decoding does; with type left empty, it sends
-// the value whose member is set, or null where none is.
+// the value whose member is set, or null where none is. A member the alternative requires but allows to be null, left
+// unset, is sent as null.
 func (v *CoverResponse) MarshalJSONTo(enc *jsontext.Encoder) error {
 	type plain CoverResponse
 
@@ -708,7 +725,22 @@ func (v *CoverResponse) MarshalJSONTo(enc *jsontext.Encoder) error {
 		return err
 	}
 
-	return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	// a member the alternative requires but allows to be null, left unset, can only be null
+	nulls := union.Nulls(tagsOfCoverResponse, string(out.Type), set)
+	if len(nulls) == 0 {
+		return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	}
+
+	raw, err := json.Marshal((*plain)(&out), jsonOptsTo(enc))
+	if err != nil {
+		return err
+	}
+
+	if raw, err = union.WithNulls(raw, nulls); err != nil {
+		return err
+	}
+
+	return enc.WriteValue(raw)
 }
 
 // CreateDatabaseParent defines a model
@@ -775,7 +807,8 @@ func (v *CreateDatabaseParent) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 }
 
 // MarshalJSONTo implements [json.MarshalerTo]. It checks the members as decoding does; with type left empty, it sends
-// the value whose member is set, or null where none is.
+// the value whose member is set, or null where none is. A member the alternative requires but allows to be null, left
+// unset, is sent as null.
 func (v *CreateDatabaseParent) MarshalJSONTo(enc *jsontext.Encoder) error {
 	type plain CreateDatabaseParent
 
@@ -791,7 +824,22 @@ func (v *CreateDatabaseParent) MarshalJSONTo(enc *jsontext.Encoder) error {
 		return err
 	}
 
-	return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	// a member the alternative requires but allows to be null, left unset, can only be null
+	nulls := union.Nulls(tagsOfCreateDatabaseParent, string(out.Type), set)
+	if len(nulls) == 0 {
+		return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	}
+
+	raw, err := json.Marshal((*plain)(&out), jsonOptsTo(enc))
+	if err != nil {
+		return err
+	}
+
+	if raw, err = union.WithNulls(raw, nulls); err != nil {
+		return err
+	}
+
+	return enc.WriteValue(raw)
 }
 
 // The type of parent.
@@ -1831,7 +1879,8 @@ func (v *NestedValue) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 }
 
 // MarshalJSONTo implements [json.MarshalerTo]. It checks the members as decoding does; with type left empty, it sends
-// the value whose member is set, or null where none is.
+// the value whose member is set, or null where none is. A member the alternative requires but allows to be null, left
+// unset, is sent as null.
 func (v *NestedValue) MarshalJSONTo(enc *jsontext.Encoder) error {
 	type plain NestedValue
 
@@ -1847,7 +1896,22 @@ func (v *NestedValue) MarshalJSONTo(enc *jsontext.Encoder) error {
 		return err
 	}
 
-	return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	// a member the alternative requires but allows to be null, left unset, can only be null
+	nulls := union.Nulls(tagsOfNestedValue, string(out.Type), set)
+	if len(nulls) == 0 {
+		return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	}
+
+	raw, err := json.Marshal((*plain)(&out), jsonOptsTo(enc))
+	if err != nil {
+		return err
+	}
+
+	if raw, err = union.WithNulls(raw, nulls); err != nil {
+		return err
+	}
+
+	return enc.WriteValue(raw)
 }
 
 // Its alternatives require the same members, each with one of them null: a member that is null is there only where the alternative allows null for it.
@@ -2616,7 +2680,8 @@ func (v *PropertyFilter) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 }
 
 // MarshalJSONTo implements [json.MarshalerTo]. It checks the members as decoding does; with type left empty, it sends
-// the value whose member is set, or null where none is.
+// the value whose member is set, or null where none is. A member the alternative requires but allows to be null, left
+// unset, is sent as null.
 func (v *PropertyFilter) MarshalJSONTo(enc *jsontext.Encoder) error {
 	type plain PropertyFilter
 
@@ -2632,7 +2697,22 @@ func (v *PropertyFilter) MarshalJSONTo(enc *jsontext.Encoder) error {
 		return err
 	}
 
-	return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	// a member the alternative requires but allows to be null, left unset, can only be null
+	nulls := union.Nulls(tagsOfPropertyFilter, string(out.Type), set)
+	if len(nulls) == 0 {
+		return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	}
+
+	raw, err := json.Marshal((*plain)(&out), jsonOptsTo(enc))
+	if err != nil {
+		return err
+	}
+
+	if raw, err = union.WithNulls(raw, nulls); err != nil {
+		return err
+	}
+
+	return enc.WriteValue(raw)
 }
 
 // PropertyFilters defines a model
@@ -2709,7 +2789,8 @@ func (v *PropertyValue) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 }
 
 // MarshalJSONTo implements [json.MarshalerTo]. It checks the members as decoding does; with type left empty, it sends
-// the value whose member is set, or null where none is.
+// the value whose member is set, or null where none is. A member the alternative requires but allows to be null, left
+// unset, is sent as null.
 func (v *PropertyValue) MarshalJSONTo(enc *jsontext.Encoder) error {
 	type plain PropertyValue
 
@@ -2725,7 +2806,22 @@ func (v *PropertyValue) MarshalJSONTo(enc *jsontext.Encoder) error {
 		return err
 	}
 
-	return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	// a member the alternative requires but allows to be null, left unset, can only be null
+	nulls := union.Nulls(tagsOfPropertyValue, string(out.Type), set)
+	if len(nulls) == 0 {
+		return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	}
+
+	raw, err := json.Marshal((*plain)(&out), jsonOptsTo(enc))
+	if err != nil {
+		return err
+	}
+
+	if raw, err = union.WithNulls(raw, nulls); err != nil {
+		return err
+	}
+
+	return enc.WriteValue(raw)
 }
 
 // QueryEntries defines a model
@@ -2955,7 +3051,8 @@ func (v *SimpleOrArray) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 }
 
 // MarshalJSONTo implements [json.MarshalerTo]. It checks the members as decoding does; with type left empty, it sends
-// the value whose member is set, or null where none is.
+// the value whose member is set, or null where none is. A member the alternative requires but allows to be null, left
+// unset, is sent as null.
 func (v *SimpleOrArray) MarshalJSONTo(enc *jsontext.Encoder) error {
 	type plain SimpleOrArray
 
@@ -2971,7 +3068,22 @@ func (v *SimpleOrArray) MarshalJSONTo(enc *jsontext.Encoder) error {
 		return err
 	}
 
-	return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	// a member the alternative requires but allows to be null, left unset, can only be null
+	nulls := union.Nulls(tagsOfSimpleOrArray, string(out.Type), set)
+	if len(nulls) == 0 {
+		return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	}
+
+	raw, err := json.Marshal((*plain)(&out), jsonOptsTo(enc))
+	if err != nil {
+		return err
+	}
+
+	if raw, err = union.WithNulls(raw, nulls); err != nil {
+		return err
+	}
+
+	return enc.WriteValue(raw)
 }
 
 // Snap defines a model
@@ -3155,7 +3267,8 @@ func (v *UserObjectResponse) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 }
 
 // MarshalJSONTo implements [json.MarshalerTo]. It checks the members as decoding does; with type left empty, it sends
-// the value whose member is set, or null where none is.
+// the value whose member is set, or null where none is. A member the alternative requires but allows to be null, left
+// unset, is sent as null.
 func (v *UserObjectResponse) MarshalJSONTo(enc *jsontext.Encoder) error {
 	type plain UserObjectResponse
 
@@ -3171,7 +3284,22 @@ func (v *UserObjectResponse) MarshalJSONTo(enc *jsontext.Encoder) error {
 		return err
 	}
 
-	return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	// a member the alternative requires but allows to be null, left unset, can only be null
+	nulls := union.Nulls(tagsOfUserObjectResponse, string(out.Type), set)
+	if len(nulls) == 0 {
+		return json.MarshalEncode(enc, (*plain)(&out), jsonOptsTo(enc))
+	}
+
+	raw, err := json.Marshal((*plain)(&out), jsonOptsTo(enc))
+	if err != nil {
+		return err
+	}
+
+	if raw, err = union.WithNulls(raw, nulls); err != nil {
+		return err
+	}
+
+	return enc.WriteValue(raw)
 }
 
 // UserObjectResponseCommon defines a model
