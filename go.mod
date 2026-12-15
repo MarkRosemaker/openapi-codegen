@@ -6,12 +6,12 @@ require (
 	github.com/MarkRosemaker/cassette v0.0.0-20261214170415-485363bf8200
 	github.com/MarkRosemaker/errpath v0.0.0-20261214170252-2c7e12780323
 	github.com/MarkRosemaker/openapi v0.0.0-20261214170447-7283767b98ee
-	github.com/MarkRosemaker/openapi-compress v0.0.0-20261215021408-9d2a04be54e5
+	github.com/MarkRosemaker/openapi-compress v0.0.0-20261215110937-7698ba8a531d
 	github.com/MarkRosemaker/openapi-edit v0.0.0-20261214170703-7aaa1718056e
 	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261214170703-71d6b279eb7b
 	github.com/MarkRosemaker/ordmap v0.0.0-20261214170345-5943833f1907
 	github.com/ettle/strcase v0.2.0
-	github.com/go-api-libs/api v0.0.0-20261215012401-2bcf416e5c87
+	github.com/go-api-libs/api v0.0.0-20261215110713-e60bf29cb59f
 	github.com/spf13/afero v1.16.1
 	mvdan.cc/gofumpt v0.12.0
 )
