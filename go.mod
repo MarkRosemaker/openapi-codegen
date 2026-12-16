@@ -11,7 +11,7 @@ require (
 	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261215230457-653c70b78358
 	github.com/MarkRosemaker/ordmap v0.0.0-20261215230242-17778f4cf1e4
 	github.com/ettle/strcase v0.2.0
-	github.com/go-api-libs/api v0.0.0-20261215230349-8c4f89efb5b6
+	github.com/go-api-libs/api v0.0.0-20261216110245-632c80e3c159
 	github.com/spf13/afero v1.16.1
 	mvdan.cc/gofumpt v0.12.0
 )
@@ -29,5 +29,3 @@ require (
 	golang.org/x/tools v0.54.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
-
-replace github.com/go-api-libs/api => ../api
