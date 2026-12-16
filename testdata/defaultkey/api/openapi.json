@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
-  "info": {"title": "Problems API", "version": "1", "description": "What LeetCode's API needs: an API key that is no secret, sent by default and read from the environment variable the scheme names; paths that end in a slash; and JSON that calls itself text/html, marked x-json. TestCodegen_TestData generates pkg/defaultkey from it, and defaultkey_test.go there checks all three. Edit them by hand."},
+  "info": {"title": "Problems API", "version": "1", "description": "What LeetCode's API needs: an API key that is no secret, sent by default and read from the environment variable the scheme names; a session cookie besides it, sent only where set; paths that end in a slash; and JSON that calls itself text/html, marked x-json. TestCodegen_TestData generates pkg/defaultkey from it, and defaultkey_test.go there checks all four. Edit them by hand."},
   "servers": [{"url": "https://api.example.com/api"}],
-  "security": [{"csrfToken": []}],
+  "security": [{"csrfToken": [], "session": []}, {"csrfToken": []}],
   "paths": {
     "/problems/{category}/": {"get": {"operationId": "listProblems", "description": "JSON the server calls text/html.", "parameters": [
       {"name": "category", "in": "path", "required": true, "schema": {"type": "string", "enum": ["all", "algorithms"]}}
@@ -14,7 +14,8 @@
     }}}
   },
   "components": {
-    "securitySchemes": {"csrfToken": {"type": "apiKey", "in": "header", "name": "X-Csrftoken", "description": "A CSRF token, which any value of the right form passes without a session.", "x-default": "abcdefghijklmnopqrstuvwxyz012345", "x-env-name": "PROBLEMS_CSRF_TOKEN"}},
+    "securitySchemes": {"csrfToken": {"type": "apiKey", "in": "header", "name": "X-Csrftoken", "description": "A CSRF token, which any value of the right form passes without a session.", "x-default": "abcdefghijklmnopqrstuvwxyz012345", "x-env-name": "PROBLEMS_CSRF_TOKEN"},
+      "session": {"type": "apiKey", "in": "cookie", "name": "SESSION", "description": "The session of a logged-in user, which only some answers need.", "x-env-name": "PROBLEMS_SESSION"}},
     "schemas": {
       "ProblemList": {"type": "object", "required": ["num_total"], "properties": {"num_total": {"type": "integer"}}}
     }

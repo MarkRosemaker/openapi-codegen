@@ -261,6 +261,11 @@ How the specification maps onto Go:
   scheme's `x-env-name` names the variable instead, and its `x-default` is a key
   the client sends where neither gives one, for a key that is no secret, such as
   LeetCode's CSRF token for a call without a session.
+  Of several `apiKey` schemes, the one every requirement of `security` lists
+  is the API key, and each other is an optional key, such as LeetCode's session
+  cookie: read from `{TITLE}_{SCHEME}` or its `x-env-name`, or given with
+  `With{Scheme}`, and sent beside the API key only where it is set. Its replay
+  tests clear its variable, so they send it as the recordings did: not at all.
   A required `X-Api-User` header parameter, the user a key belongs to, as for
   Habitica, is read from `{TITLE}_USER_ID`, or the variable its `x-env-name`
   names, or given with `WithAPIUser`, and `NewClient` fails without one.

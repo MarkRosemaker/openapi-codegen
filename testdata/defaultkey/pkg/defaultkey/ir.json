@@ -111,6 +111,15 @@
 			"envName": "PROBLEMS_CSRF_TOKEN",
 			"default": "abcdefghijklmnopqrstuvwxyz012345"
 		},
+		"optional": [
+			{
+				"in": "cookie",
+				"name": "SESSION",
+				"envName": "PROBLEMS_SESSION",
+				"field": "session",
+				"option": "WithSession"
+			}
+		],
 		"default": "apiKey"
 	}
 }

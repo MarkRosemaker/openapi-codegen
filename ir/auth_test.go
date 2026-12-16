@@ -102,3 +102,39 @@ func TestFromDocument_APIKey(t *testing.T) {
 		})
 	}
 }
+
+// TestFromDocument_optionalAPIKey reads, of two apiKey schemes, the one every security requirement lists as the API
+// key and the other as an optional key, though its name sorts first.
+func TestFromDocument_optionalAPIKey(t *testing.T) {
+	t.Parallel()
+
+	doc, err := openapi.LoadFromDataJSON([]byte(`{
+  "openapi": "3.1.0",
+  "info": {"title": "Problems", "version": "1"},
+  "security": [{"token": [], "aSession": []}, {"token": []}],
+  "paths": {"/problems": {"get": {"operationId": "listProblems", "responses": {"204": {"description": "ok"}}}}},
+  "components": {
+    "securitySchemes": {
+      "aSession": {"type": "apiKey", "in": "cookie", "name": "SESSION"},
+      "token": {"type": "apiKey", "in": "header", "name": "X-Token"}
+    }
+  }
+}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	irDoc, err := ir.FromDocument(doc, "problems", "", false, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := irDoc.Auth.APIKey; got.Name != "X-Token" || got.EnvName != "PROBLEMS_KEY" {
+		t.Errorf("API key = %+v, want X-Token from PROBLEMS_KEY", got)
+	}
+
+	want := ir.APIKey{In: "cookie", Name: "SESSION", EnvName: "PROBLEMS_A_SESSION", Field: "aSession", Option: "WithASession"}
+	if got := irDoc.Auth.Optional; len(got) != 1 || got[0] != want {
+		t.Errorf("optional keys = %+v, want %+v", got, want)
+	}
+}

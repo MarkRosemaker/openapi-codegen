@@ -77,10 +77,3 @@ number would, and only debug mode records it. That leaves the one place where
 decoding is lenient without being asked to be: strict decoding could fail on it
 as it does on an unknown member, and lenient decoding accept it, so that an API
 adding a value shows itself the same way an API adding a member does.
-
-## More than one API key
-
-Only once a library needs it: no API so far does. `Auth` holds one `apiKey`
-scheme, so an API whose calls need two keys at once could not say both. Each
-would need its own variable, option and place to send it, and an operation
-whose `security` names both would send both.

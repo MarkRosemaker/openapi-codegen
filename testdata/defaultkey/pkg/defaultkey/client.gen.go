@@ -34,6 +34,8 @@ type Client struct {
 	cli *http.Client
 	// The API key, sent in the header X-Csrftoken
 	apiKey string
+	// The session, sent in the cookie SESSION where set
+	session string
 	// The base URL
 	baseURL *url.URL
 	// The user agent
@@ -67,7 +69,12 @@ func WithAPIKey(apiKey string) ClientOption {
 	return func(c *Client) { c.apiKey = apiKey }
 }
 
-// NewClient creates a new Client, reading the API key from [os.Getenv]("PROBLEMS_CSRF_TOKEN"), or else sending a default one.
+// WithSession returns a [ClientOption] that sets the session, sent in the cookie SESSION.
+func WithSession(session string) ClientOption {
+	return func(c *Client) { c.session = session }
+}
+
+// NewClient creates a new Client, reading the API key from [os.Getenv]("PROBLEMS_CSRF_TOKEN"), or else sending a default one, reading the session from [os.Getenv]("PROBLEMS_SESSION").
 func NewClient(opts ...ClientOption) (*Client, error) {
 	c := &Client{
 		cli:       http.DefaultClient,
@@ -76,6 +83,8 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 	}
 
 	c.apiKey = cmp.Or(os.Getenv("PROBLEMS_CSRF_TOKEN"), defaultAPIKey)
+
+	c.session = os.Getenv("PROBLEMS_SESSION")
 
 	for _, opt := range opts {
 		opt(c)
@@ -107,6 +116,10 @@ func (c *Client) ListProblems(ctx context.Context, category Category) (*ProblemL
 
 	if c.apiKey != "" {
 		req.Header.Set("X-Csrftoken", c.apiKey)
+	}
+
+	if c.session != "" {
+		req.AddCookie(&http.Cookie{Name: "SESSION", Value: c.session})
 	}
 
 	rsp, err := c.cli.Do(req)
@@ -153,6 +166,10 @@ func (c *Client) GetHome(ctx context.Context) error {
 
 	if c.apiKey != "" {
 		req.Header.Set("X-Csrftoken", c.apiKey)
+	}
+
+	if c.session != "" {
+		req.AddCookie(&http.Cookie{Name: "SESSION", Value: c.session})
 	}
 
 	rsp, err := c.cli.Do(req)
