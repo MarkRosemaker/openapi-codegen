@@ -26,6 +26,7 @@ them, such as an enum, and client tests whenever a client is.
 | `-client` | `false` | Generate `client.gen.go` and `client.gen_test.go` |
 | `-server` | `false` | Generate `server.gen.go` |
 | `-js` | `false` | Generate `api.js` |
+| `-fake` | `false` | Generate a fake of the API for tests: `server.gen.go`, `fake.gen.go` and the package `<package>test` |
 | `-debug` | `false` | Generate the client in debug mode, see [Debug mode](#features) |
 
 It can also be used as a library:

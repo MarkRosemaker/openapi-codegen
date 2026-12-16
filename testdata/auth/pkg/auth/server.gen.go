@@ -34,21 +34,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 
 			res, err := svc.ListItems(ctx)
 			if err != nil {
-				sErr, ok := errors.AsType[*server.Error](err)
-				if !ok {
-					l.ErrorContext(ctx, "Internal Server Error", slog.String("error", err.Error()))
-					http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-					return
-				}
-
-				l.DebugContext(ctx, "graceful error", slog.String("error", err.Error()))
-
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(sErr.Code)
-
-				if err := json.MarshalWrite(w, err); err != nil {
-					l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
-				}
+				writeError(ctx, l, w, err)
 				return
 			}
 
@@ -74,21 +60,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 
 			res, err := svc.GetFeed(ctx)
 			if err != nil {
-				sErr, ok := errors.AsType[*server.Error](err)
-				if !ok {
-					l.ErrorContext(ctx, "Internal Server Error", slog.String("error", err.Error()))
-					http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-					return
-				}
-
-				l.DebugContext(ctx, "graceful error", slog.String("error", err.Error()))
-
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(sErr.Code)
-
-				if err := json.MarshalWrite(w, err); err != nil {
-					l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
-				}
+				writeError(ctx, l, w, err)
 				return
 			}
 
@@ -113,21 +85,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			l.DebugContext(ctx, "called")
 
 			if err := svc.GetAdmin(ctx); err != nil {
-				sErr, ok := errors.AsType[*server.Error](err)
-				if !ok {
-					l.ErrorContext(ctx, "Internal Server Error", slog.String("error", err.Error()))
-					http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-					return
-				}
-
-				l.DebugContext(ctx, "graceful error", slog.String("error", err.Error()))
-
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(sErr.Code)
-
-				if err := json.MarshalWrite(w, err); err != nil {
-					l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
-				}
+				writeError(ctx, l, w, err)
 				return
 			}
 
@@ -146,21 +104,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			l.DebugContext(ctx, "called")
 
 			if err := svc.Health(ctx); err != nil {
-				sErr, ok := errors.AsType[*server.Error](err)
-				if !ok {
-					l.ErrorContext(ctx, "Internal Server Error", slog.String("error", err.Error()))
-					http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-					return
-				}
-
-				l.DebugContext(ctx, "graceful error", slog.String("error", err.Error()))
-
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(sErr.Code)
-
-				if err := json.MarshalWrite(w, err); err != nil {
-					l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
-				}
+				writeError(ctx, l, w, err)
 				return
 			}
 
@@ -168,5 +112,43 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 
 			l.DebugContext(ctx, "success")
 		})
+	}
+}
+
+// writeError answers with err: a [server.Reply] as it is, a [server.Error] with its code and itself as JSON, and any
+// other as 500 Internal Server Error, which says nothing of the error.
+func writeError(ctx context.Context, l *slog.Logger, w http.ResponseWriter, err error) {
+	if r, ok := errors.AsType[*server.Reply](err); ok {
+		l.DebugContext(ctx, "reply", slog.String("error", err.Error()))
+
+		if r.Body == nil {
+			w.WriteHeader(r.Code)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(r.Code)
+
+		if err := json.MarshalWrite(w, r.Body, jsonOpts); err != nil {
+			l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+		}
+
+		return
+	}
+
+	sErr, ok := errors.AsType[*server.Error](err)
+	if !ok {
+		l.ErrorContext(ctx, "Internal Server Error", slog.String("error", err.Error()))
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	l.DebugContext(ctx, "graceful error", slog.String("error", err.Error()))
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(sErr.Code)
+
+	if err := json.MarshalWrite(w, err); err != nil {
+		l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
 	}
 }
