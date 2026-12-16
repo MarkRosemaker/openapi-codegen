@@ -21,6 +21,8 @@ func TestClient_Error(t *testing.T) {
 	t.Run("ListProblems", func(t *testing.T) {
 		t.Setenv("PROBLEMS_CSRF_TOKEN", "**************************************************")
 
+		t.Setenv("PROBLEMS_SESSION", "")
+
 		t.Run("transport error", func(t *testing.T) {
 			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
 				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
@@ -127,6 +129,8 @@ func TestClient_Error(t *testing.T) {
 
 	t.Run("GetHome", func(t *testing.T) {
 		t.Setenv("PROBLEMS_CSRF_TOKEN", "**************************************************")
+
+		t.Setenv("PROBLEMS_SESSION", "")
 
 		t.Run("transport error", func(t *testing.T) {
 			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(

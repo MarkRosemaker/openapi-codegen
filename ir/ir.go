@@ -801,6 +801,8 @@ type Auth struct {
 	Bearer Bearer `json:"bearer,omitzero"`
 	Basic  Basic  `json:"basic,omitzero"`
 	APIKey APIKey `json:"apiKey,omitzero"`
+	// Optional are the other apiKey schemes' keys, which a call sends only where they are set, as a session cookie.
+	Optional []APIKey `json:"optional,omitzero"`
 	// Default is the scheme operations use unless they name their own, so the client requires its credential.
 	Default AuthScheme `json:"default,omitzero"`
 }
@@ -837,6 +839,9 @@ type APIKey struct {
 	// x-default says: a key that is no secret, such as LeetCode's CSRF token for a call without a session, so a
 	// caller need not set one.
 	Default string `json:"default,omitzero"`
+	// Field is an optional key's client field, as session, and Option the [ClientOption] that sets it, as WithSession.
+	Field  string `json:"field,omitzero"`
+	Option string `json:"option,omitzero"`
 }
 
 // BaseURLExpr returns the Go expression for the URL an operation builds its

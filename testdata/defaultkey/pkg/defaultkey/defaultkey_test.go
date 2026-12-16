@@ -1,7 +1,8 @@
 // This file is written by hand, not by the generator.
 //
 // It pins what LeetCode's API needs of a client: an API key that is no secret, sent by default and read from the
-// environment variable the scheme names; paths that end in a slash; and JSON that calls itself text/html.
+// environment variable the scheme names; a session cookie besides it, sent only where set; paths that end in a slash;
+// and JSON that calls itself text/html.
 
 package defaultkey
 
@@ -94,6 +95,39 @@ func TestDefaultKey_fromEnvironment(t *testing.T) {
 
 	if key := last.Header.Get("X-Csrftoken"); key != "from-an-option" {
 		t.Errorf("sent the key %q, want the option's", key)
+	}
+}
+
+func TestDefaultKey_session(t *testing.T) {
+	t.Setenv("PROBLEMS_SESSION", "")
+
+	c, last := sent(t)
+	if _, err := c.ListProblems(t.Context(), CategoryAll); err != nil {
+		t.Fatal(err)
+	}
+
+	if cookies := last.Cookies(); len(cookies) > 0 {
+		t.Errorf("sent the cookies %v without a session", cookies)
+	}
+
+	t.Setenv("PROBLEMS_SESSION", "from-the-environment")
+
+	for want, opts := range map[string][]ClientOption{
+		"from-the-environment": nil,
+		"from-an-option":       {WithSession("from-an-option")},
+	} {
+		c, last := sent(t, opts...)
+		if _, err := c.ListProblems(t.Context(), CategoryAll); err != nil {
+			t.Fatal(err)
+		}
+
+		if got, err := last.Cookie("SESSION"); err != nil || got.Value != want {
+			t.Errorf("sent the session cookie %v, %v, want %q", got, err, want)
+		}
+
+		if key := last.Header.Get("X-Csrftoken"); key != defaultAPIKey {
+			t.Errorf("sent the key %q beside the session, want the default", key)
+		}
 	}
 }
 
