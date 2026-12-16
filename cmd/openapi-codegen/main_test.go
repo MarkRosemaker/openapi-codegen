@@ -239,3 +239,38 @@ func TestRun_EventsAreTheRepositorys(t *testing.T) {
 		t.Errorf("api.js names its events after the folder, not the repository:\n%s", js)
 	}
 }
+
+func TestRun_Fake(t *testing.T) {
+	wd := project(t)
+
+	t.Run("without go.mod", func(t *testing.T) {
+		err := run([]string{"-client", "-fake"}, wd, &bytes.Buffer{})
+		if err == nil || !strings.Contains(err.Error(), "go.mod") {
+			t.Fatalf("got error %v, want one naming go.mod", err)
+		}
+	})
+
+	if err := os.WriteFile(filepath.Join(wd, "go.mod"), []byte("module example.com/pets\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := run([]string{"-client", "-fake"}, wd, &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, f := range []string{"server.gen.go", "fake.gen.go"} {
+		if _, err := os.Stat(filepath.Join(wd, "pkg", "pets", f)); err != nil {
+			t.Error(err)
+		}
+	}
+
+	// the package of the fake's client imports the package it fakes, by the module's path
+	client, err := os.ReadFile(filepath.Join(wd, "pkg", "pets", "petstest", "client.gen.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if want := `"example.com/pets/pkg/pets"`; !bytes.Contains(client, []byte(want)) {
+		t.Errorf("petstest/client.gen.go does not import %s", want)
+	}
+}

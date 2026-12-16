@@ -39,3 +39,16 @@ func TestShouldGenerate_TypesTestFollowsTypes(t *testing.T) {
 		t.Error("without the types: want no tests of them")
 	}
 }
+
+func TestShouldGenerate_Fake(t *testing.T) {
+	cfg := Generate{Client: true, Fake: true}
+	for _, f := range []string{"server.gen.go", "fake.gen.go", FakeClient} {
+		if !cfg.ShouldGenerate(f) {
+			t.Errorf("ShouldGenerate(%q) = false, want true: a fake needs it", f)
+		}
+	}
+
+	if (Generate{Client: true}).ShouldGenerate("fake.gen.go") {
+		t.Error("ShouldGenerate(fake.gen.go) = true without Fake")
+	}
+}

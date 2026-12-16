@@ -105,7 +105,7 @@ func f() string { return fmt.Sprint(1) }
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := writeImports("p.go", []byte(tc.src))
+			got, err := writeImports("p.go", []byte(tc.src), nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -116,7 +116,7 @@ func f() string { return fmt.Sprint(1) }
 		})
 	}
 
-	if _, err := writeImports("p.go", []byte("package p\n\nfunc {")); err == nil {
+	if _, err := writeImports("p.go", []byte("package p\n\nfunc {"), nil); err == nil {
 		t.Error("source that does not parse: got no error")
 	}
 }

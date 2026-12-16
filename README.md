@@ -49,6 +49,15 @@ rest of the family before generating anything:
 - **client** — typed HTTP client with per-operation methods
 - **server** — `http.Handler`-based server scaffold. Once a status is sent, a body
   that cannot be written, as when the client has left, is logged and the status stands.
+  An operation that returns a `server.Reply` answers with its status and body as
+  they are, as a fake of another API answers with that API's own error.
+- **fake** — with `-fake`, a fake of the API for tests, so that code calling it is
+  tested without mocking the client: `UnimplementedService` answers every
+  operation with 501, and a fake embeds it and implements only what a test calls.
+  `<package>test.NewClient(t, fake)` serves it on an `httptest` server and
+  returns the real client calling it, with made-up credentials. Each test has
+  its own server, so tests run in parallel. The package `<package>test` imports
+  the generated one by the path `go.mod` gives it.
 - **tests** — round-trip and cassette-backed tests, generated from recorded traffic.
   The replay test plays every recorded call back with `cassette.Replay` from
   [cassette](https://github.com/MarkRosemaker/cassette), in order, with its method, URL (its query in any order),
@@ -377,6 +386,7 @@ them, such as an enum, and client tests whenever a client is.
 | `-client` | `false` | Generate `client.gen.go` and `client.gen_test.go` |
 | `-server` | `false` | Generate `server.gen.go` |
 | `-js` | `false` | Generate `api.js` |
+| `-fake` | `false` | Generate a fake of the API for tests: `server.gen.go`, `fake.gen.go` and the package `<package>test` |
 | `-debug` | `false` | Generate the client in debug mode, see [Debug mode](#features) |
 
 It can also be used as a library:

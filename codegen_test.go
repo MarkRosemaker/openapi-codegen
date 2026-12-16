@@ -35,6 +35,7 @@ var genAll = config.Generate{
 	ClientTest: true,
 	Server:     true,
 	JS:         true,
+	Fake:       true,
 }
 
 // TestCodegen_TestData generates each package in testdata from its specification and interactions, three times over,
@@ -86,6 +87,7 @@ func TestCodegen_TestData(t *testing.T) {
 						Debug:        debug,
 						Spec:         doc,
 						PackageName:  strings.ReplaceAll(name, "-", ""),
+						ImportPath:   "github.com/MarkRosemaker/openapi-codegen/testdata/" + name + "/pkg/" + strings.ReplaceAll(name, "-", ""),
 						OutputFs:     memFs,
 						Interactions: ias,
 						Generate:     genAll,
