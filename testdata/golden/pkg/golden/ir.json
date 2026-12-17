@@ -272,6 +272,87 @@
 			}
 		},
 		{
+			"name": "ListTrialMembers",
+			"description": "Conflicts with listActiveTrials under a ServeMux, each with a literal where the other has a parameter: the server dispatches the two itself.",
+			"method": "GET",
+			"pathTemplate": "/trials/{id}/members",
+			"joinPathArgs": [
+				"\"trials\"",
+				"escapePathSegment(id)",
+				"\"members\""
+			],
+			"pathParams": [
+				{
+					"varName": "id",
+					"goName": "id",
+					"fieldName": "ID",
+					"jsonName": "id",
+					"type": "string",
+					"required": true,
+					"parseExpr": "%s",
+					"parseErrFree": true
+				}
+			],
+			"hasParams": true,
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "ok",
+					"contentType": "application/json",
+					"goType": {
+						"name": "string",
+						"isSlice": true
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "string",
+				"isSlice": true
+			}
+		},
+		{
+			"name": "ListActiveTrials",
+			"method": "GET",
+			"pathTemplate": "/trials/active/{owner}",
+			"joinPathArgs": [
+				"\"trials\"",
+				"\"active\"",
+				"escapePathSegment(owner)"
+			],
+			"pathParams": [
+				{
+					"varName": "owner",
+					"goName": "owner",
+					"fieldName": "Owner",
+					"jsonName": "owner",
+					"type": "string",
+					"required": true,
+					"parseExpr": "%s",
+					"parseErrFree": true
+				}
+			],
+			"hasParams": true,
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "ok",
+					"contentType": "application/json",
+					"goType": {
+						"name": "string",
+						"isSlice": true
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "string",
+				"isSlice": true
+			}
+		},
+		{
 			"name": "GetTrial",
 			"description": "Members that are required but may be null.",
 			"method": "GET",

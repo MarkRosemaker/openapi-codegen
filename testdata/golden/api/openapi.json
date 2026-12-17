@@ -191,6 +191,67 @@
         }
       }
     },
+    "/trials/{id}/members": {
+      "get": {
+        "operationId": "listTrialMembers",
+        "description": "Conflicts with listActiveTrials under a ServeMux, each with a literal where the other has a parameter: the server dispatches the two itself.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trials/active/{owner}": {
+      "get": {
+        "operationId": "listActiveTrials",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/trials/{id}": {
       "get": {
         "operationId": "getTrial",

@@ -47,6 +47,16 @@ func (UnimplementedService) Search(context.Context, PropertyFilter) (PageOrParti
 	return nil, unimplemented("Search")
 }
 
+// ListTrialMembers answers 501 Not Implemented.
+func (UnimplementedService) ListTrialMembers(context.Context, string) ([]string, error) {
+	return nil, unimplemented("ListTrialMembers")
+}
+
+// ListActiveTrials answers 501 Not Implemented.
+func (UnimplementedService) ListActiveTrials(context.Context, string) ([]string, error) {
+	return nil, unimplemented("ListActiveTrials")
+}
+
 // GetTrial answers 501 Not Implemented.
 func (UnimplementedService) GetTrial(context.Context, string) (*Trial, error) {
 	return nil, unimplemented("GetTrial")

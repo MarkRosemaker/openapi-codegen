@@ -17,6 +17,8 @@
  *   const result = await window.API.getExport();
  *   const result = await window.API.getPage(pageID);
  *   const result = await window.API.search();
+ *   const result = await window.API.listTrialMembers(id);
+ *   const result = await window.API.listActiveTrials(owner);
  *   const result = await window.API.getTrial(id);
  *   const result = await window.API.updateUser(id);
  *   window.API.patchUser(id);
@@ -154,6 +156,14 @@ window.API = {
         method: "POST",
         body: JSON.stringify(body),
         operationId: "Search",
+    }),
+    // GET /trials/{id}/members
+    listTrialMembers: (id) => apiFetch(`/trials/${id}/members`, {
+        operationId: "ListTrialMembers",
+    }),
+    // GET /trials/active/{owner}
+    listActiveTrials: (owner) => apiFetch(`/trials/active/${owner}`, {
+        operationId: "ListActiveTrials",
     }),
     // GET /trials/{id}
     getTrial: (id) => apiFetch(`/trials/${id}`, {
