@@ -44,6 +44,46 @@
 		},
 		{
 			"auth": "bearer",
+			"name": "GetSessionItem",
+			"description": "A path parameter named as a credential is masked in what debug mode records.",
+			"method": "GET",
+			"pathTemplate": "/sessions/{session_id}/item",
+			"joinPathArgs": [
+				"\"sessions\"",
+				"escapePathSegment(sessionID)",
+				"\"item\""
+			],
+			"pathParams": [
+				{
+					"varName": "sessionID",
+					"goName": "sessionID",
+					"fieldName": "SessionID",
+					"jsonName": "session_id",
+					"type": "string",
+					"required": true,
+					"parseExpr": "%s",
+					"parseErrFree": true
+				}
+			],
+			"hasParams": true,
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "ok",
+					"contentType": "application/json",
+					"goType": {
+						"name": "Item"
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "Item"
+			}
+		},
+		{
+			"auth": "bearer",
 			"name": "ListItems",
 			"method": "GET",
 			"pathTemplate": "/items",

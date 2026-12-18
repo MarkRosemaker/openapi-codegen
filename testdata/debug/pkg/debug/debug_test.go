@@ -189,6 +189,29 @@ func TestDebug_FileOnceMasked(t *testing.T) {
 	}
 }
 
+// TestDebug_CredentialInPath records a call whose path carries a session, which no key names: it is masked all the same.
+func TestDebug_CredentialInPath(t *testing.T) {
+	path := t.TempDir() + "/recorded.json"
+
+	c, err := NewClient(WithBaseURL(serve(t, `{"id":"a"}`)), WithBearer("token"), WithRecording, WithDebugFile(path))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := c.GetSessionItem(t.Context(), "live-session"); err != nil {
+		t.Fatal(err)
+	}
+
+	ias, err := cassette.InteractionsReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got, want := ias[0].Request.URL.Path, "/sessions/************/item"; got != want {
+		t.Errorf("recorded %s, want %s", got, want)
+	}
+}
+
 func TestDebug_Recording(t *testing.T) {
 	t.Run("debug mode alone adds no call it decodes", func(t *testing.T) {
 		t.Chdir(t.TempDir())

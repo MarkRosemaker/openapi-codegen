@@ -7,6 +7,12 @@
       "200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Item"}}}},
       "404": {"description": "An error debug mode decodes leniently too.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}
     }}},
+    "/sessions/{session_id}/item": {"get": {"operationId": "getSessionItem",
+      "description": "A path parameter named as a credential is masked in what debug mode records.",
+      "parameters": [{"name": "session_id", "in": "path", "required": true, "schema": {"type": "string"}}],
+      "responses": {
+        "200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Item"}}}}
+    }}},
     "/items": {"get": {"operationId": "listItems", "responses": {
       "200": {"description": "ok", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Item"}}}}}
     }}},

@@ -12,6 +12,7 @@
  * Usage:
  *   import './api.js';        // or <script src="api.js"></script>
  *   const result = await window.API.getItem();
+ *   const result = await window.API.getSessionItem(sessionID);
  *   const result = await window.API.listItems();
  *   const result = await window.API.getBlock();
  *   const result = await window.API.getPet();
@@ -87,6 +88,10 @@ window.API = {
     // GET /item
     getItem: () => apiFetch("/item", {
         operationId: "GetItem",
+    }),
+    // GET /sessions/{session_id}/item
+    getSessionItem: (sessionID) => apiFetch(`/sessions/${sessionID}/item`, {
+        operationId: "GetSessionItem",
     }),
     // GET /items
     listItems: () => apiFetch("/items", {

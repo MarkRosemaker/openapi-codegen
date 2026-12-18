@@ -21,6 +21,11 @@ func (UnimplementedService) GetItem(context.Context) (*Item, error) {
 	return nil, unimplemented("GetItem")
 }
 
+// GetSessionItem answers 501 Not Implemented.
+func (UnimplementedService) GetSessionItem(context.Context, string) (*Item, error) {
+	return nil, unimplemented("GetSessionItem")
+}
+
 // ListItems answers 501 Not Implemented.
 func (UnimplementedService) ListItems(context.Context) (Items, error) {
 	return nil, unimplemented("ListItems")

@@ -46,6 +46,13 @@ func TestFake_Unimplemented(t *testing.T) {
 		}
 	})
 
+	t.Run("GetSessionItem", func(t *testing.T) {
+		_, err := c.GetSessionItem(t.Context(), "sample")
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
 	t.Run("ListItems", func(t *testing.T) {
 		_, err := c.ListItems(t.Context())
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
@@ -79,6 +86,10 @@ func TestFake_Unimplemented(t *testing.T) {
 type answering struct{ UnimplementedService }
 
 func (answering) GetItem(context.Context) (*Item, error) {
+	return new(Item), nil
+}
+
+func (answering) GetSessionItem(context.Context, string) (*Item, error) {
 	return new(Item), nil
 }
 
@@ -123,6 +134,12 @@ func TestFake_Answered(t *testing.T) {
 
 	t.Run("GetItem", func(t *testing.T) {
 		if _, err := c.GetItem(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("GetSessionItem", func(t *testing.T) {
+		if _, err := c.GetSessionItem(t.Context(), "sample"); err != nil {
 			t.Fatal(err)
 		}
 	})

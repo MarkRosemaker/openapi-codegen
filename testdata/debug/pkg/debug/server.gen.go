@@ -17,6 +17,7 @@ import (
 // Service defines the operations the server must implement.
 type Service interface {
 	GetItem(ctx context.Context) (*Item, error)
+	GetSessionItem(ctx context.Context, sessionID string) (*Item, error)
 	ListItems(ctx context.Context) (Items, error)
 	GetBlock(ctx context.Context) (*Block, error)
 	GetPet(ctx context.Context) (*Pet, error)
@@ -35,6 +36,36 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			l.DebugContext(ctx, "called")
 
 			res, err := svc.GetItem(ctx)
+			if err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+
+			if err := json.MarshalWrite(w, res, jsonOpts); err != nil {
+				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/sessions/{session_id}/item")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "GetSessionItem"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			sessionID := r.PathValue("session_id")
+
+			res, err := svc.GetSessionItem(ctx, sessionID)
 			if err != nil {
 				writeError(ctx, l, w, err)
 				return
