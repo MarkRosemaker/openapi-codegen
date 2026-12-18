@@ -180,6 +180,58 @@ func (c *Client) GetItem(ctx context.Context) (*Item, error) {
 	}
 }
 
+// A path parameter named as a credential is masked in what debug mode records.
+//
+//	GET /sessions/{session_id}/item
+func (c *Client) GetSessionItem(ctx context.Context, sessionID string) (*Item, error) {
+	u := c.baseURL.JoinPath("sessions", escapePathSegment(sessionID), "item")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, ia, err := c.do(req, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// ok
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out Item
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			// a value of an enum the specification does not list decodes, but is news
+			if ia != nil && out.unknownEnum() {
+				if err := c.keep(ia); err != nil {
+					return nil, fmt.Errorf("recording the call: %w", err)
+				}
+			}
+
+			return &out, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
 // GET /items
 func (c *Client) ListItems(ctx context.Context) (Items, error) {
 	u := c.baseURL.JoinPath("items")
@@ -375,9 +427,22 @@ func (c *Client) Ping(ctx context.Context) error {
 	}
 }
 
+// escapePathSegment escapes s, a path parameter, as one segment of a path: all but the characters RFC 3986 leaves
+// unreserved, as encodeURIComponent does, and a segment of . or .., so the client does not drop it, nor the segment
+// before it, from the path.
+func escapePathSegment(s string) string {
+	switch s {
+	case ".", "..":
+		return strings.ReplaceAll(s, ".", "%2E")
+	default:
+		return strings.ReplaceAll(url.QueryEscape(s), "+", "%20")
+	}
+}
+
 // do sends req and, in debug mode, records the call: to add it to the debug file right away with [WithRecording], or
 // for [Client.keep] to add should the client not decode the response.
-func (c *Client) do(req *http.Request) (*http.Response, *cassette.Interaction, error) {
+// credentials are the values of the path parameters named as a credential, which it masks in the path it records.
+func (c *Client) do(req *http.Request, credentials ...string) (*http.Response, *cassette.Interaction, error) {
 	if !c.debug {
 		rsp, err := c.cli.Do(req)
 		return rsp, nil, err
@@ -400,6 +465,9 @@ func (c *Client) do(req *http.Request) (*http.Response, *cassette.Interaction, e
 	}
 
 	ia := &cassette.Interaction{Request: recReq, Response: recRsp}
+
+	// masked now, as cassette finds no credential in a path by itself
+	ia.Mask(cassette.MaskValues(credentials...))
 	if c.record {
 		if err := c.keep(ia); err != nil {
 			rsp.Body.Close()
