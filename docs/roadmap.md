@@ -77,3 +77,20 @@ number would, and only debug mode records it. That leaves the one place where
 decoding is lenient without being asked to be: strict decoding could fail on it
 as it does on an unknown member, and lenient decoding accept it, so that an API
 adding a value shows itself the same way an API adding a member does.
+
+## Retries and rate limiting: parked
+
+A generated client does not retry or pace its requests: a call fails fast, and
+what to do about a failure is the caller's. `api.RetryAfter` and `api.NotSent`
+in go-api-libs/api tell a caller what the API and the network said, and debug
+mode records a 429 or 503 the specification does not list, which shows how
+often one happens.
+
+Should that show retries are needed, the logic would go in one hand-written
+package in go-api-libs/api, not in generated code, fed by facts about each API
+from its specification: which operations are safe to repeat, as an
+`x-idempotent` on a POST that only reads, and which responses mean "try
+again", as an `x-retry` on Notion's 409 `conflict_error`. The caller's
+context deadline would be the only limit on how long to try. Pacing would
+follow the API's own `Retry-After` and remaining-quota headers rather than a
+limit of the client's, which one process cannot hold for several.
