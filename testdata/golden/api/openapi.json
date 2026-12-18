@@ -191,6 +191,80 @@
         }
       }
     },
+    "/quotes/{symbol}.json": {
+      "get": {
+        "operationId": "getQuote",
+        "description": "A parameter beside literal text in its segment: the server matches the segment whole and reads the symbol back from it.",
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/quotes/latest.json": {
+      "get": {
+        "operationId": "getLatestQuote",
+        "description": "A literal segment beside the one getQuote matches whole.",
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v{major}/items": {
+      "get": {
+        "operationId": "listVersionItems",
+        "description": "A parameter after literal text, parsed as an integer.",
+        "parameters": [
+          {
+            "name": "major",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/trials/{id}/members": {
       "get": {
         "operationId": "listTrialMembers",

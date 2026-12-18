@@ -17,6 +17,9 @@
  *   const result = await window.API.getExport();
  *   const result = await window.API.getPage(pageID);
  *   const result = await window.API.search();
+ *   const result = await window.API.getQuote(symbol);
+ *   const result = await window.API.getLatestQuote();
+ *   const result = await window.API.listVersionItems(major);
  *   const result = await window.API.listTrialMembers(id);
  *   const result = await window.API.listActiveTrials(owner);
  *   const result = await window.API.getTrial(id);
@@ -156,6 +159,18 @@ window.API = {
         method: "POST",
         body: JSON.stringify(body),
         operationId: "Search",
+    }),
+    // GET /quotes/{symbol}.json
+    getQuote: (symbol) => apiFetch(`/quotes/${symbol}.json`, {
+        operationId: "GetQuote",
+    }),
+    // GET /quotes/latest.json
+    getLatestQuote: () => apiFetch("/quotes/latest.json", {
+        operationId: "GetLatestQuote",
+    }),
+    // GET /v{major}/items
+    listVersionItems: (major) => apiFetch(`/v${major}/items`, {
+        operationId: "ListVersionItems",
     }),
     // GET /trials/{id}/members
     listTrialMembers: (id) => apiFetch(`/trials/${id}/members`, {

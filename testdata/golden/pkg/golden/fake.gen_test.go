@@ -83,6 +83,27 @@ func TestFake_Unimplemented(t *testing.T) {
 		}
 	})
 
+	t.Run("GetQuote", func(t *testing.T) {
+		_, err := c.GetQuote(t.Context(), "sample")
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
+	t.Run("GetLatestQuote", func(t *testing.T) {
+		_, err := c.GetLatestQuote(t.Context())
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
+	t.Run("ListVersionItems", func(t *testing.T) {
+		_, err := c.ListVersionItems(t.Context(), 1)
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
 	t.Run("ListTrialMembers", func(t *testing.T) {
 		_, err := c.ListTrialMembers(t.Context(), "sample")
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
@@ -245,6 +266,18 @@ func (answering) Search(context.Context, PropertyFilter) (PageOrPartials, error)
 	return nil, nil
 }
 
+func (answering) GetQuote(context.Context, string) (*string, error) {
+	return new("sample"), nil
+}
+
+func (answering) GetLatestQuote(context.Context) (*string, error) {
+	return new("sample"), nil
+}
+
+func (answering) ListVersionItems(context.Context, int) (*int, error) {
+	return new(1), nil
+}
+
 func (answering) ListTrialMembers(context.Context, string) ([]string, error) {
 	return []string{}, nil
 }
@@ -349,6 +382,24 @@ func TestFake_Answered(t *testing.T) {
 
 	t.Run("Search", func(t *testing.T) {
 		if _, err := c.Search(t.Context(), PropertyFilter{Type: "select", Select: new(Condition{})}); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("GetQuote", func(t *testing.T) {
+		if _, err := c.GetQuote(t.Context(), "sample"); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("GetLatestQuote", func(t *testing.T) {
+		if _, err := c.GetLatestQuote(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("ListVersionItems", func(t *testing.T) {
+		if _, err := c.ListVersionItems(t.Context(), 1); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -479,6 +530,15 @@ func TestFake_Answered(t *testing.T) {
 func TestFake_BadRequest(t *testing.T) {
 	mux := http.NewServeMux()
 	RegisterService(UnimplementedService{}, mux, "/v1")
+
+	t.Run("ListVersionItems/major", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/v1/vx/items", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
 
 	t.Run("ListEntries/start_cursor", func(t *testing.T) {
 		rec := httptest.NewRecorder()

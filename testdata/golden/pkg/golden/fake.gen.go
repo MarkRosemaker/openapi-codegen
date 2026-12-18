@@ -47,6 +47,21 @@ func (UnimplementedService) Search(context.Context, PropertyFilter) (PageOrParti
 	return nil, unimplemented("Search")
 }
 
+// GetQuote answers 501 Not Implemented.
+func (UnimplementedService) GetQuote(context.Context, string) (*string, error) {
+	return nil, unimplemented("GetQuote")
+}
+
+// GetLatestQuote answers 501 Not Implemented.
+func (UnimplementedService) GetLatestQuote(context.Context) (*string, error) {
+	return nil, unimplemented("GetLatestQuote")
+}
+
+// ListVersionItems answers 501 Not Implemented.
+func (UnimplementedService) ListVersionItems(context.Context, int) (*int, error) {
+	return nil, unimplemented("ListVersionItems")
+}
+
 // ListTrialMembers answers 501 Not Implemented.
 func (UnimplementedService) ListTrialMembers(context.Context, string) ([]string, error) {
 	return nil, unimplemented("ListTrialMembers")

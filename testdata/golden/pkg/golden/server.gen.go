@@ -32,6 +32,9 @@ type Service interface {
 	GetExport(ctx context.Context) (*GetExportOk, error)
 	GetPage(ctx context.Context, pageID string) (*Page, error)
 	Search(ctx context.Context, body PropertyFilter) (PageOrPartials, error)
+	GetQuote(ctx context.Context, symbol string) (*string, error)
+	GetLatestQuote(ctx context.Context) (*string, error)
+	ListVersionItems(ctx context.Context, major int) (*int, error)
 	ListTrialMembers(ctx context.Context, id string) ([]string, error)
 	ListActiveTrials(ctx context.Context, owner string) ([]string, error)
 	GetTrial(ctx context.Context, id string) (*Trial, error)
@@ -239,7 +242,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			l.DebugContext(ctx, "success")
 		}
 
-		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+		grouped["GetPage"] = handle
 	}
 
 	{
@@ -276,6 +279,116 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 		}
 
 		mux.HandleFunc(fmt.Sprintf("POST %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/quotes/{symbol_segment}")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "GetQuote"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			// the segment is matched whole: the parameter is what its literal text surrounds
+			if seg := r.PathValue("symbol_segment"); len(seg) > 5 && strings.HasPrefix(seg, "") && strings.HasSuffix(seg, ".json") {
+				r.SetPathValue("symbol", seg[0:len(seg)-5])
+			} else {
+				http.NotFound(w, r)
+				return
+			}
+
+			symbol := r.PathValue("symbol")
+
+			res, err := svc.GetQuote(ctx, symbol)
+			if err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+
+			if err := json.MarshalWrite(w, res, jsonOptsResponse); err != nil {
+				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
+
+			l.DebugContext(ctx, "success")
+		}
+
+		grouped["GetQuote"] = handle
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/quotes/latest.json")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "GetLatestQuote"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			res, err := svc.GetLatestQuote(ctx)
+			if err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+
+			if err := json.MarshalWrite(w, res, jsonOptsResponse); err != nil {
+				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
+
+			l.DebugContext(ctx, "success")
+		}
+
+		grouped["GetLatestQuote"] = handle
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/{major_segment}/items")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "ListVersionItems"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			// the segment is matched whole: the parameter is what its literal text surrounds
+			if seg := r.PathValue("major_segment"); len(seg) > 1 && strings.HasPrefix(seg, "v") && strings.HasSuffix(seg, "") {
+				r.SetPathValue("major", seg[1:len(seg)-0])
+			} else {
+				http.NotFound(w, r)
+				return
+			}
+
+			major, err := parseListVersionItemsArgs(r)
+			if err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			res, err := svc.ListVersionItems(ctx, major)
+			if err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+
+			if err := json.MarshalWrite(w, res, jsonOptsResponse); err != nil {
+				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
+
+			l.DebugContext(ctx, "success")
+		}
+
+		grouped["ListVersionItems"] = handle
 	}
 
 	{
@@ -365,7 +478,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			l.DebugContext(ctx, "success")
 		}
 
-		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+		grouped["GetTrial"] = handle
 	}
 
 	{
@@ -576,7 +689,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			l.DebugContext(ctx, "success")
 		}
 
-		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+		grouped["GetValue"] = handle
 	}
 
 	{
@@ -606,7 +719,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			l.DebugContext(ctx, "success")
 		}
 
-		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+		grouped["GetBlock"] = handle
 	}
 
 	{
@@ -672,7 +785,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			l.DebugContext(ctx, "success")
 		}
 
-		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+		grouped["GetProperty"] = handle
 	}
 
 	{
@@ -804,7 +917,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			l.DebugContext(ctx, "success")
 		}
 
-		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+		grouped["DownloadReport"] = handle
 	}
 
 	{
@@ -856,7 +969,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			l.DebugContext(ctx, "success")
 		}
 
-		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+		grouped["GetFile"] = handle
 	}
 
 	{
@@ -965,7 +1078,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			l.DebugContext(ctx, "success")
 		}
 
-		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+		grouped["QueryStyles"] = handle
 	}
 
 	{
@@ -1030,14 +1143,25 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 		mux.HandleFunc(fmt.Sprintf("POST %s", path), handle)
 	}
 
-	mux.HandleFunc(fmt.Sprintf("GET %s%s", pathPrefix, "/trials/{s1}/{s2}"), dispatch(pathPrefix, []route{
+	mux.HandleFunc(fmt.Sprintf("GET %s/{route_rest...}", pathPrefix), dispatch(pathPrefix, []route{
 		{segments: []string{"trials", "active", "{owner}"}, handle: grouped["ListActiveTrials"]},
+		{segments: []string{"quotes", "latest.json"}, handle: grouped["GetLatestQuote"]},
 		{segments: []string{"trials", "{id}", "members"}, handle: grouped["ListTrialMembers"]},
+		{segments: []string{"pages", "{id}"}, handle: grouped["GetPage"]},
+		{segments: []string{"quotes", "{symbol_segment}"}, handle: grouped["GetQuote"]},
+		{segments: []string{"trials", "{id}"}, handle: grouped["GetTrial"]},
+		{segments: []string{"values", "{id}"}, handle: grouped["GetValue"]},
+		{segments: []string{"blocks", "{id}"}, handle: grouped["GetBlock"]},
+		{segments: []string{"properties", "{id}"}, handle: grouped["GetProperty"]},
+		{segments: []string{"reports", "{format}"}, handle: grouped["DownloadReport"]},
+		{segments: []string{"queries", "{page}"}, handle: grouped["QueryStyles"]},
+		{segments: []string{"files", "{path...}"}, handle: grouped["GetFile"]},
+		{segments: []string{"{major_segment}", "items"}, handle: grouped["ListVersionItems"]},
 	}))
 }
 
-// route is an operation of a group whose patterns an [http.ServeMux] refuses together, and the segments of its path:
-// a literal, or a wildcard in braces.
+// route is an operation the server routes itself, as an [http.ServeMux] cannot, and the segments of its path: a
+// literal, a wildcard in braces, or one that takes the rest of the path, as {path...}.
 type route struct {
 	segments []string
 	handle   http.HandlerFunc
@@ -1055,9 +1179,17 @@ func dispatch(prefix string, routes []route) http.HandlerFunc {
 			}
 
 			for i, s := range rt.segments {
-				if name, ok := strings.CutPrefix(s, "{"); ok {
-					r.SetPathValue(strings.TrimSuffix(name, "}"), parts[i])
+				name, ok := strings.CutPrefix(s, "{")
+				if !ok {
+					continue
 				}
+
+				if name, rest := strings.CutSuffix(name, "...}"); rest {
+					r.SetPathValue(name, strings.Join(parts[i:], "/"))
+					break
+				}
+
+				r.SetPathValue(strings.TrimSuffix(name, "}"), parts[i])
 			}
 
 			rt.handle(w, r)
@@ -1069,19 +1201,20 @@ func dispatch(prefix string, routes []route) http.HandlerFunc {
 	}
 }
 
-// matches reports whether parts, the segments of a path, are those segments: each literal the same.
+// matches reports whether parts, the segments of a path, are those segments: each literal the same, and a wildcard
+// that takes the rest of the path taking what is left.
 func matches(segments, parts []string) bool {
-	if len(segments) != len(parts) {
-		return false
-	}
-
 	for i, s := range segments {
-		if !strings.HasPrefix(s, "{") && s != parts[i] {
+		if strings.HasSuffix(s, "...}") {
+			return true
+		}
+
+		if i == len(parts) || !strings.HasPrefix(s, "{") && s != parts[i] {
 			return false
 		}
 	}
 
-	return true
+	return len(segments) == len(parts)
 }
 
 // parseGetStatementArgs reads the path and query parameters of GetStatement from req.
@@ -1092,6 +1225,20 @@ func parseGetStatementArgs(req *http.Request) (params GetStatementParams, err er
 		params.ReferenceCode = s
 	}
 	return params, nil
+}
+
+// parseListVersionItemsArgs reads the path and query parameters of ListVersionItems from req.
+func parseListVersionItemsArgs(req *http.Request) (major int, err error) {
+	{
+		v, err := strconv.Atoi(req.PathValue("major"))
+		if err != nil {
+			return major, fmt.Errorf("invalid major: %w", err)
+		}
+
+		major = v
+	}
+
+	return major, nil
 }
 
 // parseListEntriesArgs reads the path and query parameters of ListEntries from req.

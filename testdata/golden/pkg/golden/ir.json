@@ -272,6 +272,106 @@
 			}
 		},
 		{
+			"name": "GetQuote",
+			"description": "A parameter beside literal text in its segment: the server matches the segment whole and reads the symbol back from it.",
+			"method": "GET",
+			"pathTemplate": "/quotes/{symbol}.json",
+			"joinPathArgs": [
+				"\"quotes\"",
+				"escapePathSegment(symbol) + \".json\""
+			],
+			"pathParams": [
+				{
+					"varName": "symbol",
+					"goName": "symbol",
+					"fieldName": "Symbol",
+					"jsonName": "symbol",
+					"type": "string",
+					"required": true,
+					"parseExpr": "%s",
+					"parseErrFree": true
+				}
+			],
+			"hasParams": true,
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "ok",
+					"contentType": "application/json",
+					"goType": {
+						"name": "string"
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "string"
+			}
+		},
+		{
+			"name": "GetLatestQuote",
+			"description": "A literal segment beside the one getQuote matches whole.",
+			"method": "GET",
+			"pathTemplate": "/quotes/latest.json",
+			"joinPathArgs": [
+				"\"quotes\"",
+				"\"latest.json\""
+			],
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "ok",
+					"contentType": "application/json",
+					"goType": {
+						"name": "string"
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "string"
+			}
+		},
+		{
+			"name": "ListVersionItems",
+			"description": "A parameter after literal text, parsed as an integer.",
+			"method": "GET",
+			"pathTemplate": "/v{major}/items",
+			"joinPathArgs": [
+				"\"v\" + strconv.Itoa(major)",
+				"\"items\""
+			],
+			"pathParams": [
+				{
+					"varName": "major",
+					"goName": "major",
+					"fieldName": "Major",
+					"jsonName": "major",
+					"type": "int",
+					"required": true,
+					"parseExpr": "strconv.Atoi(%s)"
+				}
+			],
+			"hasParams": true,
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "ok",
+					"contentType": "application/json",
+					"goType": {
+						"name": "int"
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "int"
+			}
+		},
+		{
 			"name": "ListTrialMembers",
 			"description": "Conflicts with listActiveTrials under a ServeMux, each with a literal where the other has a parameter: the server dispatches the two itself.",
 			"method": "GET",
