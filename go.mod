@@ -3,7 +3,7 @@ module github.com/MarkRosemaker/openapi-codegen
 go 1.27
 
 require (
-	github.com/MarkRosemaker/cassette v0.0.0-20261216203559-f2ce6ba047e2
+	github.com/MarkRosemaker/cassette v0.0.0-20261218111714-4ee866ee97e5
 	github.com/MarkRosemaker/errpath v0.0.0-20261216203529-e2c725e44b79
 	github.com/MarkRosemaker/openapi v0.0.0-20261216203816-5a45f0436267
 	github.com/MarkRosemaker/openapi-compress v0.0.0-20261216212403-3ccd8888f7bb
