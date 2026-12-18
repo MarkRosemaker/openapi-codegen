@@ -11,9 +11,12 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"testing"
+	"time"
+	"uuid"
 
 	"cloud.google.com/go/civil"
 	"github.com/go-api-libs/api"
+	"github.com/go-api-libs/api/server"
 )
 
 // TestFake_Unimplemented calls each operation through the server of a fake that implements none: the server must read
@@ -39,7 +42,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	}
 
 	t.Run("GetStatement", func(t *testing.T) {
-		_, err := c.GetStatement(t.Context(), nil)
+		_, err := c.GetStatement(t.Context(), &GetStatementParams{ReferenceCode: "sample"})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -123,7 +126,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	})
 
 	t.Run("ListEntries", func(t *testing.T) {
-		_, err := c.ListEntries(t.Context(), nil)
+		_, err := c.ListEntries(t.Context(), &ListEntriesParams{StartCursor: uuid.MustParse("6344e926-01ed-4659-81e8-ea3174a9c351"), PageSize: 1})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -152,6 +155,13 @@ func TestFake_Unimplemented(t *testing.T) {
 
 	t.Run("GetProperty", func(t *testing.T) {
 		_, err := c.GetProperty(t.Context(), "sample")
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
+	t.Run("ListReports", func(t *testing.T) {
+		_, err := c.ListReports(t.Context(), ListReportsParams{Since: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), IDs: []int{1}, Verbose: true, Format: ScheduleFormatPDF, Formats: ScheduleFormats{ScheduleFormatPDF}, Tags: []string{"sample"}, Cursor: "sample", Order: "sample", Limit: "sample", Pairs: "sample", XVersion: "sample"})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -279,6 +289,10 @@ func (answering) GetProperty(context.Context, string) (*NestedValue, error) {
 	return new(NestedValue{Type: "number", Number: new(1.5)}), nil
 }
 
+func (answering) ListReports(context.Context, ListReportsParams) (Reports, error) {
+	return nil, nil
+}
+
 func (answering) ListPeople(context.Context) (*People, error) {
 	return new(People), nil
 }
@@ -376,7 +390,7 @@ func TestFake_Answered(t *testing.T) {
 	})
 
 	t.Run("ListEntries", func(t *testing.T) {
-		if _, err := c.ListEntries(t.Context(), nil); err != nil {
+		if _, err := c.ListEntries(t.Context(), &ListEntriesParams{StartCursor: uuid.MustParse("6344e926-01ed-4659-81e8-ea3174a9c351"), PageSize: 1}); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -401,6 +415,12 @@ func TestFake_Answered(t *testing.T) {
 
 	t.Run("GetProperty", func(t *testing.T) {
 		if _, err := c.GetProperty(t.Context(), "sample"); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("ListReports", func(t *testing.T) {
+		if _, err := c.ListReports(t.Context(), ListReportsParams{Since: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), IDs: []int{1}, Verbose: true, Format: ScheduleFormatPDF, Formats: ScheduleFormats{ScheduleFormatPDF}, Tags: []string{"sample"}, Cursor: "sample", Order: "sample", Limit: "sample", Pairs: "sample", XVersion: "sample"}); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -452,4 +472,82 @@ func TestFake_Answered(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
+}
+
+// TestFake_BadRequest sends each parameter the server parses a value it cannot read, every other one valid: the
+// server must refuse the request before the fake is asked.
+func TestFake_BadRequest(t *testing.T) {
+	mux := http.NewServeMux()
+	RegisterService(UnimplementedService{}, mux, "/v1")
+
+	t.Run("ListEntries/start_cursor", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/v1/entries?start_cursor=x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("ListEntries/page_size", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/v1/entries?page_size=x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("ListReports/since", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/v1/reports?since=x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("ListReports/verbose", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/v1/reports?since=2026-01-02T03%3A04%3A05Z&verbose=x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+}
+
+// failing answers GetProfile with the error it holds.
+type failing struct {
+	UnimplementedService
+
+	err error
+}
+
+func (f failing) GetProfile(context.Context) (LinkedData, error) {
+	return nil, f.err
+}
+
+// TestFake_Errors checks how the server writes what an operation fails with: a server.Reply as it is, with its body or
+// none, a server.Error with its code, and any other error as 500 Internal Server Error.
+func TestFake_Errors(t *testing.T) {
+	for _, tc := range []struct {
+		err  error
+		want int
+	}{
+		{&server.Reply{Code: http.StatusTeapot}, http.StatusTeapot},
+		{&server.Reply{Code: http.StatusConflict, Body: map[string]string{"reason": "busy"}}, http.StatusConflict},
+		{server.NewError(http.StatusForbidden, errors.New("not yours")), http.StatusForbidden},
+		{errors.New("broken"), http.StatusInternalServerError},
+	} {
+		mux := http.NewServeMux()
+		RegisterService(failing{err: tc.err}, mux, "/v1")
+
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/v1/profile", nil))
+
+		if rec.Code != tc.want {
+			t.Errorf("%v: got %d, want %d", tc.err, rec.Code, tc.want)
+		}
+	}
 }
