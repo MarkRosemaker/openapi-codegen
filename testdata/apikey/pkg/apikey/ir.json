@@ -91,7 +91,8 @@
 		"apiKey": {
 			"in": "header",
 			"name": "X-Quotes-Token",
-			"envName": "QUOTES_API_KEY"
+			"envName": "QUOTES_API_KEY",
+			"prefix": "Token "
 		},
 		"default": "apiKey"
 	}

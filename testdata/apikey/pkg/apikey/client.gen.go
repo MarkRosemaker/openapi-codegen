@@ -129,7 +129,7 @@ func (c *Client) GetQuote(ctx context.Context) (*Quote, error) {
 	}).WithContext(ctx)
 
 	if c.apiKey != "" {
-		req.Header.Set("X-Quotes-Token", c.apiKey)
+		req.Header.Set("X-Quotes-Token", "Token "+c.apiKey)
 	}
 
 	rsp, ia, err := c.do(req)
@@ -177,7 +177,7 @@ func (c *Client) GetStatus(ctx context.Context) error {
 	}).WithContext(ctx)
 
 	if c.apiKey != "" {
-		req.Header.Set("X-Quotes-Token", c.apiKey)
+		req.Header.Set("X-Quotes-Token", "Token "+c.apiKey)
 	}
 
 	rsp, ia, err := c.do(req)

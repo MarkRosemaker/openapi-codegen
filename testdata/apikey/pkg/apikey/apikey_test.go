@@ -103,7 +103,7 @@ func TestAPIKey_SentWhereTheSchemeSays(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			for path, want := range map[string]string{"/quote": key, "/status": key, "/health": ""} {
+			for path, want := range map[string]string{"/quote": "Token " + key, "/status": "Token " + key, "/health": ""} {
 				r := sent(path)
 				if got := r.Header.Get("X-Quotes-Token"); got != want {
 					t.Errorf("%s: X-Quotes-Token %q, want %q", path, got, want)
