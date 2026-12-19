@@ -94,3 +94,17 @@ again", as an `x-retry` on Notion's 409 `conflict_error`. The caller's
 context deadline would be the only limit on how long to try. Pacing would
 follow the API's own `Retry-After` and remaining-quota headers rather than a
 limit of the client's, which one process cannot hold for several.
+
+## Parameter names that are no Go identifier
+
+A parameter named with brackets, as GetResponse's `query[email]`, becomes
+`Query [email]` in Go, which does not compile. go-api-libs/getresponse names it
+with an `x-go-name` for now; the name could be made an identifier, as
+`QueryEmail`, as schema names are.
+
+## Every key of a security requirement required
+
+Of several `apiKey` schemes, only the one every requirement lists is required;
+the others are optional keys. A requirement that lists two, as Geniuslink's
+`X-Api-Key` and `X-Api-Secret`, needs both, so `NewClient` should fail without
+either, where it now fails only without the first by name.
