@@ -41,6 +41,13 @@ func TestFake_Unimplemented(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	t.Run("Ping", func(t *testing.T) {
+		err := c.Ping(t.Context(), PingParams{XRequestID: 1, XTrace: "sample"})
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
 	t.Run("GetStatement", func(t *testing.T) {
 		_, err := c.GetStatement(t.Context(), &GetStatementParams{ReferenceCode: "sample"})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
@@ -262,6 +269,10 @@ func TestFake_Unimplemented(t *testing.T) {
 // answering is a fake that answers each operation it can with success: a value of what the operation returns.
 type answering struct{ UnimplementedService }
 
+func (answering) Ping(context.Context, PingParams) error {
+	return nil
+}
+
 func (answering) Search(context.Context, PropertyFilter) (PageOrPartials, error) {
 	return nil, nil
 }
@@ -379,6 +390,12 @@ func TestFake_Answered(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	t.Run("Ping", func(t *testing.T) {
+		if err := c.Ping(t.Context(), PingParams{XRequestID: 1, XTrace: "sample"}); err != nil {
+			t.Fatal(err)
+		}
+	})
 
 	t.Run("Search", func(t *testing.T) {
 		if _, err := c.Search(t.Context(), PropertyFilter{Type: "select", Select: new(Condition{})}); err != nil {
@@ -530,6 +547,17 @@ func TestFake_Answered(t *testing.T) {
 func TestFake_BadRequest(t *testing.T) {
 	mux := http.NewServeMux()
 	RegisterService(UnimplementedService{}, mux, "/v1")
+
+	t.Run("Ping/X-Request-Id", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest("GET", "/v1/ping", nil)
+		req.Header.Set("X-Request-Id", "x")
+		mux.ServeHTTP(rec, req)
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
 
 	t.Run("ListVersionItems/major", func(t *testing.T) {
 		rec := httptest.NewRecorder()

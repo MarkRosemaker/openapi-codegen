@@ -17,6 +17,11 @@ type UnimplementedService struct{}
 
 var _ Service = UnimplementedService{}
 
+// Ping answers 501 Not Implemented.
+func (UnimplementedService) Ping(context.Context, PingParams) error {
+	return unimplemented("Ping")
+}
+
 // GetStatement answers 501 Not Implemented.
 func (UnimplementedService) GetStatement(context.Context, *GetStatementParams) (*Statement, error) {
 	return nil, unimplemented("GetStatement")

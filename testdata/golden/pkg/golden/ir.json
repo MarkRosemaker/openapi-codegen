@@ -17,6 +17,47 @@
 	"userAgent": "Golden",
 	"operations": [
 		{
+			"name": "Ping",
+			"description": "Header parameters alone: the client sends them, and the server reads them for the service, refusing one it cannot parse.",
+			"method": "GET",
+			"pathTemplate": "/ping",
+			"joinPathArgs": [
+				"\"ping\""
+			],
+			"headerParams": [
+				{
+					"varName": "params.XRequestID",
+					"goName": "xRequestID",
+					"fieldName": "XRequestID",
+					"jsonName": "X-Request-Id",
+					"type": "int",
+					"required": true,
+					"parseExpr": "strconv.Atoi(%s)",
+					"description": "Parsed as an integer."
+				},
+				{
+					"varName": "params.XTrace",
+					"goName": "xTrace",
+					"fieldName": "XTrace",
+					"jsonName": "X-Trace",
+					"type": "string",
+					"parseExpr": "%s",
+					"parseErrFree": true,
+					"description": "Optional: the service sees it empty where the caller sets none."
+				}
+			],
+			"hasParams": true,
+			"paramStructName": "PingParams",
+			"responses": [
+				{
+					"statusCode": "204",
+					"goConstant": "http.StatusNoContent",
+					"description": "ok",
+					"isSuccess": true
+				}
+			]
+		},
+		{
 			"name": "GetStatement",
 			"description": "An XML response is decoded with encoding/xml into the type its schema says: the root element, an attribute, child elements, a list whose items stand side by side, a wrapped list, and the elements only an error answer holds, which may be left out.",
 			"method": "GET",

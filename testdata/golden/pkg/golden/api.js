@@ -11,6 +11,7 @@
  *
  * Usage:
  *   import './api.js';        // or <script src="api.js"></script>
+ *   window.API.ping();
  *   const result = await window.API.getStatement();
  *   const result = await window.API.getProfile();
  *   const result = await window.API.getChannel();
@@ -129,6 +130,10 @@ const formData = (body) => {
 // ====================== PUBLIC API ======================
 
 window.API = {
+    // GET /ping
+    ping: () => apiFetch("/ping", {
+        operationId: "Ping",
+    }),
     // GET /statements
     getStatement: (params = {}) => {
         const q = new URLSearchParams();

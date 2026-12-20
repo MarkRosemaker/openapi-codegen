@@ -30,8 +30,7 @@ out every response type that holds one until it does.
 
 Query parameters are written in every style OpenAPI defines. A path parameter
 is still a single value, with no `label` or `matrix` style and no array or
-object, and a header parameter likewise; the server does not read header
-parameters at all, so a service sees them empty.
+object, and a header parameter likewise.
 
 ## More of oapi-codegen's extensions
 
