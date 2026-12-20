@@ -15,7 +15,7 @@
     }}}
   },
   "components": {
-    "securitySchemes": {"apiKey": {"type": "apiKey", "in": "header", "name": "X-Quotes-Token", "description": "The API key, from the dashboard."}},
+    "securitySchemes": {"apiKey": {"type": "apiKey", "in": "header", "name": "X-Quotes-Token", "x-prefix": "Token ", "description": "The API key, from the dashboard, sent after Token."}},
     "schemas": {
       "Quote": {"type": "object", "required": ["c"], "properties": {"c": {"type": "number", "format": "double", "description": "The current price."}}}
     }
