@@ -88,6 +88,15 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 //	GET /ping
 func (c *Client) Ping(ctx context.Context, params PingParams) error {
 	u := c.baseURL.JoinPath("ping")
+
+	q := make(url.Values, 1)
+
+	if params.QueryEmail != "" {
+		q["query[email]"] = []string{params.QueryEmail}
+	}
+
+	u.RawQuery = q.Encode()
+
 	req := (&http.Request{
 		Header: http.Header{
 			"X-Request-Id": []string{strconv.Itoa(params.XRequestID)},

@@ -3206,7 +3206,8 @@ func TestClient_Params(t *testing.T) {
 		}
 
 		_ = c.Ping(t.Context(), PingParams{
-			XRequestID: 2,
+			QueryEmail: "query[email]",
+			XRequestID: 3,
 			XTrace:     "X-Trace",
 		})
 
@@ -3214,8 +3215,11 @@ func TestClient_Params(t *testing.T) {
 			t.Fatal("no request was sent")
 		}
 
-		if v := got.Header.Get("X-Request-Id"); v != "2" {
-			t.Errorf("header %s: got %q, want %q", "X-Request-Id", v, "2")
+		if v := got.URL.Query().Get("query[email]"); v != "query[email]" {
+			t.Errorf("query %s: got %q, want %q", "query[email]", v, "query[email]")
+		}
+		if v := got.Header.Get("X-Request-Id"); v != "3" {
+			t.Errorf("header %s: got %q, want %q", "X-Request-Id", v, "3")
 		}
 		if v := got.Header.Get("X-Trace"); v != "X-Trace" {
 			t.Errorf("header %s: got %q, want %q", "X-Trace", v, "X-Trace")

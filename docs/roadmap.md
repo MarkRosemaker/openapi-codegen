@@ -83,10 +83,3 @@ again", as an `x-retry` on Notion's 409 `conflict_error`. The caller's
 context deadline would be the only limit on how long to try. Pacing would
 follow the API's own `Retry-After` and remaining-quota headers rather than a
 limit of the client's, which one process cannot hold for several.
-
-## Parameter names that are no Go identifier
-
-A parameter named with brackets, as GetResponse's `query[email]`, becomes
-`Query [email]` in Go, which does not compile. go-api-libs/getresponse names it
-with an `x-go-name` for now; the name could be made an identifier, as
-`QueryEmail`, as schema names are.

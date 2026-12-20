@@ -1249,6 +1249,12 @@ func matches(segments, parts []string) bool {
 
 // parsePingArgs reads the parameters of Ping from req.
 func parsePingArgs(req *http.Request) (params PingParams, err error) {
+	query := req.URL.Query()
+
+	if s := query.Get("query[email]"); s != "" {
+		params.QueryEmail = s
+	}
+
 	if s := req.Header.Get("X-Request-Id"); s != "" {
 		v, err := strconv.Atoi(s)
 		if err != nil {

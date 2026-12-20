@@ -131,9 +131,13 @@ const formData = (body) => {
 
 window.API = {
     // GET /ping
-    ping: () => apiFetch("/ping", {
-        operationId: "Ping",
-    }),
+    ping: (params = {}) => {
+        const q = new URLSearchParams();
+        if (params.queryEmail != null) q.set("query[email]", String(params.queryEmail));
+        return apiFetch(`/ping?${q}`, {
+            operationId: "Ping",
+        });
+    },
     // GET /statements
     getStatement: (params = {}) => {
         const q = new URLSearchParams();

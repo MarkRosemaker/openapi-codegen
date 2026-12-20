@@ -55,8 +55,8 @@
   problem's `detail`). Unless a listener cancels it, the page shows it, until dismissed, with
   [webapp](https://github.com/MarkRosemaker/webapp)'s `Webapp.toast`, where it has that.
 
-Identifiers are sanitized into valid, idiomatic Go: leading digits are spelled out,
-punctuation only separates words (`S-3` → `S3`, `$ref` → `Ref`), acronyms are
+Identifiers, parameters' included, are sanitized into valid, idiomatic Go: leading digits are spelled out,
+punctuation only separates words (`S-3` → `S3`, `$ref` → `Ref`, `query[email]` → `QueryEmail`), acronyms are
 preserved, and names that would collide with the `error` interface or a Go keyword
 are renamed. A value with nothing left is named by its code points (`*` →
 `U002A`), an empty one `Empty`, and an enum member or field another already holds
