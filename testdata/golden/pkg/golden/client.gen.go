@@ -83,6 +83,46 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 	return c, nil
 }
 
+// Header parameters alone: the client sends them, and the server reads them for the service, refusing one it cannot parse.
+//
+//	GET /ping
+func (c *Client) Ping(ctx context.Context, params PingParams) error {
+	u := c.baseURL.JoinPath("ping")
+	req := (&http.Request{
+		Header: http.Header{
+			"X-Request-Id": []string{strconv.Itoa(params.XRequestID)},
+			"X-Trace":      []string{params.XTrace},
+			"User-Agent":   []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, err := c.cli.Do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusNoContent:
+		// ok
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "":
+
+			return nil
+		default:
+			return api.NewErrUnknownContentType(rsp)
+		}
+	default:
+		return api.NewErrUnknownStatusCode(rsp)
+	}
+}
+
 // An XML response is decoded with encoding/xml into the type its schema says: the root element, an attribute, child elements, a list whose items stand side by side, a wrapped list, and the elements only an error answer holds, which may be left out.
 //
 //	GET /statements

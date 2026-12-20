@@ -147,6 +147,14 @@ var jsonOptsResponse = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinM
 	}),
 )))
 
+// PingParams holds the query parameters for Ping.
+type PingParams struct {
+	// Parsed as an integer.
+	XRequestID int
+	// Optional: the service sees it empty where the caller sets none.
+	XTrace string
+}
+
 // GetStatementParams holds the query parameters for GetStatement.
 type GetStatementParams struct {
 	// An x-go-name names the parameter in Go while the request keeps its name.

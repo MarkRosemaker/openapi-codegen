@@ -50,7 +50,9 @@ rest of the family before generating anything:
 - **server** — `http.Handler`-based server scaffold. Once a status is sent, a body
   that cannot be written, as when the client has left, is logged and the status stands.
   An operation that returns a `server.Reply` answers with its status and body as
-  they are, as a fake of another API answers with that API's own error.
+  they are, as a fake of another API answers with that API's own error. The
+  service is handed the path, query and header parameters as the client sends
+  them; one that cannot be read is refused with 400.
 - **fake** — with `-fake`, a fake of the API for tests, so that code calling it is
   tested without mocking the client: `UnimplementedService` answers every
   operation with 501, and a fake embeds it and implements only what a test calls.
@@ -62,7 +64,7 @@ rest of the family before generating anything:
   sample of each parameter: against `UnimplementedService`, which must answer
   501, and against a fake answering each whose specification documents a success
   with a value of it, which the server encodes and the client decodes. They send each parameter the server
-  parses a value it cannot read, which it must refuse with 400, and check how it
+  parses, in the path, the query or a header, a value it cannot read, which it must refuse with 400, and check how it
   writes an error: a `server.Reply` as it is, a `server.Error` with its code,
   and any other as 500. Routes an `http.ServeMux` refuses together, each with a
   literal where the other has a parameter, and every route sharing a path with

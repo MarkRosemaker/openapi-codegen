@@ -11,6 +11,36 @@
     }
   ],
   "paths": {
+    "/ping": {
+      "get": {
+        "operationId": "Ping",
+        "description": "Header parameters alone: the client sends them, and the server reads them for the service, refusing one it cannot parse.",
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": true,
+            "description": "Parsed as an integer.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "X-Trace",
+            "in": "header",
+            "description": "Optional: the service sees it empty where the caller sets none.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "ok"
+          }
+        }
+      }
+    },
     "/statements": {
       "get": {
         "operationId": "GetStatement",

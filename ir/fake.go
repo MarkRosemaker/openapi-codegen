@@ -170,6 +170,7 @@ type BadRequest struct {
 	Name   string // what is wrong: the operation and the parameter
 	Method string
 	Target string
+	Header string // the header parameter sent "x", if it is one
 }
 
 // urlSample is a value of a parameter of goType as it is written in a URL, where the server parses it as valid.
@@ -265,7 +266,7 @@ func (doc Document) fakeTarget(op Operation, samples map[string]string, bad stri
 	return path
 }
 
-// FakeBadRequests are, for each parameter the server parses, a request with "x" in its place and a valid sample in
+// FakeBadRequests are, for each parameter the server parses, a request with "x" in its place, or in its header and a valid sample in
 // every other: the server must refuse it with 400 Bad Request. An operation with a parameter no sample can be given
 // for is left out.
 func (doc Document) FakeBadRequests() []BadRequest {
@@ -284,6 +285,16 @@ func (doc Document) FakeBadRequests() []BadRequest {
 
 			out = append(out, BadRequest{
 				Name: op.Name + "/" + p.JSONName, Method: op.Method, Target: doc.fakeTarget(op, samples, p.JSONName),
+			})
+		}
+
+		for _, p := range op.HeaderParams {
+			if p.Value != "" || !parsed(urlType(p)) {
+				continue
+			}
+
+			out = append(out, BadRequest{
+				Name: op.Name + "/" + p.JSONName, Method: op.Method, Target: doc.fakeTarget(op, samples, ""), Header: p.JSONName,
 			})
 		}
 	}

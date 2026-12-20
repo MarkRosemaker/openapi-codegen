@@ -26,6 +26,7 @@ import (
 
 // Service defines the operations the server must implement.
 type Service interface {
+	Ping(ctx context.Context, params PingParams) error
 	GetStatement(ctx context.Context, params *GetStatementParams) (*Statement, error)
 	GetProfile(ctx context.Context) (LinkedData, error)
 	GetChannel(ctx context.Context) (*ChannelPage, error)
@@ -66,6 +67,35 @@ type Service interface {
 func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 	// the handlers of the operations whose patterns the mux refuses together, served by dispatch
 	grouped := map[string]http.HandlerFunc{}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/ping")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "Ping"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			params, err := parsePingArgs(r)
+			if err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			if err := svc.Ping(ctx, params); err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.WriteHeader(http.StatusNoContent)
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+	}
 
 	{
 		path := fmt.Sprintf("%s%s", pathPrefix, "/statements")
@@ -1217,7 +1247,24 @@ func matches(segments, parts []string) bool {
 	return len(segments) == len(parts)
 }
 
-// parseGetStatementArgs reads the path and query parameters of GetStatement from req.
+// parsePingArgs reads the parameters of Ping from req.
+func parsePingArgs(req *http.Request) (params PingParams, err error) {
+	if s := req.Header.Get("X-Request-Id"); s != "" {
+		v, err := strconv.Atoi(s)
+		if err != nil {
+			return params, fmt.Errorf("invalid X-Request-Id: %w", err)
+		}
+
+		params.XRequestID = v
+	}
+
+	if s := req.Header.Get("X-Trace"); s != "" {
+		params.XTrace = s
+	}
+	return params, nil
+}
+
+// parseGetStatementArgs reads the parameters of GetStatement from req.
 func parseGetStatementArgs(req *http.Request) (params GetStatementParams, err error) {
 	query := req.URL.Query()
 
@@ -1227,7 +1274,7 @@ func parseGetStatementArgs(req *http.Request) (params GetStatementParams, err er
 	return params, nil
 }
 
-// parseListVersionItemsArgs reads the path and query parameters of ListVersionItems from req.
+// parseListVersionItemsArgs reads the parameters of ListVersionItems from req.
 func parseListVersionItemsArgs(req *http.Request) (major int, err error) {
 	{
 		v, err := strconv.Atoi(req.PathValue("major"))
@@ -1241,7 +1288,7 @@ func parseListVersionItemsArgs(req *http.Request) (major int, err error) {
 	return major, nil
 }
 
-// parseListEntriesArgs reads the path and query parameters of ListEntries from req.
+// parseListEntriesArgs reads the parameters of ListEntries from req.
 func parseListEntriesArgs(req *http.Request) (params ListEntriesParams, err error) {
 	query := req.URL.Query()
 
@@ -1265,7 +1312,7 @@ func parseListEntriesArgs(req *http.Request) (params ListEntriesParams, err erro
 	return params, nil
 }
 
-// parseListReportsArgs reads the path and query parameters of ListReports from req.
+// parseListReportsArgs reads the parameters of ListReports from req.
 func parseListReportsArgs(req *http.Request) (params ListReportsParams, err error) {
 	query := req.URL.Query()
 
@@ -1321,10 +1368,14 @@ func parseListReportsArgs(req *http.Request) (params ListReportsParams, err erro
 	if s := query.Get("pairs"); s != "" {
 		params.Pairs = s
 	}
+
+	if s := req.Header.Get("X-Version"); s != "" {
+		params.XVersion = s
+	}
 	return params, nil
 }
 
-// parseQueryStylesArgs reads the path and query parameters of QueryStyles from req.
+// parseQueryStylesArgs reads the parameters of QueryStyles from req.
 func parseQueryStylesArgs(req *http.Request) (page int, params QueryStylesParams, err error) {
 	{
 		v, err := strconv.Atoi(req.PathValue("page"))
