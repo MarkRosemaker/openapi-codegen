@@ -25,8 +25,10 @@ func TestDocument_MinimalLiteral(t *testing.T) {
 		{Name: "Color", Kind: ir.SchemaKindEnum, Type: "string", EnumValues: []ir.EnumValue{
 			{GoName: "ColorRed", Value: "red", Literal: `"red"`}, {GoName: "ColorBlue", Value: "blue", Literal: `"blue"`},
 		}},
-		{Name: "Block", Kind: ir.SchemaKindStruct, Fields: []ir.Field{{Name: "Type", Type: "Color", Required: true}},
-			Tagged: &ir.Tagged{Tag: "type", Field: "Type", Type: "Color", Values: []ir.TaggedValue{{Value: "blue"}}}},
+		{
+			Name: "Block", Kind: ir.SchemaKindStruct, Fields: []ir.Field{{Name: "Type", Type: "Color", Required: true}},
+			Tagged: &ir.Tagged{Tag: "type", Field: "Type", Type: "Color", Values: []ir.TaggedValue{{Value: "blue"}}},
+		},
 	}}
 
 	for goType, want := range map[string]string{
