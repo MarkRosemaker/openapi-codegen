@@ -14,7 +14,6 @@ require (
 	github.com/ettle/strcase v0.2.0
 	github.com/go-api-libs/api v0.0.0-20261220013142-6d43f73f6186
 	github.com/spf13/afero v1.16.1
-	mvdan.cc/gofumpt v0.12.0
 )
 
 require (
@@ -29,4 +28,7 @@ require (
 	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/tools v0.54.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
+	mvdan.cc/gofumpt v0.12.0 // indirect
 )
+
+replace github.com/MarkRosemaker/codegen => ../codegen

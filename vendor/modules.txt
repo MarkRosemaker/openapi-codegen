@@ -4,9 +4,10 @@ cloud.google.com/go/civil
 # github.com/MarkRosemaker/cassette v0.0.0-20261220001945-8558f5a8d7d6
 ## explicit; go 1.27
 github.com/MarkRosemaker/cassette
-# github.com/MarkRosemaker/codegen v0.0.0-20261220044740-6626a5076c3b
-## explicit; go 1.24.7
+# github.com/MarkRosemaker/codegen v0.0.0-20261220044740-6626a5076c3b => ../codegen
+## explicit; go 1.27
 github.com/MarkRosemaker/codegen/name
+github.com/MarkRosemaker/codegen/source
 # github.com/MarkRosemaker/errpath v0.0.0-20261220001622-c9e847d664de
 ## explicit; go 1.26
 github.com/MarkRosemaker/errpath
@@ -82,3 +83,4 @@ mvdan.cc/gofumpt/internal/govendor/go/doc/comment
 mvdan.cc/gofumpt/internal/govendor/go/format
 mvdan.cc/gofumpt/internal/govendor/go/printer
 mvdan.cc/gofumpt/internal/version
+# github.com/MarkRosemaker/codegen => ../codegen
