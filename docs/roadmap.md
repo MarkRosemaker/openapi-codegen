@@ -33,15 +33,6 @@ is still a single value, with no `label` or `matrix` style and no array or
 object, and a header parameter likewise; the server does not read header
 parameters at all, so a service sees them empty.
 
-## Server routes for a parameter inside a segment
-
-A path parameter can share its segment with fixed text, as go-api-libs/ibkr's
-`/portfolio/U{u}/summary` and sec's `/api/xbrl/companyfacts/CIK{cik}.json` do.
-The client builds such a path, but `RegisterService` hands the template to
-`http.ServeMux` as it is, and a wildcard there must be the whole segment, so
-registering the service panics. The server would route the whole segment and
-strip the fixed text itself, answering 404 where it is missing.
-
 ## More of oapi-codegen's extensions
 
 `x-go-name` and `x-enum-varnames` / `x-enumNames` work as in
