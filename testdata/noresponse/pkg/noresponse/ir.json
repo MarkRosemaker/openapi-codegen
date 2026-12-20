@@ -1,0 +1,21 @@
+{
+	"title": "Downloads API",
+	"production": true,
+	"packageName": "noresponse",
+	"baseURL": {
+		"scheme": "https",
+		"host": "api.example.com"
+	},
+	"userAgent": "Downloads API",
+	"operations": [
+		{
+			"name": "Download",
+			"description": "A download whose response the specification does not document.",
+			"method": "GET",
+			"pathTemplate": "/download",
+			"joinPathArgs": [
+				"\"download\""
+			]
+		}
+	]
+}

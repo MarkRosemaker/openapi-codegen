@@ -80,11 +80,17 @@ func (doc Document) FakeCalls() []FakeCall {
 	return calls
 }
 
+// FakeAnswered are the calls a fake answers with success, see [FakeCall.Answerable].
+func (doc Document) FakeAnswered() []FakeCall {
+	return slices.DeleteFunc(doc.FakeCalls(), func(c FakeCall) bool { return !c.Answerable })
+}
+
 // fakeAnswer is the value a fake answers op with: one of its success, which the server encodes and the client
-// decodes, or "" where it has none. ok is false where the success is not JSON, or no value of it can be built.
+// decodes, or "" where it has none. ok is false where the success is not JSON, or no value of it can be built, or
+// the specification documents none: the server then answers 200 OK, which the client takes for no success.
 func (doc Document) fakeAnswer(op Operation) (string, bool) {
 	if op.Answer() != nil || op.StreamSuccess || op.RawBytesSuccess || op.XMLSuccess || op.JSONLDSuccess() ||
-		len(op.HTMLSuccess()) > 0 {
+		len(op.HTMLSuccess()) > 0 || !slices.ContainsFunc(op.Responses, func(r Response) bool { return r.IsSuccess }) {
 		return "", false
 	}
 
