@@ -42,7 +42,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	}
 
 	t.Run("Ping", func(t *testing.T) {
-		err := c.Ping(t.Context(), PingParams{XRequestID: 1, XTrace: "sample"})
+		err := c.Ping(t.Context(), PingParams{QueryEmail: "sample", XRequestID: 1, XTrace: "sample"})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -392,7 +392,7 @@ func TestFake_Answered(t *testing.T) {
 	}
 
 	t.Run("Ping", func(t *testing.T) {
-		if err := c.Ping(t.Context(), PingParams{XRequestID: 1, XTrace: "sample"}); err != nil {
+		if err := c.Ping(t.Context(), PingParams{QueryEmail: "sample", XRequestID: 1, XTrace: "sample"}); err != nil {
 			t.Fatal(err)
 		}
 	})

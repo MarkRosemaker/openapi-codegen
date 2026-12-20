@@ -24,6 +24,18 @@
 			"joinPathArgs": [
 				"\"ping\""
 			],
+			"queryParams": [
+				{
+					"varName": "params.QueryEmail",
+					"goName": "queryEmail",
+					"fieldName": "QueryEmail",
+					"jsonName": "query[email]",
+					"type": "string",
+					"parseExpr": "%s",
+					"parseErrFree": true,
+					"description": "Brackets only separate words of its Go name, QueryEmail, as GetResponse's search does."
+				}
+			],
 			"headerParams": [
 				{
 					"varName": "params.XRequestID",

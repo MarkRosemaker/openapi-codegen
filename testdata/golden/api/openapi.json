@@ -26,6 +26,14 @@
             }
           },
           {
+            "name": "query[email]",
+            "in": "query",
+            "description": "Brackets only separate words of its Go name, QueryEmail, as GetResponse's search does.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "X-Trace",
             "in": "header",
             "description": "Optional: the service sees it empty where the caller sets none.",

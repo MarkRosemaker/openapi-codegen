@@ -149,6 +149,8 @@ var jsonOptsResponse = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinM
 
 // PingParams holds the query parameters for Ping.
 type PingParams struct {
+	// Brackets only separate words of its Go name, QueryEmail, as GetResponse's search does.
+	QueryEmail string
 	// Parsed as an integer.
 	XRequestID int
 	// Optional: the service sees it empty where the caller sets none.
