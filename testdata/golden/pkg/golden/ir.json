@@ -5254,7 +5254,7 @@
 				{
 					"name": "Extended",
 					"jsonName": "extended",
-					"type": "ScheduleExtended",
+					"type": "PartialUserObjectResponse",
 					"jsonTag": "json:\"extended,omitzero\"",
 					"description": "What it extends requires something, so {} is no value: no pointer."
 				},
@@ -5322,21 +5322,6 @@
 					"description": "A number sent as a string, \"9.5\", and now and then as a number, 0.0: a float64, written as a string.",
 					"isStringOrNumber": true
 				}
-			]
-		},
-		{
-			"name": "ScheduleExtended",
-			"description": "What it extends requires something, so {} is no value: no pointer.",
-			"kind": 3,
-			"fields": [
-				{
-					"type": "PartialUserObjectResponse",
-					"embedded": true
-				}
-			],
-			"members": [
-				"id",
-				"object"
 			]
 		},
 		{
