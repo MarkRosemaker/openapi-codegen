@@ -16,6 +16,8 @@ type Document struct {
 	Debug bool `json:"debug,omitzero"`
 	// enums tells what each type holds of an enum, see [Document.UnknownEnum].
 	enums       *enums
+	// RequestEnums are the enum types a request body may hold, each checked before a request is sent.
+	RequestEnums []string `json:"requestEnums,omitempty"`
 	Title       string `json:"title,omitzero"`
 	Production  bool   `json:"production,omitzero"`
 	PackageName string `json:"packageName,omitzero"`
@@ -885,6 +887,11 @@ func (doc Document) HasScoped() bool {
 // HasReadOnly reports whether a type has fields a request leaves out.
 func (doc Document) HasReadOnly() bool {
 	return slices.ContainsFunc(doc.Schemas, func(s Schema) bool { return len(s.ReadOnly) > 0 })
+}
+
+// EncodesRequests reports whether a request body is encoded with options of its own, see jsonOptsRequest.
+func (doc Document) EncodesRequests() bool {
+	return doc.HasReadOnly() || len(doc.RequestEnums) > 0
 }
 
 // HasWriteOnly reports whether a type has fields a response leaves out.

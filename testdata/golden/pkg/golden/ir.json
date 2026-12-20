@@ -1,4 +1,11 @@
 {
+	"requestEnums": [
+		"CreateDatabaseParentAllOfType",
+		"PersonGroupType",
+		"ScheduleFormat",
+		"SecFilingType",
+		"SelectGroupType"
+	],
 	"title": "Golden",
 	"production": true,
 	"packageName": "golden",

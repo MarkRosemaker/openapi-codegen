@@ -451,7 +451,7 @@ func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}}
 	{{- if .RequestBody.Form }}
 	go func() { pw.CloseWithError(write{{ .Name }}Form(form, body)) }()
 	{{- else }}
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, {{ if $.HasReadOnly }}jsonOptsRequest{{ else }}jsonOpts{{ end }})) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, {{ if $.EncodesRequests }}jsonOptsRequest{{ else }}jsonOpts{{ end }})) }()
 	{{- end }}
 	defer pr.Close()
 {{- else }}
@@ -468,7 +468,7 @@ func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}}
 		req.Body, req.ContentLength = pr, -1
 		req.Header["Content-Type"] = []string{ {{printf "%q" .RequestBody.ContentType}} }
 
-		go func() { pw.CloseWithError(json.MarshalWrite(pw, body, {{ if $.HasReadOnly }}jsonOptsRequest{{ else }}jsonOpts{{ end }})) }()
+		go func() { pw.CloseWithError(json.MarshalWrite(pw, body, {{ if $.EncodesRequests }}jsonOptsRequest{{ else }}jsonOpts{{ end }})) }()
 		{{- end }}
 		defer pr.Close()
 	}

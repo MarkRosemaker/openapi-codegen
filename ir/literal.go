@@ -7,7 +7,7 @@ import (
 )
 
 // MinimalLiteral is a Go literal of goType that marshals: every union in it that a value
-// requires, itself included, has its first variant set.
+// requires, itself included, has its first variant set, and every enum it requires its first member.
 func (doc Document) MinimalLiteral(goType string) string {
 	lit, _ := doc.minimalLiteral(goType, map[string]bool{})
 	return lit
@@ -39,6 +39,13 @@ func (doc Document) minimalLiteral(goType string, seen map[string]bool) (string,
 	var parts []string
 
 	switch s.Kind {
+	case SchemaKindEnum:
+		// its zero value is no member, which a request body cannot hold
+		if len(s.EnumValues) > 0 {
+			return s.EnumValues[0].GoName, true
+		}
+
+		return zero, false
 	case SchemaKindUnion:
 		if len(s.UnionVariants) == 0 {
 			return zero, false

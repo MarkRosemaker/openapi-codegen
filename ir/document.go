@@ -143,6 +143,7 @@ func FromDocument(doc *openapi.Document, packageName, userAgent string, producti
 		UserAgent:      userAgent,
 		UserAgentParam: userAgentParam,
 		Schemas:        schemas,
+		RequestEnums:   requestEnums(schemas, operations),
 		Operations:     operations,
 		Answers:        answers,
 		GlobalParams:   globalParams,
