@@ -1270,6 +1270,54 @@ func TestSchemaGoType_DateTimeOrIntOneOf(t *testing.T) {
 	}
 }
 
+// A plain string beside an integer of unix time is that time written as text, as OpenDrive answers a folder's change
+// time: the root's as a number, any other folder's as a string of digits.
+func TestSchemaGoType_UnixTimeAsTextOneOf(t *testing.T) {
+	text := &openapi.Schema{Type: openapi.TypeString}
+	unix := &openapi.Schema{Type: openapi.TypeInteger, Format: openapi.FormatDateTime}
+	number := &openapi.Schema{Type: openapi.TypeInteger}
+
+	for name, tc := range map[string]struct {
+		s    *openapi.Schema
+		want string
+	}{
+		"unix time as text":    {&openapi.Schema{OneOf: openapi.SchemaList{text, unix}}, "time.Time"},
+		"the other way round":  {&openapi.Schema{OneOf: openapi.SchemaList{unix, text}}, "time.Time"},
+		"a number as text too": {&openapi.Schema{OneOf: openapi.SchemaList{text, number}}, "float64"},
+	} {
+		got, err := ir.SchemaGoType(tc.s)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+
+		if got.Name != tc.want {
+			t.Errorf("%s: got %q, want %s", name, got.Name, tc.want)
+		}
+	}
+}
+
+// A field of unix time as text is a time, read by the time decoder alone, not also as a number written as text.
+func TestFromComponentSchemas_UnixTimeAsTextField(t *testing.T) {
+	props := openapi.Schemas{}
+	props.Set("DirUpdateTime", &openapi.Schema{OneOf: openapi.SchemaList{
+		{Type: openapi.TypeString},
+		{Type: openapi.TypeInteger, Format: openapi.FormatDateTime},
+	}})
+
+	schemas := openapi.Schemas{}
+	schemas.Set("FolderList", &openapi.Schema{Type: openapi.TypeObject, Properties: props})
+
+	got, err := ir.FromComponentSchemas(schemas)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if f := got[0].Fields[0]; f.Type != "time.Time" || !f.IsDateTimeOrInt || f.IsStringOrNumber {
+		t.Errorf("got %s, IsDateTimeOrInt %v, IsStringOrNumber %v; want a time.Time, read as a time alone",
+			f.Type, f.IsDateTimeOrInt, f.IsStringOrNumber)
+	}
+}
+
 func TestSchemaGoType_UnrelatedOneOfFallsBackToAny(t *testing.T) {
 	// An inline (unnamed) oneOf that doesn't match the date-time+int pattern
 	// has nowhere to generate a named union struct, so it falls back to any.
