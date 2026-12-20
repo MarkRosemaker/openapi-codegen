@@ -2890,7 +2890,7 @@ type Schedule struct {
 	// Leaving it out already means {}: no pointer.
 	Options ScheduleOptions `json:"options,omitzero"`
 	// What it extends requires something, so {} is no value: no pointer.
-	Extended ScheduleExtended `json:"extended,omitzero"`
+	Extended PartialUserObjectResponse `json:"extended,omitzero"`
 	// Twice in Schedule, which CreateSchedule's response holds: reaching a struct twice is no cycle.
 	Min *Bound `json:"min,omitzero"`
 	// Twice in Schedule, which CreateSchedule's response holds: reaching a struct twice is no cycle.
@@ -2908,11 +2908,6 @@ type Schedule struct {
 	Odd *OddNames `json:"odd,omitzero"`
 	// A number sent as a string, "9.5", and now and then as a number, 0.0: a float64, written as a string.
 	Strike float64 `json:"strike,omitzero,string"`
-}
-
-// What it extends requires something, so {} is no value: no pointer.
-type ScheduleExtended struct {
-	PartialUserObjectResponse
 }
 
 // A short value in capitals stays as it is in its constant's name.
