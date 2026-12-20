@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/MarkRosemaker/cassette v0.0.0-20261220170813-509de478f7fd
-	github.com/MarkRosemaker/codegen v0.0.0-20261220210445-32bc00b90561
+	github.com/MarkRosemaker/codegen v0.0.0-20261220212559-53049612e1f6
 	github.com/MarkRosemaker/errpath v0.0.0-20261220170445-235a69f00447
 	github.com/MarkRosemaker/openapi v0.0.0-20261220171421-a584087bba8a
 	github.com/MarkRosemaker/openapi-compress v0.0.0-20261220180635-f748bfaabebb
