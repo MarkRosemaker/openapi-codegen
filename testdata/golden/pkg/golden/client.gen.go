@@ -379,7 +379,7 @@ func (c *Client) GetPage(ctx context.Context, pageID string) (*Page, error) {
 		}
 	case rsp.StatusCode == http.StatusTooManyRequests:
 		// too many requests
-		return nil, fmt.Errorf("GetPage: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case rsp.StatusCode >= 500 && rsp.StatusCode < 600:
 		// A range shares a case only with the response right before it, which this is not.
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -801,7 +801,7 @@ func (c *Client) PatchUser(ctx context.Context, id string, body *User) error {
 		}
 	case http.StatusConflict:
 		// A failure that declares no body is reported by its status.
-		return fmt.Errorf("PatchUser: status %s", rsp.Status)
+		return api.NewErrStatusCode(rsp)
 	default:
 		return api.NewErrUnknownStatusCode(rsp)
 	}
@@ -1539,7 +1539,7 @@ func (c *Client) GetRanges(ctx context.Context) ([]string, error) {
 	switch {
 	case rsp.StatusCode == http.StatusNotFound:
 		// not found
-		return nil, fmt.Errorf("GetRanges: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case rsp.StatusCode >= 200 && rsp.StatusCode < 300:
 		// ok
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {

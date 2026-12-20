@@ -616,8 +616,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetPage(t.Context(), ""); err == nil || !strings.Contains(err.Error(), "GetPage: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.GetPage(t.Context(), ""); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusTooManyRequests {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 	})
@@ -1604,8 +1605,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.PatchUser(t.Context(), "", nil); err == nil || !strings.Contains(err.Error(), "PatchUser: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if err := c.PatchUser(t.Context(), "", nil); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusConflict {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 	})
@@ -2915,8 +2917,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetRanges(t.Context()); err == nil || !strings.Contains(err.Error(), "GetRanges: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.GetRanges(t.Context()); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusNotFound {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 	})
