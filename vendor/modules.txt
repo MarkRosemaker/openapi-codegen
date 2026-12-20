@@ -4,7 +4,7 @@ cloud.google.com/go/civil
 # github.com/MarkRosemaker/cassette v0.0.0-20261220170813-509de478f7fd
 ## explicit; go 1.27
 github.com/MarkRosemaker/cassette
-# github.com/MarkRosemaker/codegen v0.0.0-20261220170648-7460672aa858
+# github.com/MarkRosemaker/codegen v0.0.0-20261220210445-32bc00b90561
 ## explicit; go 1.27
 github.com/MarkRosemaker/codegen/name
 github.com/MarkRosemaker/codegen/source

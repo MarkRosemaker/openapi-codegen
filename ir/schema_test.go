@@ -1205,7 +1205,7 @@ func TestFieldGoName(t *testing.T) {
 		{"1080p", "OneZeroEightZeroP"},
 		{"4K", "FourK"},
 		{"x+y", "XPlusY"},
-		{"url.path", "URLDotPath"}, // initialism
+		{"url.path", "URLPath"}, // initialism
 		{"pdf", "PDF"},
 		{"error", "Err"}, // avoid colliding with the error interface's Error() method
 		{"Error", "Err"},
