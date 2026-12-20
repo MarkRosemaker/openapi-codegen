@@ -805,8 +805,9 @@ type Auth struct {
 	Bearer Bearer `json:"bearer,omitzero"`
 	Basic  Basic  `json:"basic,omitzero"`
 	APIKey APIKey `json:"apiKey,omitzero"`
-	// Optional are the other apiKey schemes' keys, which a call sends only where they are set, as a session cookie.
-	Optional []APIKey `json:"optional,omitzero"`
+	// Others are the other apiKey schemes' keys, which a call sends only where they are set: as a session cookie,
+	// unless every requirement of the document's security lists it too, which makes it Required.
+	Others []APIKey `json:"others,omitzero"`
 	// Default is the scheme operations use unless they name their own, so the client requires its credential.
 	Default AuthScheme `json:"default,omitzero"`
 }
@@ -845,9 +846,12 @@ type APIKey struct {
 	Default string `json:"default,omitzero"`
 	// Prefix is written before the key in its header, as the scheme's x-prefix says, as GetResponse's "api-key ".
 	Prefix string `json:"prefix,omitzero"`
-	// Field is an optional key's client field, as session, and Option the [ClientOption] that sets it, as WithSession.
+	// Field is another key's client field, as session, and Option the [ClientOption] that sets it, as WithSession.
 	Field  string `json:"field,omitzero"`
 	Option string `json:"option,omitzero"`
+	// Required is set for another key every requirement of the document's security lists beside the API key, as
+	// Geniuslink's secret, so that NewClient fails without it.
+	Required bool `json:"required,omitzero"`
 }
 
 // BaseURLExpr returns the Go expression for the URL an operation builds its

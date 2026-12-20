@@ -1,0 +1,20 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Links API", "version": "1", "description": "Two API keys one security requirement lists, both needed, as Geniuslink's key and secret. TestCodegen_TestData generates pkg/twokeys from it, and twokeys_test.go there checks that NewClient fails without either and that both are sent. Edit them by hand."},
+  "servers": [{"url": "https://api.example.com"}],
+  "security": [{"apiKey": [], "secret": []}],
+  "paths": {
+    "/links": {"get": {"operationId": "listLinks", "description": "Requires both keys.", "responses": {
+      "200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Links"}}}}
+    }}}
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {"type": "apiKey", "in": "header", "name": "X-Api-Key", "description": "The account's API key."},
+      "secret": {"type": "apiKey", "in": "header", "name": "X-Api-Secret", "description": "The secret of the API key."}
+    },
+    "schemas": {
+      "Links": {"type": "object", "required": ["count"], "properties": {"count": {"type": "integer", "description": "How many links the account has."}}}
+    }
+  }
+}

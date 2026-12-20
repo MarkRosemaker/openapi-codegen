@@ -1,0 +1,71 @@
+{
+	"title": "Links API",
+	"production": true,
+	"packageName": "twokeys",
+	"baseURL": {
+		"scheme": "https",
+		"host": "api.example.com"
+	},
+	"userAgent": "Links API",
+	"operations": [
+		{
+			"auth": "apiKey",
+			"name": "ListLinks",
+			"description": "Requires both keys.",
+			"method": "GET",
+			"pathTemplate": "/links",
+			"joinPathArgs": [
+				"\"links\""
+			],
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "ok",
+					"contentType": "application/json",
+					"goType": {
+						"name": "Links"
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "Links"
+			}
+		}
+	],
+	"schemas": [
+		{
+			"name": "Links",
+			"description": "Links defines a model",
+			"fields": [
+				{
+					"name": "Count",
+					"jsonName": "count",
+					"type": "int",
+					"jsonTag": "json:\"count\"",
+					"description": "How many links the account has.",
+					"required": true
+				}
+			]
+		}
+	],
+	"security": {
+		"apiKey": {
+			"in": "header",
+			"name": "X-Api-Key",
+			"envName": "LINKS_API_KEY"
+		},
+		"others": [
+			{
+				"in": "header",
+				"name": "X-Api-Secret",
+				"envName": "LINKS_API_SECRET",
+				"field": "secret",
+				"option": "WithSecret",
+				"required": true
+			}
+		],
+		"default": "apiKey"
+	}
+}

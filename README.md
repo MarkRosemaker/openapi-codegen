@@ -283,10 +283,13 @@ How the specification maps onto Go:
   the client sends where neither gives one, for a key that is no secret, such as
   LeetCode's CSRF token for a call without a session. Its `x-prefix` is written
   before the key in its header, as GetResponse's `X-Auth-Token: api-key …`.
-  Of several `apiKey` schemes, the one every requirement of `security` lists
-  is the API key, and each other is an optional key, such as LeetCode's session
-  cookie: read from `{TITLE}_{SCHEME}` or its `x-env-name`, or given with
-  `With{Scheme}`, and sent beside the API key only where it is set. Its replay
+  Of several `apiKey` schemes, the first by name that every requirement of
+  `security` lists is the API key, and each other is a key of its own: read
+  from `{TITLE}_{SCHEME}` or its `x-env-name`, or given with `With{Scheme}`.
+  The requirements are alternatives, and each needs every scheme it lists, so a
+  key every requirement lists too is required, as Geniuslink's secret beside
+  its key: `NewClient` fails without it. Any other is optional, as LeetCode's
+  session cookie, and sent beside the API key only where it is set; its replay
   tests clear its variable, so they send it as the recordings did: not at all.
   A required `X-Api-User` header parameter, the user a key belongs to, as for
   Habitica, is read from `{TITLE}_USER_ID`, or the variable its `x-env-name`

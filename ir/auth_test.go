@@ -103,15 +103,28 @@ func TestFromDocument_APIKey(t *testing.T) {
 	}
 }
 
-// TestFromDocument_optionalAPIKey reads, of two apiKey schemes, the one every security requirement lists as the API
-// key and the other as an optional key, though its name sorts first.
-func TestFromDocument_optionalAPIKey(t *testing.T) {
+// TestFromDocument_otherAPIKeys reads, of two apiKey schemes, one every security requirement lists as the API key,
+// though the other's name sorts first, and the other as a key of its own: optional where a requirement leaves it out,
+// required where every requirement lists it too. Requirements are alternatives; a requirement needs all it lists.
+func TestFromDocument_otherAPIKeys(t *testing.T) {
 	t.Parallel()
 
-	doc, err := openapi.LoadFromDataJSON([]byte(`{
+	for name, tc := range map[string]struct {
+		security string
+		required bool
+	}{
+		"optional": {`[{"token": [], "aSession": []}, {"token": []}]`, false},
+		"required": {`[{"token": [], "aSession": []}]`, true},
+		// the empty requirement only makes credentials optional
+		"required beside none": {`[{}, {"token": [], "aSession": []}]`, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			doc, err := openapi.LoadFromDataJSON([]byte(`{
   "openapi": "3.1.0",
   "info": {"title": "Problems", "version": "1"},
-  "security": [{"token": [], "aSession": []}, {"token": []}],
+  "security": ` + tc.security + `,
   "paths": {"/problems": {"get": {"operationId": "listProblems", "responses": {"204": {"description": "ok"}}}}},
   "components": {
     "securitySchemes": {
@@ -120,21 +133,37 @@ func TestFromDocument_optionalAPIKey(t *testing.T) {
     }
   }
 }`))
-	if err != nil {
-		t.Fatal(err)
-	}
+			if err != nil {
+				t.Fatal(err)
+			}
 
-	irDoc, err := ir.FromDocument(doc, "problems", "", false, false)
-	if err != nil {
-		t.Fatal(err)
-	}
+			irDoc, err := ir.FromDocument(doc, "problems", "", false, false)
+			if err != nil {
+				t.Fatal(err)
+			}
 
-	if got := irDoc.Auth.APIKey; got.Name != "X-Token" || got.EnvName != "PROBLEMS_KEY" {
-		t.Errorf("API key = %+v, want X-Token from PROBLEMS_KEY", got)
-	}
+			if !tc.required {
+				if got := irDoc.Auth.APIKey; got.Name != "X-Token" || got.EnvName != "PROBLEMS_KEY" {
+					t.Errorf("API key = %+v, want X-Token from PROBLEMS_KEY", got)
+				}
 
-	want := ir.APIKey{In: "cookie", Name: "SESSION", EnvName: "PROBLEMS_A_SESSION", Field: "aSession", Option: "WithASession"}
-	if got := irDoc.Auth.Optional; len(got) != 1 || got[0] != want {
-		t.Errorf("optional keys = %+v, want %+v", got, want)
+				want := ir.APIKey{In: "cookie", Name: "SESSION", EnvName: "PROBLEMS_A_SESSION", Field: "aSession", Option: "WithASession"}
+				if got := irDoc.Auth.Others; len(got) != 1 || got[0] != want {
+					t.Errorf("other keys = %+v, want %+v", got, want)
+				}
+
+				return
+			}
+
+			// both are listed everywhere: the first by name is the API key, and the other required beside it
+			if got := irDoc.Auth.APIKey; got.Name != "SESSION" {
+				t.Errorf("API key = %+v, want SESSION", got)
+			}
+
+			want := ir.APIKey{In: "header", Name: "X-Token", EnvName: "PROBLEMS_TOKEN", Field: "token", Option: "WithToken", Required: true}
+			if got := irDoc.Auth.Others; len(got) != 1 || got[0] != want {
+				t.Errorf("other keys = %+v, want %+v", got, want)
+			}
+		})
 	}
 }
