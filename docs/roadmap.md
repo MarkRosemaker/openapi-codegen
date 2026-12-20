@@ -70,6 +70,13 @@ The others do not fit: `x-omitempty` is `x-omitzero`'s older form,
 `x-oapi-codegen-enum-merge` a choice between ways of merging one property's
 enums across an `allOf`'s parts, which the generator does not merge.
 
+## Open enums
+
+A client fails on a request body holding a value its `enum` does not list. An
+API that documents its enum as open, taking values beyond those it lists, could
+say so, as with Zalando's `x-extensible-enum`, so that such a value is sent.
+Waiting for a real case.
+
 ## Retries and rate limiting: parked
 
 A generated client does not retry or pace its requests: a call fails fast, and
