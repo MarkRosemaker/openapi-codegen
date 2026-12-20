@@ -6,7 +6,7 @@ require (
 	github.com/MarkRosemaker/cassette v0.0.0-20261220001945-8558f5a8d7d6
 	github.com/MarkRosemaker/errpath v0.0.0-20261220001622-c9e847d664de
 	github.com/MarkRosemaker/openapi v0.0.0-20261220002259-71a56b889634
-	github.com/MarkRosemaker/openapi-compress v0.0.0-20261220010628-d4615f3c8f2d
+	github.com/MarkRosemaker/openapi-compress v0.0.0-20261220023952-2ebb8f056f14
 	github.com/MarkRosemaker/openapi-edit v0.0.0-20261220002417-f699e14f5339
 	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261220002419-f30ec430365c
 	github.com/MarkRosemaker/ordmap v0.0.0-20261220001947-1028dfbf95c7
