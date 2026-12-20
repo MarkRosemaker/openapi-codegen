@@ -17,6 +17,7 @@ import (
 
 	"cloud.google.com/go/civil"
 	"github.com/MarkRosemaker/jsonutil"
+	"github.com/go-api-libs/api"
 	"github.com/go-api-libs/api/union"
 	"github.com/go-api-libs/types"
 )
@@ -67,8 +68,9 @@ var jsonOpts = json.JoinOptions(
 // decoding failed.
 var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false))
 
-// jsonOptsRequest is jsonOpts for a request body: it leaves out the members only responses carry, which the
-// specification marks readOnly.
+// jsonOptsRequest is jsonOpts for a request body.
+// It leaves out the members only responses carry, which the specification marks readOnly.
+// It fails on a value of an enum the specification does not list, so that the API never sees one.
 var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMarshalers(
 	json.MarshalToFunc(func(enc *jsontext.Encoder, v Visit) error {
 		type plain Visit
@@ -111,6 +113,11 @@ var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMa
 		type plain User
 		return json.MarshalEncode(enc, plain(v))
 	}),
+	json.MarshalToFunc(api.KnownEnum[CreateDatabaseParentAllOfType]),
+	json.MarshalToFunc(api.KnownEnum[PersonGroupType]),
+	json.MarshalToFunc(api.KnownEnum[ScheduleFormat]),
+	json.MarshalToFunc(api.KnownEnum[SecFilingType]),
+	json.MarshalToFunc(api.KnownEnum[SelectGroupType]),
 )))
 
 // jsonOptsResponse is jsonOpts for a response body: it leaves out the members only requests carry, which the

@@ -61,13 +61,12 @@ The others do not fit: `x-omitempty` is `x-omitzero`'s older form,
 `x-oapi-codegen-enum-merge` a choice between ways of merging one property's
 enums across an `allOf`'s parts, which the generator does not merge.
 
-## Unknown enum values outside debug mode
+## Open enums
 
-A value an `enum` does not list decodes into its type as any other string or
-number would, and only debug mode records it. That leaves the one place where
-decoding is lenient without being asked to be: strict decoding could fail on it
-as it does on an unknown member, and lenient decoding accept it, so that an API
-adding a value shows itself the same way an API adding a member does.
+A client fails on a request body holding a value its `enum` does not list. An
+API that documents its enum as open, taking values beyond those it lists, could
+say so, as with Zalando's `x-extensible-enum`, so that such a value is sent.
+Waiting for a real case.
 
 ## Retries and rate limiting: parked
 
