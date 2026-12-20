@@ -62,8 +62,8 @@ func (doc Document) minimalLiteral(goType string, seen map[string]bool) (string,
 		parts = append(parts, v.FieldName+": "+lit)
 	case SchemaKindStruct, SchemaKindAllOf:
 		for _, f := range s.Fields {
-			if strings.HasPrefix(f.Type, "*") || !f.Required && !f.Embedded {
-				continue
+			if strings.HasPrefix(f.Type, "*") || !f.Required && !f.Embedded || s.Tagged != nil && f.Name == s.Tagged.Field {
+				continue // the tag is set below, to the value whose members it sets
 			}
 
 			if lit, set := doc.minimalLiteral(f.Type, seen); set {

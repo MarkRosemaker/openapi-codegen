@@ -113,6 +113,11 @@ How the specification maps onto Go:
   locating it in the input; an unknown member wraps `json.ErrUnknownName`. A case
   that could be supported but has no real example yet, such as an `allOf` of two
   unions, is generated with methods that return an "unimplemented" error.
+- **Enums** — a request body cannot hold a value an `enum` does not list: the
+  client fails before sending it, with an error that wraps
+  `api.ErrUnknownEnumValue` and locates the value in the body. A response may
+  hold one, which decodes, so that a value an API adds still reaches the caller;
+  debug mode records it.
 - **Debug mode** — with `-debug`, a client given `WithDebug` records each
   response it fails to decode to `api/interactions.json`, or `WithDebugFile`'s
   path, for `openapi-enrich` to learn from: masked, right away, and once,

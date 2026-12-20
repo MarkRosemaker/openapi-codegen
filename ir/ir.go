@@ -15,12 +15,12 @@ type Document struct {
 	// If enabled, debug mode will record responses that failed to unmarshal.
 	Debug bool `json:"debug,omitzero"`
 	// enums tells what each type holds of an enum, see [Document.UnknownEnum].
-	enums       *enums
+	enums *enums
 	// RequestEnums are the enum types a request body may hold, each checked before a request is sent.
 	RequestEnums []string `json:"requestEnums,omitempty"`
-	Title       string `json:"title,omitzero"`
-	Production  bool   `json:"production,omitzero"`
-	PackageName string `json:"packageName,omitzero"`
+	Title        string   `json:"title,omitzero"`
+	Production   bool     `json:"production,omitzero"`
+	PackageName  string   `json:"packageName,omitzero"`
 	// ImportPath is the generated package's import path, which the package <package>test of a fake imports.
 	ImportPath string   `json:"-"`
 	BaseURL    URLParts `json:"baseURL,omitzero"`
