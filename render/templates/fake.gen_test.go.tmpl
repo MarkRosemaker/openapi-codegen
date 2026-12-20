@@ -30,6 +30,9 @@ func TestFake_Unimplemented(t *testing.T) {
 		{{- if or .APIKey .Auth.APIKey.Name }}
 		WithAPIKey("test"),
 		{{- end }}
+		{{- range .Auth.Others }}{{ if .Required }}
+		{{ .Option }}("test"),
+		{{- end }}{{ end }}
 		{{- with .APIUser }}
 		WithAPIUser("test"),
 		{{- end }}
@@ -90,6 +93,9 @@ func TestFake_Answered(t *testing.T) {
 		{{- if or $.APIKey $.Auth.APIKey.Name }}
 		WithAPIKey("test"),
 		{{- end }}
+		{{- range $.Auth.Others }}{{ if .Required }}
+		{{ .Option }}("test"),
+		{{- end }}{{ end }}
 		{{- with $.APIUser }}
 		WithAPIUser("test"),
 		{{- end }}
