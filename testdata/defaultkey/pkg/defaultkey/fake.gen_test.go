@@ -101,15 +101,15 @@ func TestFake_Answered(t *testing.T) {
 	})
 }
 
-// failing answers GetHome with the error it holds.
+// failing answers ListProblems with the error it holds.
 type failing struct {
 	UnimplementedService
 
 	err error
 }
 
-func (f failing) GetHome(context.Context) error {
-	return f.err
+func (f failing) ListProblems(context.Context, Category) (*ProblemList, error) {
+	return nil, f.err
 }
 
 // TestFake_Errors checks how the server writes what an operation fails with: a server.Reply as it is, with its body or
@@ -128,7 +128,7 @@ func TestFake_Errors(t *testing.T) {
 		RegisterService(failing{err: tc.err}, mux, "/api")
 
 		rec := httptest.NewRecorder()
-		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/home/", nil))
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/problems/sample/", nil))
 
 		if rec.Code != tc.want {
 			t.Errorf("%v: got %d, want %d", tc.err, rec.Code, tc.want)

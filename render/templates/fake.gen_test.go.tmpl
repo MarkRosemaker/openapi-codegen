@@ -142,7 +142,7 @@ type failing struct {
 	err error
 }
 
-func (f failing) {{ .Name }}(context.Context) ({{ if .SuccessReturn }}{{ .SuccessReturn.Nilable }}, {{ end }}error) {
+func (f failing) {{ .Name }}(context.Context{{range .PathParams}}, {{.Type}}{{end}}{{if .QueryParams}}, {{ if not .ParamsInStruct.Required }}*{{ end }}{{.ParamStructName}}{{end}}) ({{ if .SuccessReturn }}{{ .SuccessReturn.Nilable }}, {{ end }}error) {
 	return {{ if .SuccessReturn }}nil, {{ end }}f.err
 }
 
@@ -162,7 +162,7 @@ func TestFake_Errors(t *testing.T) {
 		RegisterService(failing{err: tc.err}, mux, {{ printf "%q" $.FakeBasePath }})
 
 		rec := httptest.NewRecorder()
-		mux.ServeHTTP(rec, httptest.NewRequest({{ printf "%q" .Method }}, {{ printf "%q" (print $.FakeBasePath .PathTemplate) }}, nil))
+		mux.ServeHTTP(rec, httptest.NewRequest({{ printf "%q" .Method }}, {{ printf "%q" .Target }}, nil))
 
 		if rec.Code != tc.want {
 			t.Errorf("%v: got %d, want %d", tc.err, rec.Code, tc.want)
