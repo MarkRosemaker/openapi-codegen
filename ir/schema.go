@@ -319,6 +319,11 @@ func objectGoType(s *openapi.Schema) (*GoType, error) {
 		return &GoType{Name: "map[string]" + tp.Name, IsNilable: true}, nil
 	}
 
+	// an object that is one other schema and nothing more, as {"type": "object", "allOf": [{"$ref": "…/TimeZone"}]}, is it
+	if len(s.AllOf) == 1 && len(s.Properties) == 0 {
+		return SchemaGoType(s.AllOf[0])
+	}
+
 	// Named objects with properties are moved to components by the flatten pass.
 	return &GoType{Name: "struct{}"}, nil
 }

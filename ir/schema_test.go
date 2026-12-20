@@ -1124,6 +1124,22 @@ func TestSchemaGoType_ObjectNoProps(t *testing.T) {
 	}
 }
 
+func TestSchemaGoType_ObjectOfOneAllOf(t *testing.T) {
+	// GetResponse's timeZone: an object that is a TimeZone and nothing more
+	s := &openapi.Schema{Type: openapi.TypeObject, AllOf: openapi.SchemaList{{Ref: &openapi.SchemaRef{
+		Identifier: "#/components/schemas/TimeZone", Value: &openapi.Schema{Type: openapi.TypeObject},
+	}}}}
+
+	got, err := ir.SchemaGoType(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got.String() != "TimeZone" {
+		t.Errorf("got %q, want TimeZone", got)
+	}
+}
+
 func TestFromComponentSchemas_StructWithArrayField(t *testing.T) {
 	items := &openapi.Schema{Type: openapi.TypeString}
 	tagsRef := &openapi.Schema{Type: openapi.TypeArray, Items: items}
