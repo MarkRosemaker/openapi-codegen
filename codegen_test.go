@@ -116,4 +116,3 @@ func handWritten(path string) bool {
 		return strings.HasSuffix(base, "_test.go") && !strings.HasSuffix(base, ".gen_test.go")
 	}
 }
-
