@@ -5,7 +5,6 @@
 package golden
 
 import (
-	"bytes"
 	"context"
 	"encoding/json/v2"
 	"encoding/xml"
@@ -27,6 +26,7 @@ import (
 	"github.com/go-api-libs/api/jsonld"
 	"github.com/go-api-libs/api/nextflight"
 	"github.com/go-api-libs/api/paging"
+	"github.com/go-api-libs/api/send"
 )
 
 const defaultUserAgent = "Golden"
@@ -402,11 +402,6 @@ func (c *Client) GetPage(ctx context.Context, pageID string) (*Page, error) {
 // POST /search
 func (c *Client) Search(ctx context.Context, body PropertyFilter) (PageOrPartials, error) {
 	u := c.baseURL.JoinPath("search")
-	bodyJSON, err := json.Marshal(body, jsonOptsRequest)
-	if err != nil {
-		return nil, err
-	}
-
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
@@ -420,7 +415,8 @@ func (c *Client) Search(ctx context.Context, body PropertyFilter) (PageOrPartial
 		URL:        u,
 	}).WithContext(ctx)
 
-	sendJSON(req, bodyJSON)
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -700,11 +696,6 @@ func (c *Client) GetTrial(ctx context.Context, id string) (*Trial, error) {
 // PUT /users/{id}
 func (c *Client) UpdateUser(ctx context.Context, id string, body User) (*User, error) {
 	u := c.baseURL.JoinPath("users", escapePathSegment(id))
-	bodyJSON, err := json.Marshal(body, jsonOptsRequest)
-	if err != nil {
-		return nil, err
-	}
-
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
@@ -718,7 +709,8 @@ func (c *Client) UpdateUser(ctx context.Context, id string, body User) (*User, e
 		URL:        u,
 	}).WithContext(ctx)
 
-	sendJSON(req, bodyJSON)
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -764,13 +756,9 @@ func (c *Client) PatchUser(ctx context.Context, id string, body *User) error {
 
 	// an optional body left out is sent as no body at all, not as JSON null
 	if body != nil {
-		bodyJSON, err := json.Marshal(body, jsonOptsRequest)
-		if err != nil {
-			return err
-		}
-
-		sendJSON(req, bodyJSON)
+		send.JSON(req, body, jsonOptsRequest)
 		req.Header["Content-Type"] = []string{"application/json"}
+		defer req.Body.Close()
 	}
 
 	rsp, err := c.cli.Do(req)
@@ -814,11 +802,6 @@ func (c *Client) PatchUser(ctx context.Context, id string, body *User) error {
 // POST /entries/query
 func (c *Client) QueryEntries(ctx context.Context, body QueryEntries) (*QueryEntriesOk, error) {
 	u := c.baseURL.JoinPath("entries", "query")
-	bodyJSON, err := json.Marshal(body, jsonOptsRequest)
-	if err != nil {
-		return nil, err
-	}
-
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
@@ -832,7 +815,8 @@ func (c *Client) QueryEntries(ctx context.Context, body QueryEntries) (*QueryEnt
 		URL:        u,
 	}).WithContext(ctx)
 
-	sendJSON(req, bodyJSON)
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -964,11 +948,6 @@ func (c *Client) ListEntriesAll(ctx context.Context, params *ListEntriesParams) 
 //	POST /entries
 func (c *Client) CreateEntry(ctx context.Context, body Entry) (*Entry, error) {
 	u := c.baseURL.JoinPath("entries")
-	bodyJSON, err := json.Marshal(body, jsonOptsRequest)
-	if err != nil {
-		return nil, err
-	}
-
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
@@ -982,7 +961,8 @@ func (c *Client) CreateEntry(ctx context.Context, body Entry) (*Entry, error) {
 		URL:        u,
 	}).WithContext(ctx)
 
-	sendJSON(req, bodyJSON)
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -1094,11 +1074,6 @@ func (c *Client) GetBlock(ctx context.Context, id string) (*Block, error) {
 // POST /databases
 func (c *Client) CreateDatabase(ctx context.Context, body CreateDatabaseParent) (*AgentModel, error) {
 	u := c.baseURL.JoinPath("databases")
-	bodyJSON, err := json.Marshal(body, jsonOptsRequest)
-	if err != nil {
-		return nil, err
-	}
-
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
@@ -1112,7 +1087,8 @@ func (c *Client) CreateDatabase(ctx context.Context, body CreateDatabaseParent) 
 		URL:        u,
 	}).WithContext(ctx)
 
-	sendJSON(req, bodyJSON)
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -1308,11 +1284,6 @@ func (c *Client) ListPeople(ctx context.Context) (*People, error) {
 // POST /schedules
 func (c *Client) CreateSchedule(ctx context.Context, body Schedule) (*CreateScheduleCreated, error) {
 	u := c.baseURL.JoinPath("schedules")
-	bodyJSON, err := json.Marshal(body, jsonOptsRequest)
-	if err != nil {
-		return nil, err
-	}
-
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
@@ -1326,7 +1297,8 @@ func (c *Client) CreateSchedule(ctx context.Context, body Schedule) (*CreateSche
 		URL:        u,
 	}).WithContext(ctx)
 
-	sendJSON(req, bodyJSON)
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -1815,11 +1787,6 @@ func (c *Client) QueryStyles(ctx context.Context, page int, params QueryStylesPa
 // POST /views
 func (c *Client) CreateView(ctx context.Context, body CreateView) error {
 	u := c.baseURL.JoinPath("views")
-	bodyJSON, err := json.Marshal(body, jsonOptsRequest)
-	if err != nil {
-		return err
-	}
-
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
@@ -1833,7 +1800,8 @@ func (c *Client) CreateView(ctx context.Context, body CreateView) error {
 		URL:        u,
 	}).WithContext(ctx)
 
-	sendJSON(req, bodyJSON)
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -1875,7 +1843,7 @@ func (c *Client) SendChunk(ctx context.Context, body *Chunk) error {
 
 	// an optional body left out is sent as no body at all, not as an empty form
 	if body != nil {
-		sendForm(req, *body, func(body *Chunk) []*io.Reader {
+		send.Form(req, *body, func(body *Chunk) []*io.Reader {
 			return []*io.Reader{&body.Data}
 		}, writeSendChunkForm)
 		defer req.Body.Close()
@@ -1923,97 +1891,6 @@ func writeSendChunkForm(form *multipart.Writer, body Chunk) error {
 	}
 
 	return form.Close()
-}
-
-// sendJSON sets req to send b, the JSON of its body, and gives it a GetBody that reads b afresh, so that the transport
-// can send req again on a new connection where the server never acted on it.
-func sendJSON(req *http.Request, b []byte) {
-	req.Body, req.ContentLength = io.NopCloser(bytes.NewReader(b)), int64(len(b))
-	req.GetBody = func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(b)), nil }
-}
-
-// sendForm sets req to send body as a form, which write writes as req is sent. Where every file of body, as files
-// finds them, can be read again from where it is now, req also gets a GetBody, so that the transport can send req again
-// on a new connection where the server never acted on it; then each send reads the files afresh, from where they were,
-// and leaves them there.
-func sendForm[T any](req *http.Request, body T, files func(*T) []*io.Reader, write func(*multipart.Writer, T) error) {
-	boundary := multipart.NewWriter(nil).Boundary() // the same for every send, as Content-Type says
-
-	open := func(body T) io.ReadCloser {
-		pr, pw := io.Pipe()
-		form := multipart.NewWriter(pw)
-		_ = form.SetBoundary(boundary) // one a multipart.Writer made, so valid
-
-		go func() { pw.CloseWithError(write(form, body)) }()
-
-		return pr
-	}
-
-	req.Header["Content-Type"] = []string{"multipart/form-data; boundary=" + boundary}
-	req.ContentLength = -1
-
-	again, ok := rereadForm(body, files)
-	if !ok {
-		req.Body = open(body)
-		return
-	}
-
-	req.Body = open(again())
-	req.GetBody = func() (io.ReadCloser, error) { return open(again()), nil }
-}
-
-// rereadForm returns a function that gives a copy of body whose files read afresh what each holds now, if every file,
-// as files finds them, can be read so: one that is nil, or an io.ReaderAt and io.Seeker, as a *bytes.Reader or an
-// *os.File is. Each copy reads its own section, so that one send cannot move what another reads.
-func rereadForm[T any](body T, files func(*T) []*io.Reader) (func() T, bool) {
-	if files == nil {
-		return func() T { return body }, true
-	}
-
-	type section struct {
-		r         io.ReaderAt
-		off, size int64
-	}
-
-	refs := files(&body)
-	sections := make([]*section, len(refs))
-
-	for i, ref := range refs {
-		if *ref == nil {
-			continue
-		}
-
-		r, ok := (*ref).(interface {
-			io.ReaderAt
-			io.Seeker
-		})
-		if !ok {
-			return nil, false
-		}
-
-		off, err := r.Seek(0, io.SeekCurrent)
-		if err != nil {
-			return nil, false
-		}
-
-		end, err := r.Seek(0, io.SeekEnd)
-		if _, errBack := r.Seek(off, io.SeekStart); err != nil || errBack != nil {
-			return nil, false
-		}
-
-		sections[i] = &section{r: r, off: off, size: end - off}
-	}
-
-	return func() T {
-		again := body
-		for i, ref := range files(&again) {
-			if s := sections[i]; s != nil {
-				*ref = io.NewSectionReader(s.r, s.off, s.size)
-			}
-		}
-
-		return again
-	}, true
 }
 
 // writeFormFile writes what r reads to form as the file part name, named so too, as a server reading a part as a file

@@ -1,8 +1,8 @@
 // This file is written by hand, not by the generator.
 //
-// It pins that a request the client sends with a body can be sent again: it has a GetBody that gives what its body
-// held, so that the transport can send it again on a new connection, as after a server's GOAWAY. A form whose file can
-// be read only once has none, and is sent as before.
+// It pins that the client sends each body with go-api-libs/api/send, which tests the rest: a request with a body has a
+// GetBody that gives what its body held, so that the transport can send it again on a new connection, as after a
+// server's GOAWAY.
 
 package golden
 
@@ -12,7 +12,6 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 )
 
@@ -76,11 +75,6 @@ func (s *resent) PatchUser(_ context.Context, _ string, body *User) error {
 func TestResend(t *testing.T) {
 	t.Parallel()
 
-	read := bytes.NewReader([]byte("hello"))
-	if _, err := read.Read(make([]byte, 2)); err != nil {
-		t.Fatal(err)
-	}
-
 	for _, tc := range []struct {
 		name    string
 		call    func(context.Context, *Client) error
@@ -98,17 +92,6 @@ func TestResend(t *testing.T) {
 		{"a file read again", func(ctx context.Context, c *Client) error {
 			return c.SendChunk(ctx, &Chunk{SessionID: "s1", Data: bytes.NewReader([]byte("hello"))})
 		}, true, "", "hello"},
-		// only what is left of it is sent, every time
-		{"a file read partway", func(ctx context.Context, c *Client) error {
-			return c.SendChunk(ctx, &Chunk{SessionID: "s1", Data: read})
-		}, true, "", "llo"},
-		{"no file", func(ctx context.Context, c *Client) error {
-			return c.SendChunk(ctx, &Chunk{SessionID: "s1"})
-		}, true, "", ""},
-		// a reader that can be read only once cannot be sent again, but is sent whole
-		{"a file read once", func(ctx context.Context, c *Client) error {
-			return c.SendChunk(ctx, &Chunk{SessionID: "s1", Data: struct{ io.Reader }{strings.NewReader("hello")}})
-		}, false, "", "hello"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			svc := &resent{}
@@ -134,10 +117,5 @@ func TestResend(t *testing.T) {
 				t.Errorf("got user %q and file %q, want %q and %q", svc.user.Name, svc.data, tc.user, tc.data)
 			}
 		})
-	}
-
-	// the file is left where it was, as a caller sending it again would want
-	if read.Len() != 3 {
-		t.Errorf("the file read partway has %d bytes left, want 3", read.Len())
 	}
 }

@@ -97,19 +97,8 @@ func (doc Document) HasFormFiles() bool {
 	return false
 }
 
-// HasJSONBodies reports whether any operation sends a JSON body, which the client sends with sendJSON.
-func (doc Document) HasJSONBodies() bool {
-	for _, op := range doc.Operations {
-		if op.RequestBody != nil && op.RequestBody.Form == nil {
-			return true
-		}
-	}
-
-	return false
-}
-
-// FormFiles is the function the client's sendForm finds the files of op's form body with, to read them again where
-// a request is sent again: nil where the form has no file.
+// FormFiles is the function send.Form finds the files of op's form body with, to read them again where a request is
+// sent again: nil where the form has no file.
 func (op Operation) FormFiles() string {
 	var refs []string
 
