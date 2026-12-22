@@ -26,6 +26,7 @@ import (
 	"github.com/go-api-libs/api/jsonld"
 	"github.com/go-api-libs/api/nextflight"
 	"github.com/go-api-libs/api/paging"
+	"github.com/go-api-libs/api/send"
 )
 
 const defaultUserAgent = "Golden"
@@ -401,24 +402,21 @@ func (c *Client) GetPage(ctx context.Context, pageID string) (*Page, error) {
 // POST /search
 func (c *Client) Search(ctx context.Context, body PropertyFilter) (PageOrPartials, error) {
 	u := c.baseURL.JoinPath("search")
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -698,24 +696,21 @@ func (c *Client) GetTrial(ctx context.Context, id string) (*Trial, error) {
 // PUT /users/{id}
 func (c *Client) UpdateUser(ctx context.Context, id string, body User) (*User, error) {
 	u := c.baseURL.JoinPath("users", escapePathSegment(id))
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPut,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPut,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -761,12 +756,9 @@ func (c *Client) PatchUser(ctx context.Context, id string, body *User) error {
 
 	// an optional body left out is sent as no body at all, not as JSON null
 	if body != nil {
-		pr, pw := io.Pipe()
-		req.Body, req.ContentLength = pr, -1
+		send.JSON(req, body, jsonOptsRequest)
 		req.Header["Content-Type"] = []string{"application/json"}
-
-		go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-		defer pr.Close()
+		defer req.Body.Close()
 	}
 
 	rsp, err := c.cli.Do(req)
@@ -810,24 +802,21 @@ func (c *Client) PatchUser(ctx context.Context, id string, body *User) error {
 // POST /entries/query
 func (c *Client) QueryEntries(ctx context.Context, body QueryEntries) (*QueryEntriesOk, error) {
 	u := c.baseURL.JoinPath("entries", "query")
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -959,24 +948,21 @@ func (c *Client) ListEntriesAll(ctx context.Context, params *ListEntriesParams) 
 //	POST /entries
 func (c *Client) CreateEntry(ctx context.Context, body Entry) (*Entry, error) {
 	u := c.baseURL.JoinPath("entries")
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -1088,24 +1074,21 @@ func (c *Client) GetBlock(ctx context.Context, id string) (*Block, error) {
 // POST /databases
 func (c *Client) CreateDatabase(ctx context.Context, body CreateDatabaseParent) (*AgentModel, error) {
 	u := c.baseURL.JoinPath("databases")
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -1301,24 +1284,21 @@ func (c *Client) ListPeople(ctx context.Context) (*People, error) {
 // POST /schedules
 func (c *Client) CreateSchedule(ctx context.Context, body Schedule) (*CreateScheduleCreated, error) {
 	u := c.baseURL.JoinPath("schedules")
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -1807,24 +1787,21 @@ func (c *Client) QueryStyles(ctx context.Context, page int, params QueryStylesPa
 // POST /views
 func (c *Client) CreateView(ctx context.Context, body CreateView) error {
 	u := c.baseURL.JoinPath("views")
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -1866,13 +1843,10 @@ func (c *Client) SendChunk(ctx context.Context, body *Chunk) error {
 
 	// an optional body left out is sent as no body at all, not as an empty form
 	if body != nil {
-		pr, pw := io.Pipe()
-		form := multipart.NewWriter(pw)
-		req.Body, req.ContentLength = pr, -1
-		req.Header["Content-Type"] = []string{form.FormDataContentType()}
-
-		go func() { pw.CloseWithError(writeSendChunkForm(form, *body)) }()
-		defer pr.Close()
+		send.Form(req, *body, func(body *Chunk) []*io.Reader {
+			return []*io.Reader{&body.Data}
+		}, writeSendChunkForm)
+		defer req.Body.Close()
 	}
 
 	rsp, err := c.cli.Do(req)
