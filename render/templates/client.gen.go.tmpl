@@ -392,11 +392,12 @@ func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}}
 		u.RawQuery += {{ printf "%q" (print .Name "=") }} + url.QueryEscape(c.{{ .Field }})
 	}
 {{ end }}{{ end }}{{ end }}
-{{ if and .RequestBody .RequestBody.Required -}}
-	pr, pw := io.Pipe()
-	{{- if .RequestBody.Form }}
-	form := multipart.NewWriter(pw)
-	{{- end }}
+{{ if and .RequestBody .RequestBody.Required (not .RequestBody.Form) -}}
+	bodyJSON, err := json.Marshal(body, {{ if $.EncodesRequests }}jsonOptsRequest{{ else }}jsonOpts{{ end }})
+	if err != nil {
+		return {{if .SuccessReturn}}nil, {{end}}err
+	}
+
 {{ end -}}
 	req := (&http.Request{
 		Header: http.Header{
@@ -415,8 +416,8 @@ func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}}
 			"{{ .JSONName }}": []string{ {{- .Value -}} },
 			{{ end -}}
 			"User-Agent":     []string{c.userAgent},
-			{{ if and .RequestBody .RequestBody.Required -}}
-			"Content-Type": []string{ {{if .RequestBody.Form}}form.FormDataContentType(){{else}}{{printf "%q" .RequestBody.ContentType}}{{end}} },
+			{{ if and .RequestBody .RequestBody.Required (not .RequestBody.Form) -}}
+			"Content-Type": []string{ {{- printf "%q" .RequestBody.ContentType -}} },
 			{{ end -}}
 		},
 		Host:       u.Host,
@@ -425,10 +426,6 @@ func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}}
 		ProtoMajor: 1,
 		ProtoMinor: 1,
 		URL:        u,
-		{{ if and .RequestBody .RequestBody.Required -}}
-		Body:          pr,
-		ContentLength: -1,
-		{{ end -}}
 	}).WithContext(ctx)
 {{- if eq .Auth "apiKey" }}{{ if eq $.Auth.APIKey.In "header" }}
 
@@ -455,28 +452,26 @@ func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}}
 
 {{ if .RequestBody }}{{ if .RequestBody.Required }}
 	{{- if .RequestBody.Form }}
-	go func() { pw.CloseWithError(write{{ .Name }}Form(form, body)) }()
+	sendForm(req, body, {{ .FormFiles }}, write{{ .Name }}Form)
+	defer req.Body.Close()
 	{{- else }}
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, {{ if $.EncodesRequests }}jsonOptsRequest{{ else }}jsonOpts{{ end }})) }()
+	sendJSON(req, bodyJSON)
 	{{- end }}
-	defer pr.Close()
 {{- else }}
 	// an optional body left out is sent as no body at all, {{ if .RequestBody.Form }}not as an empty form{{ else }}not as JSON null{{ end }}
 	if body != nil {
-		pr, pw := io.Pipe()
 		{{- if .RequestBody.Form }}
-		form := multipart.NewWriter(pw)
-		req.Body, req.ContentLength = pr, -1
-		req.Header["Content-Type"] = []string{form.FormDataContentType()}
-
-		go func() { pw.CloseWithError(write{{ .Name }}Form(form, *body)) }()
+		sendForm(req, *body, {{ .FormFiles }}, write{{ .Name }}Form)
+		defer req.Body.Close()
 		{{- else }}
-		req.Body, req.ContentLength = pr, -1
-		req.Header["Content-Type"] = []string{ {{printf "%q" .RequestBody.ContentType}} }
+		bodyJSON, err := json.Marshal(body, {{ if $.EncodesRequests }}jsonOptsRequest{{ else }}jsonOpts{{ end }})
+		if err != nil {
+			return {{if .SuccessReturn}}nil, {{end}}err
+		}
 
-		go func() { pw.CloseWithError(json.MarshalWrite(pw, body, {{ if $.EncodesRequests }}jsonOptsRequest{{ else }}jsonOpts{{ end }})) }()
+		sendJSON(req, bodyJSON)
+		req.Header["Content-Type"] = []string{ {{printf "%q" .RequestBody.ContentType}} }
 		{{- end }}
-		defer pr.Close()
 	}
 {{- end }}{{- end}}
 
@@ -693,6 +688,101 @@ func (c *Client) {{ $op.Name }}All(ctx context.Context{{ $op.ArgsDecl }}) iter.S
 {{ .WriteForm }}
 {{- end }}
 {{end}}
+{{- if .HasJSONBodies }}
+
+// sendJSON sets req to send b, the JSON of its body, and gives it a GetBody that reads b afresh, so that the transport
+// can send req again on a new connection where the server never acted on it.
+func sendJSON(req *http.Request, b []byte) {
+	req.Body, req.ContentLength = io.NopCloser(bytes.NewReader(b)), int64(len(b))
+	req.GetBody = func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(b)), nil }
+}
+{{- end }}
+{{- if .HasForms }}
+
+// sendForm sets req to send body as a form, which write writes as req is sent. Where every file of body, as files
+// finds them, can be read again from where it is now, req also gets a GetBody, so that the transport can send req again
+// on a new connection where the server never acted on it; then each send reads the files afresh, from where they were,
+// and leaves them there.
+func sendForm[T any](req *http.Request, body T, files func(*T) []*io.Reader, write func(*multipart.Writer, T) error) {
+	boundary := multipart.NewWriter(nil).Boundary() // the same for every send, as Content-Type says
+
+	open := func(body T) io.ReadCloser {
+		pr, pw := io.Pipe()
+		form := multipart.NewWriter(pw)
+		_ = form.SetBoundary(boundary) // one a multipart.Writer made, so valid
+
+		go func() { pw.CloseWithError(write(form, body)) }()
+
+		return pr
+	}
+
+	req.Header["Content-Type"] = []string{"multipart/form-data; boundary=" + boundary}
+	req.ContentLength = -1
+
+	again, ok := rereadForm(body, files)
+	if !ok {
+		req.Body = open(body)
+		return
+	}
+
+	req.Body = open(again())
+	req.GetBody = func() (io.ReadCloser, error) { return open(again()), nil }
+}
+
+// rereadForm returns a function that gives a copy of body whose files read afresh what each holds now, if every file,
+// as files finds them, can be read so: one that is nil, or an io.ReaderAt and io.Seeker, as a *bytes.Reader or an
+// *os.File is. Each copy reads its own section, so that one send cannot move what another reads.
+func rereadForm[T any](body T, files func(*T) []*io.Reader) (func() T, bool) {
+	if files == nil {
+		return func() T { return body }, true
+	}
+
+	type section struct {
+		r         io.ReaderAt
+		off, size int64
+	}
+
+	refs := files(&body)
+	sections := make([]*section, len(refs))
+
+	for i, ref := range refs {
+		if *ref == nil {
+			continue
+		}
+
+		r, ok := (*ref).(interface {
+			io.ReaderAt
+			io.Seeker
+		})
+		if !ok {
+			return nil, false
+		}
+
+		off, err := r.Seek(0, io.SeekCurrent)
+		if err != nil {
+			return nil, false
+		}
+
+		end, err := r.Seek(0, io.SeekEnd)
+		if _, errBack := r.Seek(off, io.SeekStart); err != nil || errBack != nil {
+			return nil, false
+		}
+
+		sections[i] = &section{r: r, off: off, size: end - off}
+	}
+
+	return func() T {
+		again := body
+		for i, ref := range files(&again) {
+			if s := sections[i]; s != nil {
+				*ref = io.NewSectionReader(s.r, s.off, s.size)
+			}
+		}
+
+		return again
+	}, true
+}
+{{- end }}
 {{- if .HasFormFiles }}
 
 // writeFormFile writes what r reads to form as the file part name, named so too, as a server reading a part as a file
