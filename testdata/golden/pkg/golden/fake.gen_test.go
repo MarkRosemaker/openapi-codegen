@@ -273,7 +273,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	})
 
 	t.Run("GetOverview", func(t *testing.T) {
-		err := c.GetOverview(t.Context(), GetOverviewParams{Symbol: "sample"})
+		err := c.GetOverview(t.Context(), GetOverviewParams{Symbol: "sample", Limit: 1})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -570,7 +570,7 @@ func TestFake_Answered(t *testing.T) {
 	})
 
 	t.Run("GetOverview", func(t *testing.T) {
-		if err := c.GetOverview(t.Context(), GetOverviewParams{Symbol: "sample"}); err != nil {
+		if err := c.GetOverview(t.Context(), GetOverviewParams{Symbol: "sample", Limit: 1}); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -632,6 +632,15 @@ func TestFake_BadRequest(t *testing.T) {
 	t.Run("ListReports/verbose", func(t *testing.T) {
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/v1/reports?since=2026-01-02T03%3A04%3A05Z&verbose=x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("GetOverview/limit", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/v1/query?symbol=sample&limit=x&function=OVERVIEW", nil))
 
 		if rec.Code != http.StatusBadRequest {
 			t.Fatalf("got %d, want 400 Bad Request", rec.Code)

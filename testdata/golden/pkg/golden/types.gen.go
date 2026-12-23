@@ -290,6 +290,7 @@ type GetGlobalQuoteParams struct {
 // GetOverviewParams holds the query parameters for GetOverview.
 type GetOverviewParams struct {
 	Symbol string
+	Limit  int
 }
 
 // Statement comes in one of several content types, and the field of the one it came in is set.

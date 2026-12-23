@@ -1441,7 +1441,7 @@
     "/query?function=OVERVIEW": {
       "get": {
         "operationId": "getOverview",
-        "description": "Another at /query, with function=OVERVIEW.",
+        "description": "Another at /query, with function=OVERVIEW. The fake's tests reach it with the function, so it refuses an integer it cannot parse with 400 Bad Request, not 404 Not Found.",
         "parameters": [
           {
             "name": "symbol",
@@ -1450,6 +1450,13 @@
             "schema": {
               "type": "string",
               "example": "IBM"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
             }
           }
         ],

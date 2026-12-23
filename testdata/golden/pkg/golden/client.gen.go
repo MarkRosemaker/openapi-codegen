@@ -1948,15 +1948,19 @@ func (c *Client) GetGlobalQuote(ctx context.Context, params GetGlobalQuoteParams
 	}
 }
 
-// Another at /query, with function=OVERVIEW.
+// Another at /query, with function=OVERVIEW. The fake's tests reach it with the function, so it refuses an integer it cannot parse with 400 Bad Request, not 404 Not Found.
 //
 //	GET /query?function=OVERVIEW
 func (c *Client) GetOverview(ctx context.Context, params GetOverviewParams) error {
 	u := c.baseURL.JoinPath("query")
 
-	q := make(url.Values, 1)
+	q := make(url.Values, 2)
 
 	q["symbol"] = []string{params.Symbol}
+
+	if params.Limit != 0 {
+		q["limit"] = []string{strconv.Itoa(params.Limit)}
+	}
 
 	u.RawQuery = q.Encode()
 

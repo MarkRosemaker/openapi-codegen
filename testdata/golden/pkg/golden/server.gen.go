@@ -1848,6 +1848,15 @@ func parseGetOverviewArgs(req *http.Request) (params GetOverviewParams, err erro
 	if s := query.Get("symbol"); s != "" {
 		params.Symbol = s
 	}
+
+	if s := query.Get("limit"); s != "" {
+		v, err := strconv.Atoi(s)
+		if err != nil {
+			return params, fmt.Errorf("invalid limit: %w", err)
+		}
+
+		params.Limit = v
+	}
 	return params, nil
 }
 

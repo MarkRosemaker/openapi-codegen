@@ -357,6 +357,7 @@ window.API = {
     getOverview: (params = {}) => {
         const q = new URLSearchParams("function=OVERVIEW");
         if (params.symbol != null) q.set("symbol", String(params.symbol));
+        if (params.limit != null) q.set("limit", String(params.limit));
         return apiFetch(`/query?${q}`, {
             operationId: "GetOverview",
         });

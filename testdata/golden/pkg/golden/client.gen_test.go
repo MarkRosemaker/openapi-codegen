@@ -3524,6 +3524,7 @@ func TestClient_Params(t *testing.T) {
 
 		_ = c.GetOverview(t.Context(), GetOverviewParams{
 			Symbol: "symbol",
+			Limit:  3,
 		})
 
 		if got == nil {
@@ -3532,6 +3533,9 @@ func TestClient_Params(t *testing.T) {
 
 		if v := got.URL.Query().Get("symbol"); v != "symbol" {
 			t.Errorf("query %s: got %q, want %q", "symbol", v, "symbol")
+		}
+		if v := got.URL.Query().Get("limit"); v != "3" {
+			t.Errorf("query %s: got %q, want %q", "limit", v, "3")
 		}
 	})
 }
@@ -3685,5 +3689,17 @@ func TestClient_Interactions(t *testing.T) {
 
 	if _, err := c.GetProfile(ctx); err != nil {
 		t.Fatalf("GetProfile: %v", err)
+	}
+
+	if err := c.GetOverview(ctx, GetOverviewParams{
+		Symbol: "IBM",
+	}); err != nil {
+		t.Fatalf("GetOverview: %v", err)
+	}
+
+	if err := c.GetGlobalQuote(ctx, GetGlobalQuoteParams{
+		Symbol: "MSFT",
+	}); err != nil {
+		t.Fatalf("GetGlobalQuote: %v", err)
 	}
 }

@@ -1966,7 +1966,7 @@
 		},
 		{
 			"name": "GetOverview",
-			"description": "Another at /query, with function=OVERVIEW.",
+			"description": "Another at /query, with function=OVERVIEW. The fake's tests reach it with the function, so it refuses an integer it cannot parse with 400 Bad Request, not 404 Not Found.",
 			"method": "GET",
 			"pathTemplate": "/query",
 			"pathQuery": "function=OVERVIEW",
@@ -1983,6 +1983,14 @@
 					"required": true,
 					"parseExpr": "%s",
 					"parseErrFree": true
+				},
+				{
+					"varName": "params.Limit",
+					"goName": "limit",
+					"fieldName": "Limit",
+					"jsonName": "limit",
+					"type": "int",
+					"parseExpr": "strconv.Atoi(%s)"
 				}
 			],
 			"fixedParams": [
