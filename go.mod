@@ -7,12 +7,12 @@ require (
 	github.com/MarkRosemaker/codegen v0.0.0-20261222230512-7a34ed4629b0
 	github.com/MarkRosemaker/errpath v0.0.0-20261222230438-b19682b21934
 	github.com/MarkRosemaker/openapi v0.0.0-20261222231139-5ac01c9d1215
-	github.com/MarkRosemaker/openapi-compress v0.0.0-20261223051226-ce06a112ba2e
+	github.com/MarkRosemaker/openapi-compress v0.0.0-20261223123405-d2505ab40d09
 	github.com/MarkRosemaker/openapi-edit v0.0.0-20261223000224-1125c31593bf
-	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261223000236-717684d311f9
+	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261223114346-1414c9fbfbfd
 	github.com/MarkRosemaker/ordmap v0.0.0-20261222230633-b151a96bfe5e
 	github.com/ettle/strcase v0.2.0
-	github.com/go-api-libs/api v0.0.0-20261223050953-aed0ca98197e
+	github.com/go-api-libs/api v0.0.0-20261223121628-c8ad690fca62
 	github.com/spf13/afero v1.16.1
 )
 
