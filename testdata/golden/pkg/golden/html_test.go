@@ -65,7 +65,7 @@ func TestGetChannel_HTML(t *testing.T) {
 			want: ChannelPage{
 				LinkedData: linkedData,
 				Channel:    channel,
-				Story:      LiveStory{Snaps: Snaps{{Kind: SnapKindVideo, Src: *src, DwellMs: new(1500 * time.Millisecond)}}},
+				Story:      LiveStory{Snaps: Snaps{{Kind: SnapKindVideo, Src: *src, Dwell: new(1500 * time.Millisecond)}}},
 			},
 		},
 		{
@@ -128,7 +128,7 @@ func TestGetChannel_server(t *testing.T) {
 	want := ChannelPage{
 		LinkedData: LinkedData{{VideoObject: &VideoObject{Type: "VideoObject", Name: "</script>"}}},
 		Channel:    Channel{Name: "$Ann", Subscribers: 3},
-		Story:      LiveStory{Snaps: Snaps{{Kind: SnapKindImage, Src: *src, DwellMs: new(10 * time.Second)}}},
+		Story:      LiveStory{Snaps: Snaps{{Kind: SnapKindImage, Src: *src, Dwell: new(10 * time.Second)}}},
 	}
 
 	mux := http.NewServeMux()

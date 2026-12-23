@@ -705,6 +705,8 @@ func fromObjectSchema(name string, s *openapi.Schema) (*Schema, error) {
 		fields = append(fields, field)
 	}
 
+	dropUnits(fields)
+
 	goNames := make([]*string, len(fields))
 	for i := range fields {
 		goNames[i] = &fields[i].Name

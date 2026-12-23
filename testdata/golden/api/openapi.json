@@ -3136,6 +3136,12 @@
             "type": "string",
             "format": "date-time",
             "example": "2026-11-23T20:15:14Z"
+          },
+          "postedAtMs": {
+            "description": "The same time in Unix milliseconds: without its unit its Go name would be postedAt's, so it keeps it.",
+            "type": "integer",
+            "format": "date-time-ms",
+            "example": 1795464914000
           }
         },
         "required": [

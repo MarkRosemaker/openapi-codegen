@@ -46,7 +46,7 @@ var jsonOpts = json.JoinOptions(
 		json.MarshalToFunc(jsonutil.DurationMarshalIntSeconds),
 		json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("at")),
 		json.MarshalToFunc(jsonutil.DateMarshalIntUnixFor("expires", "raw")),
-		json.MarshalToFunc(jsonutil.TimeMarshalIntUnixMilliFor("seenAt")),
+		json.MarshalToFunc(jsonutil.TimeMarshalIntUnixMilliFor("postedAtMs", "seenAt")),
 		json.MarshalToFunc(jsonutil.TimeMarshalStringUnixMilliFor("editedAt")),
 		json.MarshalToFunc(jsonutil.DateMarshalBasicFor("settled")),
 		json.MarshalToFunc(jsonutil.DateMarshalZeroAsNull),
@@ -70,7 +70,7 @@ var jsonOpts = json.JoinOptions(
 		}),
 		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixFor("at")),
 		json.UnmarshalFromFunc(jsonutil.DateUnmarshalIntUnixFor("expires", "raw")),
-		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixMilliFor("seenAt")),
+		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixMilliFor("postedAtMs", "seenAt")),
 		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalStringUnixMilliFor("editedAt")),
 		json.UnmarshalFromFunc(jsonutil.DateUnmarshalBasicFor("settled")),
 		json.UnmarshalFromFunc(jsonutil.URLUnmarshal),
@@ -111,7 +111,7 @@ var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMa
 	json.MarshalToFunc(jsonutil.DurationMarshalIntSeconds),
 	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("at")),
 	json.MarshalToFunc(jsonutil.DateMarshalIntUnixFor("expires", "raw")),
-	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixMilliFor("seenAt")),
+	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixMilliFor("postedAtMs", "seenAt")),
 	json.MarshalToFunc(jsonutil.TimeMarshalStringUnixMilliFor("editedAt")),
 	json.MarshalToFunc(jsonutil.DateMarshalBasicFor("settled")),
 	json.MarshalToFunc(jsonutil.DateMarshalZeroAsNull),
@@ -171,7 +171,7 @@ var jsonOptsResponse = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinM
 	json.MarshalToFunc(jsonutil.DurationMarshalIntSeconds),
 	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("at")),
 	json.MarshalToFunc(jsonutil.DateMarshalIntUnixFor("expires", "raw")),
-	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixMilliFor("seenAt")),
+	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixMilliFor("postedAtMs", "seenAt")),
 	json.MarshalToFunc(jsonutil.TimeMarshalStringUnixMilliFor("editedAt")),
 	json.MarshalToFunc(jsonutil.DateMarshalBasicFor("settled")),
 	json.MarshalToFunc(jsonutil.DateMarshalZeroAsNull),
@@ -3145,7 +3145,7 @@ type Snap struct {
 	Kind SnapKind `json:"kind"`
 	Src  url.URL  `json:"src"`
 	// How long an image is shown: a duration of milliseconds beside others of seconds, read and written by its member name.
-	DwellMs *time.Duration `json:"dwellMs,omitzero"`
+	Dwell *time.Duration `json:"dwellMs,omitzero"`
 }
 
 // SnapKind defines a model
@@ -3836,6 +3836,8 @@ func (v *ViewGroupBy) MarshalJSONTo(enc *jsontext.Encoder) error {
 type Visit struct {
 	SeenAt   time.Time `json:"seenAt"`
 	PostedAt time.Time `json:"postedAt,omitzero"`
+	// The same time in Unix milliseconds: without its unit its Go name would be postedAt's, so it keeps it.
+	PostedAtMs time.Time `json:"postedAtMs,omitzero"`
 }
 
 // jsonOptsOf is jsonOpts, or jsonOptsLenient where dec accepts members the specification does not know.
