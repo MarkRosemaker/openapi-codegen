@@ -5686,7 +5686,7 @@
 					"required": true
 				},
 				{
-					"name": "DwellMs",
+					"name": "Dwell",
 					"jsonName": "dwellMs",
 					"type": "*time.Duration",
 					"jsonTag": "json:\"dwellMs,omitzero\"",
@@ -6446,6 +6446,14 @@
 					"jsonName": "postedAt",
 					"type": "time.Time",
 					"jsonTag": "json:\"postedAt,omitzero\""
+				},
+				{
+					"name": "PostedAtMs",
+					"jsonName": "postedAtMs",
+					"type": "time.Time",
+					"jsonTag": "json:\"postedAtMs,omitzero\"",
+					"description": "The same time in Unix milliseconds: without its unit its Go name would be postedAt's, so it keeps it.",
+					"isUnixMilli": true
 				}
 			],
 			"scoped": [
@@ -6472,6 +6480,7 @@
 		"settled"
 	],
 	"unixMilliTimeMembers": [
+		"postedAtMs",
 		"seenAt"
 	],
 	"unixMilliTextTimeMembers": [
