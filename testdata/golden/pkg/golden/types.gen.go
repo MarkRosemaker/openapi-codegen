@@ -25,6 +25,14 @@ import (
 var jsonOpts = json.JoinOptions(
 	json.RejectUnknownMembers(true),
 	json.WithMarshalers(json.JoinMarshalers(
+		json.MarshalToFunc(func(enc *jsontext.Encoder, v DateWrapper) error {
+			type plain DateWrapper
+			others, _ := json.GetOption(enc.Options(), json.WithMarshalers)
+			return json.MarshalEncode(enc, plain(v), json.WithMarshalers(json.JoinMarshalers(
+				json.MarshalToFunc(jsonutil.TimeMarshalStringUnixFor("postedAt")),
+				others,
+			)))
+		}),
 		json.MarshalToFunc(func(enc *jsontext.Encoder, v Visit) error {
 			type plain Visit
 			others, _ := json.GetOption(enc.Options(), json.WithMarshalers)
@@ -39,10 +47,19 @@ var jsonOpts = json.JoinOptions(
 		json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("at")),
 		json.MarshalToFunc(jsonutil.DateMarshalIntUnixFor("expires", "raw")),
 		json.MarshalToFunc(jsonutil.TimeMarshalIntUnixMilliFor("seenAt")),
+		json.MarshalToFunc(jsonutil.TimeMarshalStringUnixMilliFor("editedAt")),
 		json.MarshalToFunc(jsonutil.DateMarshalBasicFor("settled")),
 		json.MarshalToFunc(jsonutil.DateMarshalZeroAsNull),
 	)),
 	json.WithUnmarshalers(json.JoinUnmarshalers(
+		json.UnmarshalFromFunc(func(dec *jsontext.Decoder, v *DateWrapper) error {
+			type plain DateWrapper
+			others, _ := json.GetOption(dec.Options(), json.WithUnmarshalers)
+			return json.UnmarshalDecode(dec, (*plain)(v), json.WithUnmarshalers(json.JoinUnmarshalers(
+				json.UnmarshalFromFunc(jsonutil.TimeUnmarshalStringUnixFor("postedAt")),
+				others,
+			)))
+		}),
 		json.UnmarshalFromFunc(func(dec *jsontext.Decoder, v *Visit) error {
 			type plain Visit
 			others, _ := json.GetOption(dec.Options(), json.WithUnmarshalers)
@@ -54,6 +71,7 @@ var jsonOpts = json.JoinOptions(
 		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixFor("at")),
 		json.UnmarshalFromFunc(jsonutil.DateUnmarshalIntUnixFor("expires", "raw")),
 		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixMilliFor("seenAt")),
+		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalStringUnixMilliFor("editedAt")),
 		json.UnmarshalFromFunc(jsonutil.DateUnmarshalBasicFor("settled")),
 		json.UnmarshalFromFunc(jsonutil.URLUnmarshal),
 		json.UnmarshalFromFunc(jsonutil.Float64UnmarshalStringOrNumber),
@@ -72,6 +90,14 @@ var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false
 // It leaves out the members only responses carry, which the specification marks readOnly.
 // It fails on a value of an enum the specification does not list, so that the API never sees one.
 var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMarshalers(
+	json.MarshalToFunc(func(enc *jsontext.Encoder, v DateWrapper) error {
+		type plain DateWrapper
+		others, _ := json.GetOption(enc.Options(), json.WithMarshalers)
+		return json.MarshalEncode(enc, plain(v), json.WithMarshalers(json.JoinMarshalers(
+			json.MarshalToFunc(jsonutil.TimeMarshalStringUnixFor("postedAt")),
+			others,
+		)))
+	}),
 	json.MarshalToFunc(func(enc *jsontext.Encoder, v Visit) error {
 		type plain Visit
 		others, _ := json.GetOption(enc.Options(), json.WithMarshalers)
@@ -86,6 +112,7 @@ var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMa
 	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("at")),
 	json.MarshalToFunc(jsonutil.DateMarshalIntUnixFor("expires", "raw")),
 	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixMilliFor("seenAt")),
+	json.MarshalToFunc(jsonutil.TimeMarshalStringUnixMilliFor("editedAt")),
 	json.MarshalToFunc(jsonutil.DateMarshalBasicFor("settled")),
 	json.MarshalToFunc(jsonutil.DateMarshalZeroAsNull),
 	json.MarshalToFunc(func(enc *jsontext.Encoder, v Meta) error {
@@ -123,6 +150,14 @@ var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMa
 // jsonOptsResponse is jsonOpts for a response body: it leaves out the members only requests carry, which the
 // specification marks writeOnly.
 var jsonOptsResponse = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMarshalers(
+	json.MarshalToFunc(func(enc *jsontext.Encoder, v DateWrapper) error {
+		type plain DateWrapper
+		others, _ := json.GetOption(enc.Options(), json.WithMarshalers)
+		return json.MarshalEncode(enc, plain(v), json.WithMarshalers(json.JoinMarshalers(
+			json.MarshalToFunc(jsonutil.TimeMarshalStringUnixFor("postedAt")),
+			others,
+		)))
+	}),
 	json.MarshalToFunc(func(enc *jsontext.Encoder, v Visit) error {
 		type plain Visit
 		others, _ := json.GetOption(enc.Options(), json.WithMarshalers)
@@ -137,6 +172,7 @@ var jsonOptsResponse = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinM
 	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("at")),
 	json.MarshalToFunc(jsonutil.DateMarshalIntUnixFor("expires", "raw")),
 	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixMilliFor("seenAt")),
+	json.MarshalToFunc(jsonutil.TimeMarshalStringUnixMilliFor("editedAt")),
 	json.MarshalToFunc(jsonutil.DateMarshalBasicFor("settled")),
 	json.MarshalToFunc(jsonutil.DateMarshalZeroAsNull),
 	json.MarshalToFunc(func(enc *jsontext.Encoder, v User) error {
@@ -226,6 +262,8 @@ type QueryStylesParams struct {
 	At time.Time
 	// A Unix time in milliseconds.
 	Seen time.Time
+	// A Unix time written as a string of seconds, which a query writes as it writes an integer.
+	Posted time.Time
 	// A date.
 	On civil.Date
 	// A named array: the parameter keeps its name.
@@ -903,6 +941,10 @@ type DateWrapper struct {
 	Settled civil.Date `json:"settled,omitzero"`
 	// A time in Unix milliseconds, among times of other forms.
 	SeenAt time.Time `json:"seenAt,omitzero"`
+	// A time written as a string of Unix seconds, among times of other forms.
+	PostedAt time.Time `json:"postedAt,omitzero"`
+	// A time written as a string of Unix milliseconds, among times of other forms.
+	EditedAt time.Time `json:"editedAt,omitzero"`
 }
 
 // Emoji defines a model
@@ -3790,9 +3832,10 @@ func (v *ViewGroupBy) MarshalJSONTo(enc *jsontext.Encoder) error {
 	return enc.WriteToken(jsontext.Null)
 }
 
-// Its seenAt is a time in Unix seconds, which DateWrapper's seenAt holds in milliseconds: it reads and writes it itself.
+// Its seenAt is a time in Unix seconds, which DateWrapper's seenAt holds in milliseconds, and its postedAt is RFC 3339, which DateWrapper's holds as a string of Unix seconds: it reads and writes them itself.
 type Visit struct {
-	SeenAt time.Time `json:"seenAt"`
+	SeenAt   time.Time `json:"seenAt"`
+	PostedAt time.Time `json:"postedAt,omitzero"`
 }
 
 // jsonOptsOf is jsonOpts, or jsonOptsLenient where dec accepts members the specification does not know.

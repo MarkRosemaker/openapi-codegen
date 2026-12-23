@@ -16,10 +16,10 @@ github.com/MarkRosemaker/errpath
 # github.com/MarkRosemaker/json2yaml v0.0.0-20261222230451-5a37174607c4
 ## explicit; go 1.27
 github.com/MarkRosemaker/json2yaml
-# github.com/MarkRosemaker/jsonutil v0.0.0-20261222230440-ac72cbf06dc2
+# github.com/MarkRosemaker/jsonutil v0.0.0-20261223140051-ed4db54e3f4d
 ## explicit; go 1.27
 github.com/MarkRosemaker/jsonutil
-# github.com/MarkRosemaker/openapi v0.0.0-20261222231139-5ac01c9d1215
+# github.com/MarkRosemaker/openapi v0.0.0-20261223140033-b46c748ea056
 ## explicit; go 1.27
 github.com/MarkRosemaker/openapi
 # github.com/MarkRosemaker/openapi-compare v0.0.0-20261223000218-fddbc492b640

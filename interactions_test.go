@@ -636,6 +636,14 @@ func TestBodyLiteral(t *testing.T) {
           "level": {"$ref": "#/components/schemas/Level"},
           "nickname": {"type": "string"}
         }
+      },
+      "Post": {
+        "type": "object",
+        "properties": {
+          "posted": {"type": "string", "format": "date-time-s"},
+          "edited": {"type": "array", "items": {"type": "string", "format": "date-time-ms"}},
+          "seen": {"type": "integer", "format": "date-time-ms"}
+        }
       }
     }
   }
@@ -676,6 +684,13 @@ func TestBodyLiteral(t *testing.T) {
 		{"[]Level", `[1,3]`, "[]Level{LevelOne, LevelThree}"},
 		{"[]string", `"x"`, `apitest.MustDecode[[]string](t, "\"x\"", jsonOpts)`},
 		{"bool", `false`, "false"},
+		// unix time, as an integer or as a string of one, is the time it holds
+		{
+			"Post", `{"posted":"1795464914","edited":["1795464914123"],"seen":1795464914123}`,
+			"Post{\nPosted: time.Date(2026, 11, 23, 20, 15, 14, 0, time.UTC),\n" +
+				"Edited: []time.Time{time.Date(2026, 11, 23, 20, 15, 14, 123000000, time.UTC)},\n" +
+				"Seen: time.Date(2026, 11, 23, 20, 15, 14, 123000000, time.UTC),\n}",
+		},
 	} {
 		var v any
 		if err := json.Unmarshal([]byte(tc.value), &v); err != nil {
