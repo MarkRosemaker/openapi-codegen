@@ -1,0 +1,32 @@
+[
+	{
+		"request": {
+			"method": "GET",
+			"url": "https://api.example.com/quote?symbol=IBM"
+		},
+		"response": {
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"price": "280.76"
+			}
+		}
+	},
+	{
+		"request": {
+			"method": "GET",
+			"url": "https://api.example.com/quote?symbol=MSFT"
+		},
+		"response": {
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"Information": "The daily limit is reached."
+			}
+		}
+	}
+]
