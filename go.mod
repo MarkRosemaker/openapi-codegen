@@ -7,7 +7,7 @@ require (
 	github.com/MarkRosemaker/codegen v0.0.0-20261222230512-7a34ed4629b0
 	github.com/MarkRosemaker/errpath v0.0.0-20261222230438-b19682b21934
 	github.com/MarkRosemaker/openapi v0.0.0-20261223153836-fe0a72673ea9
-	github.com/MarkRosemaker/openapi-compress v0.0.0-20261223154539-478dd4df2c88
+	github.com/MarkRosemaker/openapi-compress v0.0.0-20261223181908-91f39201e0f4
 	github.com/MarkRosemaker/openapi-edit v0.0.0-20261223154238-6ae3a8517111
 	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261223154055-391e69f2bad8
 	github.com/MarkRosemaker/ordmap v0.0.0-20261222230633-b151a96bfe5e
