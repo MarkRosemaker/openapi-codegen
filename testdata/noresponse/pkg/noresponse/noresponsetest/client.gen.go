@@ -23,12 +23,12 @@ func NewClient(tb testing.TB, svc noresponse.Service, opts ...noresponse.ClientO
 	tb.Helper()
 
 	mux := http.NewServeMux()
-	noresponse.RegisterService(svc, mux, basePath)
+	noresponse.RegisterService(svc, mux, "")
 
 	srv := httptest.NewServer(mux)
 	tb.Cleanup(srv.Close)
 
-	base, err := url.Parse(srv.URL + basePath)
+	base, err := url.Parse(srv.URL)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -43,6 +43,3 @@ func NewClient(tb testing.TB, svc noresponse.Service, opts ...noresponse.ClientO
 
 	return c
 }
-
-// basePath is the path of the API's base URL, under which the server answers.
-const basePath = ""

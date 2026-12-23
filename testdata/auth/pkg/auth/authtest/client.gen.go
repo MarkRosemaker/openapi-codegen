@@ -23,12 +23,12 @@ func NewClient(tb testing.TB, svc auth.Service, opts ...auth.ClientOption) *auth
 	tb.Helper()
 
 	mux := http.NewServeMux()
-	auth.RegisterService(svc, mux, basePath)
+	auth.RegisterService(svc, mux, "")
 
 	srv := httptest.NewServer(mux)
 	tb.Cleanup(srv.Close)
 
-	base, err := url.Parse(srv.URL + basePath)
+	base, err := url.Parse(srv.URL)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -49,6 +49,3 @@ func NewClient(tb testing.TB, svc auth.Service, opts ...auth.ClientOption) *auth
 
 	return c
 }
-
-// basePath is the path of the API's base URL, under which the server answers.
-const basePath = ""
