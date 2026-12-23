@@ -489,19 +489,19 @@ func fromUnionSchema(name string, s *openapi.Schema, isOneOf bool) (*Schema, err
 }
 
 // unionVariantFieldName derives an exported Go field name from a union
-// variant's resolved type, e.g. "Card" for *Card, "UUID" for uuid.UUID.
+// variant's resolved type, e.g. "Card" for *Card, "UUID" for uuid.UUID,
+// "Int" for [][]int and "MapOfInt" for map[string][]int.
 func unionVariantFieldName(t *GoType, index int) string {
-	name := t.Name
+	name, maps := element(t.Name)
 	if i := strings.LastIndex(name, "."); i >= 0 {
 		name = name[i+1:] // strip package qualifier, e.g. "uuid.UUID" -> "UUID"
 	}
 
-	switch {
-	case name == "struct{}":
+	if name == "struct{}" {
 		name = "object" // an object with no properties of its own
-	case strings.HasPrefix(name, "map[string]"):
-		name = "map of " + strings.TrimPrefix(name, "map[string]")
 	}
+
+	name = strings.Repeat("map of ", maps) + name
 
 	// a type's own exported name is kept as it is, which Go-style casing could change, such as URL2 to Url2
 	if !isExported(name) || !token.IsIdentifier(name) {
@@ -513,6 +513,25 @@ func unionVariantFieldName(t *GoType, index int) string {
 	}
 
 	return name
+}
+
+// element returns the type at the bottom of slices, arrays, pointers and maps of strings, and how many maps it is in.
+func element(name string) (string, int) {
+	maps := 0
+
+	for {
+		switch {
+		case strings.HasPrefix(name, "map[string]"):
+			name = strings.TrimPrefix(name, "map[string]")
+			maps++
+		case strings.HasPrefix(name, "*"):
+			name = name[1:]
+		case strings.HasPrefix(name, "[") && strings.Contains(name, "]"):
+			name = name[strings.Index(name, "]")+1:]
+		default:
+			return name, maps
+		}
+	}
 }
 
 func getDescription(s *openapi.Schema, name string) string {

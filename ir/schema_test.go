@@ -380,6 +380,43 @@ func TestFromDocument_UnionFieldTypes(t *testing.T) {
 	}
 }
 
+// An alternative is named after the type at the bottom of its slices and maps, however deep: OpenAI's prompt is a
+// string, strings, tokens or arrays of tokens.
+func TestFromDocument_UnionFieldNames(t *testing.T) {
+	t.Parallel()
+
+	doc := loadSchemas(t, `{
+		"Prompt": {"oneOf": [
+			{"type": "string"},
+			{"type": "array", "items": {"type": "string"}},
+			{"type": "array", "items": {"type": "integer"}},
+			{"type": "array", "items": {"type": "array", "items": {"type": "integer"}}},
+			{"type": "array", "items": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}}},
+			{"type": "array", "items": {"type": "array", "items": {"$ref": "#/components/schemas/Owner"}}},
+			{"type": "array", "items": {"type": "object", "additionalProperties": {"type": "integer"}}}
+		]},
+		"Owner": {"type": "object", "required": ["id"], "properties": {"id": {"type": "string"}}}
+	}`)
+
+	var got []string
+	for _, v := range schemaNamed(t, doc, "Prompt").UnionVariants {
+		got = append(got, v.FieldName+" "+v.FieldType())
+	}
+
+	want := []string{
+		"String string",
+		"String2 []string",
+		"Int []int",
+		"Int2 [][]int",
+		"Float64 [][][]float64",
+		"Owners []Owners",
+		"MapOfInt []map[string]int",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
 func TestFromComponentSchemas_Enum(t *testing.T) {
 	schemas := openapi.Schemas{}
 	schemas.Set("Status", &openapi.Schema{
