@@ -32,10 +32,10 @@ function reportApiError(operationId, status, message) {
 
 async function apiFetch(path, options = {}) {
     const {
-        method = "GET", operationId = "Request"
+        method = "GET", operationId = "Request", timeout = TIMEOUT
     } = options;
     const ctrl = new AbortController();
-    const timeoutId = setTimeout(() => ctrl.abort(), TIMEOUT);
+    const timeoutId = setTimeout(() => ctrl.abort(), timeout);
 
     try {
         const res = await fetch(API_BASE + path, {
@@ -68,7 +68,7 @@ async function apiFetch(path, options = {}) {
         clearTimeout(timeoutId);
         if (err.name === "AbortError") {
             console.error(`Request timeout: ${path}`);
-            reportApiError(operationId, "timeout", `${path} did not respond in time`);
+            reportApiError(operationId, "timeout", `${path} did not respond within ${timeout / 1000} seconds`);
         } else {
             console.error(`Request failed: ${path}`, err);
             reportApiError(operationId, "network", err.message || "Network error");

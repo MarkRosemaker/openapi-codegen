@@ -52,6 +52,7 @@
     "/statements": {
       "get": {
         "operationId": "GetStatement",
+        "x-timeout": "30s",
         "description": "An XML response is decoded with encoding/xml into the type its schema says: the root element, an attribute, child elements, a list whose items stand side by side, a wrapped list, and the elements only an error answer holds, which may be left out.",
         "parameters": [
           {
@@ -70,6 +71,7 @@
     "/profile": {
       "get": {
         "operationId": "getProfile",
+        "x-timeout": "1m",
         "description": "An HTML page whose schema is that of the JSON-LD it carries, as x-json-ld marks it: the client decodes that data from the page.",
         "responses": {
           "200": {

@@ -122,7 +122,8 @@
 			],
 			"successReturn": {
 				"name": "Statement"
-			}
+			},
+			"timeoutMS": 30000
 		},
 		{
 			"name": "GetProfile",
@@ -149,7 +150,8 @@
 			"successReturn": {
 				"name": "LinkedData",
 				"isNilable": true
-			}
+			},
+			"timeoutMS": 60000
 		},
 		{
 			"name": "GetChannel",
