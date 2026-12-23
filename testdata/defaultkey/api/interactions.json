@@ -1,0 +1,10 @@
+[
+	{
+		"request": {"method": "GET", "url": "https://api.example.com/api/problems/all/", "header": {"X-Csrftoken": "****"}},
+		"response": {"statusCode": 200, "header": {"Content-Type": "text/html; charset=utf-8"}, "body": {"num_total": 2}}
+	},
+	{
+		"request": {"method": "GET", "url": "https://api.example.com/api/problems/all/", "header": {"Cookie": "****", "X-Csrftoken": "****"}},
+		"response": {"statusCode": 200, "header": {"Content-Type": "text/html; charset=utf-8"}, "body": {"num_total": 2}}
+	}
+]

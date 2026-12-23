@@ -172,3 +172,34 @@ func TestClient_Error(t *testing.T) {
 		})
 	})
 }
+
+func TestClient_Interactions(t *testing.T) {
+	ctx := t.Context()
+	t.Setenv("PROBLEMS_CSRF_TOKEN", "**************************************************")
+
+	t.Setenv("PROBLEMS_SESSION", "")
+
+	last := &apitest.LastBody{Next: apitest.Replay(t, "../../api/interactions.json")}
+
+	c, err := NewClient(WithHTTPClient(&http.Client{Transport: last}))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	withSession, err := NewClient(WithHTTPClient(&http.Client{Transport: last}), WithSession("**************************************************"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if out, err := c.ListProblems(ctx, "all"); err != nil {
+		t.Fatalf("ListProblems: %v", err)
+	} else {
+		apitest.DecodedAsSent(t, "ListProblems", out, last.Body, jsonOpts)
+	}
+
+	if out, err := withSession.ListProblems(ctx, "all"); err != nil {
+		t.Fatalf("ListProblems: %v", err)
+	} else {
+		apitest.DecodedAsSent(t, "ListProblems", out, last.Body, jsonOpts)
+	}
+}
