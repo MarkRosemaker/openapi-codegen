@@ -187,6 +187,16 @@ func (UnimplementedService) SendChunk(context.Context, *Chunk) error {
 	return unimplemented("SendChunk")
 }
 
+// GetGlobalQuote answers 501 Not Implemented.
+func (UnimplementedService) GetGlobalQuote(context.Context, GetGlobalQuoteParams) error {
+	return unimplemented("GetGlobalQuote")
+}
+
+// GetOverview answers 501 Not Implemented.
+func (UnimplementedService) GetOverview(context.Context, GetOverviewParams) error {
+	return unimplemented("GetOverview")
+}
+
 // unimplemented is the error an operation of [UnimplementedService] answers with.
 func unimplemented(op string) error {
 	return server.NewError(http.StatusNotImplemented, errors.New(op+" is not implemented by the fake"))

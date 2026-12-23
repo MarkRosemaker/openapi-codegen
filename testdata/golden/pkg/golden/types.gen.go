@@ -282,6 +282,16 @@ type QueryStylesParams struct {
 	Ratio float32
 }
 
+// GetGlobalQuoteParams holds the query parameters for GetGlobalQuote.
+type GetGlobalQuoteParams struct {
+	Symbol string
+}
+
+// GetOverviewParams holds the query parameters for GetOverview.
+type GetOverviewParams struct {
+	Symbol string
+}
+
 // Statement comes in one of several content types, and the field of the one it came in is set.
 //
 // The report as CSV, or, while it is being made, XML that says so: the method returns a struct named after the response, of a field for each, of which the one the answer came in is set.
