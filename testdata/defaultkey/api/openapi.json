@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": {"title": "Problems API", "version": "1", "description": "What LeetCode's API needs: an API key that is no secret, sent by default and read from the environment variable the scheme names; a session cookie besides it, sent only where set; paths that end in a slash; and JSON that calls itself text/html, marked x-json. TestCodegen_TestData generates pkg/defaultkey from it, and defaultkey_test.go there checks all four. Edit them by hand."},
+  "info": {"title": "Problems API", "version": "1", "description": "What LeetCode's API needs: an API key that is no secret, sent by default and read from the environment variable the scheme names; a session cookie besides it, sent only where set; paths that end in a slash; and JSON that calls itself text/html, marked x-json. TestCodegen_TestData generates pkg/defaultkey from it, and defaultkey_test.go there checks all four; a call recorded with the session replays on a client that sends it. Edit them by hand."},
   "servers": [{"url": "https://api.example.com/api"}],
   "security": [{"csrfToken": [], "session": []}, {"csrfToken": []}],
   "paths": {
