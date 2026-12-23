@@ -1461,8 +1461,29 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "ok"
+          "200": {
+            "description": "Rows of rows: each row of the matrix is a slice of its own, not a number.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "correlation"
+                  ],
+                  "properties": {
+                    "correlation": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

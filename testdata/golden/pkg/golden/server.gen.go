@@ -61,7 +61,7 @@ type Service interface {
 	CreateView(ctx context.Context, body CreateView) error
 	SendChunk(ctx context.Context, body *Chunk) error
 	GetGlobalQuote(ctx context.Context, params GetGlobalQuoteParams) error
-	GetOverview(ctx context.Context, params GetOverviewParams) error
+	GetOverview(ctx context.Context, params GetOverviewParams) (*Overview, error)
 }
 
 // RegisterService registers a [Service] with an [*http.ServeMux].
@@ -1220,12 +1220,19 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 				return
 			}
 
-			if err := svc.GetOverview(ctx, params); err != nil {
+			res, err := svc.GetOverview(ctx, params)
+			if err != nil {
 				writeError(ctx, l, w, err)
 				return
 			}
 
-			w.WriteHeader(http.StatusNoContent)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+
+			if err := json.MarshalWrite(w, res, jsonOptsResponse); err != nil {
+				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
 
 			l.DebugContext(ctx, "success")
 		}

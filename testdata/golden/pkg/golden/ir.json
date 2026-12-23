@@ -2006,12 +2006,19 @@
 			"paramStructName": "GetOverviewParams",
 			"responses": [
 				{
-					"statusCode": "204",
-					"goConstant": "http.StatusNoContent",
-					"description": "ok",
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "Rows of rows: each row of the matrix is a slice of its own, not a number.",
+					"contentType": "application/json",
+					"goType": {
+						"name": "Overview"
+					},
 					"isSuccess": true
 				}
-			]
+			],
+			"successReturn": {
+				"name": "Overview"
+			}
 		}
 	],
 	"answers": [
@@ -4424,6 +4431,19 @@
 					"jsonName": "message",
 					"type": "string",
 					"jsonTag": "json:\"message\"",
+					"required": true
+				}
+			]
+		},
+		{
+			"name": "Overview",
+			"description": "Overview defines a model",
+			"fields": [
+				{
+					"name": "Correlation",
+					"jsonName": "correlation",
+					"type": "[][]float64",
+					"jsonTag": "json:\"correlation\"",
 					"required": true
 				}
 			]

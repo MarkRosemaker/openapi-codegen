@@ -2176,6 +2176,11 @@ type Overloaded struct {
 	Message string `json:"message"`
 }
 
+// Overview defines a model
+type Overview struct {
+	Correlation [][]float64 `json:"correlation"`
+}
+
 // A union that can be null of alternatives a discriminator tells apart: being null comes first.
 // Owner is an untagged oneOf union: exactly one field is set after unmarshaling.
 type Owner struct {

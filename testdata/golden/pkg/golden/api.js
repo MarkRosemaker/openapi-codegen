@@ -46,7 +46,7 @@
  *   window.API.createView();
  *   window.API.sendChunk();
  *   window.API.getGlobalQuote();
- *   window.API.getOverview();
+ *   const result = await window.API.getOverview();
  **/
 
 const API_BASE = "https://api.example.com/v1";

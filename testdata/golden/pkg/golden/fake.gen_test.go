@@ -273,7 +273,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	})
 
 	t.Run("GetOverview", func(t *testing.T) {
-		err := c.GetOverview(t.Context(), GetOverviewParams{Symbol: "sample", Limit: 1})
+		_, err := c.GetOverview(t.Context(), GetOverviewParams{Symbol: "sample", Limit: 1})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -387,8 +387,8 @@ func (answering) GetGlobalQuote(context.Context, GetGlobalQuoteParams) error {
 	return nil
 }
 
-func (answering) GetOverview(context.Context, GetOverviewParams) error {
-	return nil
+func (answering) GetOverview(context.Context, GetOverviewParams) (*Overview, error) {
+	return new(Overview), nil
 }
 
 // TestFake_Answered calls each operation a fake answers with success: the server must encode what the fake returns,
@@ -570,7 +570,7 @@ func TestFake_Answered(t *testing.T) {
 	})
 
 	t.Run("GetOverview", func(t *testing.T) {
-		if err := c.GetOverview(t.Context(), GetOverviewParams{Symbol: "sample", Limit: 1}); err != nil {
+		if _, err := c.GetOverview(t.Context(), GetOverviewParams{Symbol: "sample", Limit: 1}); err != nil {
 			t.Fatal(err)
 		}
 	})

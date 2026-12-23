@@ -1951,7 +1951,7 @@ func (c *Client) GetGlobalQuote(ctx context.Context, params GetGlobalQuoteParams
 // Another at /query, with function=OVERVIEW. The fake's tests reach it with the function, so it refuses an integer it cannot parse with 400 Bad Request, not 404 Not Found.
 //
 //	GET /query?function=OVERVIEW
-func (c *Client) GetOverview(ctx context.Context, params GetOverviewParams) error {
+func (c *Client) GetOverview(ctx context.Context, params GetOverviewParams) (*Overview, error) {
 	u := c.baseURL.JoinPath("query")
 
 	q := make(url.Values, 2)
@@ -1984,22 +1984,26 @@ func (c *Client) GetOverview(ctx context.Context, params GetOverviewParams) erro
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer rsp.Body.Close()
 
 	switch rsp.StatusCode {
-	case http.StatusNoContent:
-		// ok
+	case http.StatusOK:
+		// Rows of rows: each row of the matrix is a slice of its own, not a number.
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "":
+		case "application/json":
+			var out Overview
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				return nil, api.WrapDecodingError(rsp, err)
+			}
 
-			return nil
+			return &out, nil
 		default:
-			return api.NewErrUnknownContentType(rsp)
+			return nil, api.NewErrUnknownContentType(rsp)
 		}
 	default:
-		return api.NewErrUnknownStatusCode(rsp)
+		return nil, api.NewErrUnknownStatusCode(rsp)
 	}
 }
 

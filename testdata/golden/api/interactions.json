@@ -331,7 +331,21 @@
 			"url": "https://api.example.com/v1/query?symbol=IBM&function=OVERVIEW"
 		},
 		"response": {
-			"statusCode": 204
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"correlation": [
+					[
+						1
+					],
+					[
+						0.38,
+						1
+					]
+				]
+			}
 		}
 	},
 	{

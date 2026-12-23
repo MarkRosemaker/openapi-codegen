@@ -3240,7 +3240,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.GetOverview(t.Context(), GetOverviewParams{}); err == nil {
+			if _, err := c.GetOverview(t.Context(), GetOverviewParams{}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, io.EOF) {
 				t.Fatalf("want: %v, got: %v", io.EOF, err)
@@ -3260,7 +3260,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.GetOverview(t.Context(), GetOverviewParams{}); err == nil {
+			if _, err := c.GetOverview(t.Context(), GetOverviewParams{}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -3268,6 +3268,70 @@ func TestClient_Error(t *testing.T) {
 				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
 			} else if apiErr.Response.StatusCode != http.StatusTeapot {
 				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
+			}
+		})
+
+		t.Run("unknown content type", func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "foo")
+				w.WriteHeader(http.StatusOK)
+			}))
+			t.Cleanup(srv.Close)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.GetOverview(t.Context(), GetOverviewParams{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, api.ErrUnknownContentType) {
+				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
+			}
+		})
+
+		t.Run("decoding error", func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusOK)
+				_, _ = w.Write([]byte("invalid json"))
+			}))
+			t.Cleanup(srv.Close)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.GetOverview(t.Context(), GetOverviewParams{}); err == nil {
+				t.Fatal("expected error")
+			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			} else if _, ok := errors.AsType[*jsontext.SyntacticError](decErr.Err); !ok {
+				t.Fatalf("got: %T, want: *jsontext.SyntacticError", decErr.Err)
+			}
+		})
+
+		t.Run("unknown member", func(t *testing.T) {
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, Overview{}, jsonOpts))))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.GetOverview(t.Context(), GetOverviewParams{}); err == nil {
+				t.Fatal("the package's own type accepted a member it does not declare")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
 			}
 		})
 	})
@@ -3522,7 +3586,7 @@ func TestClient_Params(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		_ = c.GetOverview(t.Context(), GetOverviewParams{
+		_, _ = c.GetOverview(t.Context(), GetOverviewParams{
 			Symbol: "symbol",
 			Limit:  3,
 		})
@@ -3691,10 +3755,12 @@ func TestClient_Interactions(t *testing.T) {
 		t.Fatalf("GetProfile: %v", err)
 	}
 
-	if err := c.GetOverview(ctx, GetOverviewParams{
+	if out, err := c.GetOverview(ctx, GetOverviewParams{
 		Symbol: "IBM",
 	}); err != nil {
 		t.Fatalf("GetOverview: %v", err)
+	} else {
+		apitest.DecodedAsSent(t, "GetOverview", out, last.Body, jsonOpts)
 	}
 
 	if err := c.GetGlobalQuote(ctx, GetGlobalQuoteParams{

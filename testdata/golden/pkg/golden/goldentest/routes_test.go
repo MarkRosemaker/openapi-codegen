@@ -58,9 +58,9 @@ func (q functions) GetGlobalQuote(_ context.Context, params golden.GetGlobalQuot
 	return nil
 }
 
-func (q functions) GetOverview(_ context.Context, params golden.GetOverviewParams) error {
+func (q functions) GetOverview(_ context.Context, params golden.GetOverviewParams) (*golden.Overview, error) {
 	*q.called = append(*q.called, "overview of "+params.Symbol)
-	return nil
+	return &golden.Overview{}, nil
 }
 
 // Each call reaches its own operation, though both are at /query: the server routes on the function the client sends.
@@ -71,7 +71,7 @@ func TestRouteByQuery(t *testing.T) {
 
 	c := goldentest.NewClient(t, functions{called: &called})
 
-	if err := c.GetOverview(t.Context(), golden.GetOverviewParams{Symbol: "IBM"}); err != nil {
+	if _, err := c.GetOverview(t.Context(), golden.GetOverviewParams{Symbol: "IBM"}); err != nil {
 		t.Fatal(err)
 	}
 
