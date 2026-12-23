@@ -1268,6 +1268,15 @@
             }
           },
           {
+            "name": "posted",
+            "in": "query",
+            "description": "A Unix time written as a string of seconds, which a query writes as it writes an integer.",
+            "schema": {
+              "type": "string",
+              "format": "date-time-s"
+            }
+          },
+          {
             "name": "on",
             "in": "query",
             "description": "A date.",
@@ -3115,13 +3124,18 @@
         ]
       },
       "Visit": {
-        "description": "Its seenAt is a time in Unix seconds, which DateWrapper's seenAt holds in milliseconds: it reads and writes it itself.",
+        "description": "Its seenAt is a time in Unix seconds, which DateWrapper's seenAt holds in milliseconds, and its postedAt is RFC 3339, which DateWrapper's holds as a string of Unix seconds: it reads and writes them itself.",
         "type": "object",
         "properties": {
           "seenAt": {
             "type": "integer",
             "format": "date-time",
             "example": 1795464914
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-23T20:15:14Z"
           }
         },
         "required": [
@@ -3153,6 +3167,18 @@
             "type": "integer",
             "format": "date-time-ms",
             "example": 1795464914123
+          },
+          "postedAt": {
+            "description": "A time written as a string of Unix seconds, among times of other forms.",
+            "type": "string",
+            "format": "date-time-s",
+            "example": "1795464914"
+          },
+          "editedAt": {
+            "description": "A time written as a string of Unix milliseconds, among times of other forms.",
+            "type": "string",
+            "format": "date-time-ms",
+            "example": "1795464914123"
           }
         },
         "required": [

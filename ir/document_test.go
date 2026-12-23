@@ -379,6 +379,45 @@ func TestFromDocument_SpecialImports_StringTime(t *testing.T) {
 	}
 }
 
+func TestFromDocument_UnixTimeAsText(t *testing.T) {
+	// Where every time is a string of unix seconds, or every one of milliseconds, one marshaler writes them all.
+	for _, tc := range []struct {
+		format openapi.Format
+		want   func(*ir.Document) bool
+	}{
+		{openapi.FormatDateTimeS, func(d *ir.Document) bool { return d.HasUnixTextTimeFields && !d.HasUnixMilliTextTimeFields }},
+		{openapi.FormatDateTimeMs, func(d *ir.Document) bool { return d.HasUnixMilliTextTimeFields && !d.HasUnixTextTimeFields }},
+	} {
+		format := tc.format
+		event := &openapi.Schema{Type: openapi.TypeObject, Properties: openapi.Schemas{}}
+		event.Properties.Set("at", &openapi.Schema{Type: openapi.TypeString, Format: format})
+
+		doc := &openapi.Document{
+			OpenAPI: "3.1.0",
+			Info:    &openapi.Info{Title: "T", Version: "1"},
+			Servers: openapi.Servers{{URL: "https://example.com"}},
+		}
+		doc.Components.Schemas = openapi.Schemas{}
+		doc.Components.Schemas.Set("Event", event)
+
+		op := &openapi.Operation{OperationID: "listEvents"}
+		op.Responses = openapi.OperationResponses{} //nolint:exhaustive
+		op.Responses.Set("200", makeResponse("OK", "", nil))
+
+		doc.Paths = openapi.Paths{}
+		doc.Paths.Set("/events", &openapi.PathItem{Get: op})
+
+		irDoc, err := ir.FromDocument(doc, "pkg", "", false, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if !tc.want(irDoc) || irDoc.HasStringTimeFields || irDoc.Schemas[0].Fields[0].Type != "time.Time" {
+			t.Errorf("%s: got %+v", format, irDoc)
+		}
+	}
+}
+
 func TestFromDocument_APIUser(t *testing.T) {
 	doc := buildMinimalDoc()
 

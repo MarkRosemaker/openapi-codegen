@@ -1586,7 +1586,7 @@ func (c *Client) GetStatus(ctx context.Context) ([]byte, error) {
 func (c *Client) QueryStyles(ctx context.Context, page int, params QueryStylesParams) error {
 	u := c.baseURL.JoinPath("queries", strconv.Itoa(page))
 
-	q := make(url.Values, 24)
+	q := make(url.Values, 25)
 	escaped := url.Values{}
 
 	if len(params.Csv) > 0 {
@@ -1704,6 +1704,10 @@ func (c *Client) QueryStyles(ctx context.Context, page int, params QueryStylesPa
 
 	if !params.Seen.IsZero() {
 		q["seen"] = []string{strconv.FormatInt(params.Seen.UnixMilli(), 10)}
+	}
+
+	if !params.Posted.IsZero() {
+		q["posted"] = []string{strconv.Itoa(int(params.Posted.Unix()))}
 	}
 
 	if params.On != (civil.Date{}) {

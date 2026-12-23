@@ -8,10 +8,10 @@ github.com/MarkRosemaker/errpath v0.0.0-20261222230438-b19682b21934 h1:4nhVurIZm
 github.com/MarkRosemaker/errpath v0.0.0-20261222230438-b19682b21934/go.mod h1:B/7gFmUBRePXv7rWbghypv+cMqp0+rrXczHyN0In6LQ=
 github.com/MarkRosemaker/json2yaml v0.0.0-20261222230451-5a37174607c4 h1:89yhC+EhMyl6tcClO/ix7MeeSpPZuo1V2mgqe+ihoko=
 github.com/MarkRosemaker/json2yaml v0.0.0-20261222230451-5a37174607c4/go.mod h1:eUwIjjooIESK1Ymw4bbMdSDF6feAblyZjxyoo5o/W6U=
-github.com/MarkRosemaker/jsonutil v0.0.0-20261222230440-ac72cbf06dc2 h1:WtgxCMOw34zEjJFUZJlE0wTTCCgvEWLm2rOavc3yBcE=
-github.com/MarkRosemaker/jsonutil v0.0.0-20261222230440-ac72cbf06dc2/go.mod h1:SzjJlgYFlzpbFGvUUoQgfEsWlbai63bvhDPK8J0MNYM=
-github.com/MarkRosemaker/openapi v0.0.0-20261222231139-5ac01c9d1215 h1:8I+2QgIKLW7lRXXdzScjdmyF61JGfHTL1EGcw5FSM4w=
-github.com/MarkRosemaker/openapi v0.0.0-20261222231139-5ac01c9d1215/go.mod h1:wL+FQQkrkB9oZr7Zmg8S6jqld3kcQ92iYa/vAYK8620=
+github.com/MarkRosemaker/jsonutil v0.0.0-20261223140051-ed4db54e3f4d h1:aJEU9km6AbWSOV3atIcfm+bvQRN1lelwhAlv6q+y4E0=
+github.com/MarkRosemaker/jsonutil v0.0.0-20261223140051-ed4db54e3f4d/go.mod h1:SzjJlgYFlzpbFGvUUoQgfEsWlbai63bvhDPK8J0MNYM=
+github.com/MarkRosemaker/openapi v0.0.0-20261223140033-b46c748ea056 h1:JYA+TVqg1ol16RJZtJSj6RlMJdGjXcKcGYUm4ARYrwg=
+github.com/MarkRosemaker/openapi v0.0.0-20261223140033-b46c748ea056/go.mod h1:wL+FQQkrkB9oZr7Zmg8S6jqld3kcQ92iYa/vAYK8620=
 github.com/MarkRosemaker/openapi-compare v0.0.0-20261223000218-fddbc492b640 h1:3IIUo+5XpuDCX9F+jQsAUjAieoGUBksvqyuv2L2AlOI=
 github.com/MarkRosemaker/openapi-compare v0.0.0-20261223000218-fddbc492b640/go.mod h1:RX/8QuDBwYGK14VZSyYfMfpfQGt0bFv5TKPcLHscevE=
 github.com/MarkRosemaker/openapi-compress v0.0.0-20261223123405-d2505ab40d09 h1:qSZJSiy+/p1if3k/xutiCTbxj/o1STmYLMS0X7R6txo=

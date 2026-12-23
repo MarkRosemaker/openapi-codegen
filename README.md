@@ -250,6 +250,12 @@ How the specification maps onto Go:
   way, through jsonutil's `TimeMarshalIntUnixMilli` and the like, by member name
   where other forms are about. A query parameter of the format is sent and read
   the same way.
+- **Unix times as text** — a string of format `date-time-s`, such as
+  `"1795464914"`, or of format `date-time-ms`, such as `"1795464914123"`, is a
+  `time.Time`, written back as the same digits in a string, through jsonutil's
+  `TimeMarshalStringUnix`, `TimeMarshalStringUnixMilli` and the like, by member
+  name where other forms are about. A query parameter of either is sent and read
+  as its integer is.
 - **Durations in milliseconds** — an integer of format `duration-ms`, such as a
   snap's `dwellMs` of `10000`, is a `time.Duration`, written and read as
   milliseconds through jsonutil's `DurationMarshalIntMilli` and the like, by

@@ -1717,6 +1717,17 @@
 					"description": "A Unix time in milliseconds."
 				},
 				{
+					"varName": "params.Posted",
+					"goName": "posted",
+					"fieldName": "Posted",
+					"jsonName": "posted",
+					"type": "time.Time",
+					"parseExpr": "strconv.ParseInt(%s, 10, 64)",
+					"parseConv": "time.Unix(%s, 0)",
+					"isUnix": true,
+					"description": "A Unix time written as a string of seconds, which a query writes as it writes an integer."
+				},
+				{
 					"varName": "params.On",
 					"goName": "on",
 					"fieldName": "On",
@@ -2740,6 +2751,30 @@
 					"jsonTag": "json:\"seenAt,omitzero\"",
 					"description": "A time in Unix milliseconds, among times of other forms.",
 					"isUnixMilli": true
+				},
+				{
+					"name": "PostedAt",
+					"jsonName": "postedAt",
+					"type": "time.Time",
+					"jsonTag": "json:\"postedAt,omitzero\"",
+					"description": "A time written as a string of Unix seconds, among times of other forms.",
+					"isUnix": true,
+					"isUnixText": true
+				},
+				{
+					"name": "EditedAt",
+					"jsonName": "editedAt",
+					"type": "time.Time",
+					"jsonTag": "json:\"editedAt,omitzero\"",
+					"description": "A time written as a string of Unix milliseconds, among times of other forms.",
+					"isUnixMilli": true,
+					"isUnixText": true
+				}
+			],
+			"scoped": [
+				{
+					"marshaler": "jsonutil.TimeMarshalStringUnixFor(\"postedAt\")",
+					"unmarshaler": "jsonutil.TimeUnmarshalStringUnixFor(\"postedAt\")"
 				}
 			]
 		},
@@ -6312,7 +6347,7 @@
 		},
 		{
 			"name": "Visit",
-			"description": "Its seenAt is a time in Unix seconds, which DateWrapper's seenAt holds in milliseconds: it reads and writes it itself.",
+			"description": "Its seenAt is a time in Unix seconds, which DateWrapper's seenAt holds in milliseconds, and its postedAt is RFC 3339, which DateWrapper's holds as a string of Unix seconds: it reads and writes them itself.",
 			"fields": [
 				{
 					"name": "SeenAt",
@@ -6321,6 +6356,12 @@
 					"jsonTag": "json:\"seenAt\"",
 					"required": true,
 					"isUnix": true
+				},
+				{
+					"name": "PostedAt",
+					"jsonName": "postedAt",
+					"type": "time.Time",
+					"jsonTag": "json:\"postedAt,omitzero\""
 				}
 			],
 			"scoped": [
@@ -6348,6 +6389,9 @@
 	],
 	"unixMilliTimeMembers": [
 		"seenAt"
+	],
+	"unixMilliTextTimeMembers": [
+		"editedAt"
 	],
 	"durationMilliMembers": [
 		"dwellMs"

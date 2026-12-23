@@ -1,7 +1,7 @@
 // This file is written by hand, not by the generator.
 //
-// It pins how dates and date-times that are integers of unix time, in seconds or milliseconds, are written among those
-// that are strings: each as its own schema says, also through an embedded part and where a request leaves members out.
+// It pins how dates and date-times that are unix time, in seconds or milliseconds, as integers or as strings of them,
+// are written among those that are strings: each as its own schema says, also through an embedded part and where a request leaves members out.
 
 package golden
 
@@ -37,6 +37,20 @@ func TestUnix_AmongStrings(t *testing.T) {
 			in:   DateWrapper{Raw: day, Fmt: "2025-09-30", SeenAt: time.UnixMilli(1795464914123)},
 			opts: jsonOpts,
 			want: `{"raw":1759190400,"fmt":"2025-09-30","seenAt":1795464914123}`,
+		},
+		{
+			name: "unix time as text, in seconds and in milliseconds",
+			in: DateWrapper{
+				Raw: day, Fmt: "2025-09-30", PostedAt: time.Unix(1795464914, 0), EditedAt: time.UnixMilli(1795464914123),
+			},
+			opts: jsonOpts,
+			want: `{"raw":1759190400,"fmt":"2025-09-30","postedAt":"1795464914","editedAt":"1795464914123"}`,
+		},
+		{
+			name: "a member that is unix time as text in one schema stays RFC 3339 in another",
+			in:   Visit{SeenAt: time.Unix(1795464914, 0), PostedAt: time.Unix(1795464914, 0).UTC()},
+			opts: jsonOpts,
+			want: `{"seenAt":1795464914,"postedAt":"2026-11-23T20:15:14Z"}`,
 		},
 		{
 			name: "a string date-time stays a string",
