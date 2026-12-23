@@ -46,3 +46,40 @@ func TestRouteGroup(t *testing.T) {
 		}
 	}
 }
+
+// functions records which of two operations at one path, told apart by the function their keys fix, it was asked for.
+type functions struct {
+	golden.UnimplementedService
+	called *[]string
+}
+
+func (q functions) GetGlobalQuote(_ context.Context, params golden.GetGlobalQuoteParams) error {
+	*q.called = append(*q.called, "quote of "+params.Symbol)
+	return nil
+}
+
+func (q functions) GetOverview(_ context.Context, params golden.GetOverviewParams) error {
+	*q.called = append(*q.called, "overview of "+params.Symbol)
+	return nil
+}
+
+// Each call reaches its own operation, though both are at /query: the server routes on the function the client sends.
+func TestRouteByQuery(t *testing.T) {
+	t.Parallel()
+
+	var called []string
+
+	c := goldentest.NewClient(t, functions{called: &called})
+
+	if err := c.GetOverview(t.Context(), golden.GetOverviewParams{Symbol: "IBM"}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := c.GetGlobalQuote(t.Context(), golden.GetGlobalQuoteParams{Symbol: "MSFT"}); err != nil {
+		t.Fatal(err)
+	}
+
+	if want := []string{"overview of IBM", "quote of MSFT"}; !slices.Equal(called, want) {
+		t.Errorf("got %q, want %q", called, want)
+	}
+}

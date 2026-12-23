@@ -1415,6 +1415,50 @@
           }
         }
       }
+    },
+    "/query?function=GLOBAL_QUOTE": {
+      "get": {
+        "operationId": "getGlobalQuote",
+        "description": "One of the operations at /query, told apart by the function its key fixes, as Alpha Vantage's are: the client sends it, and the server routes on it.",
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "IBM"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/query?function=OVERVIEW": {
+      "get": {
+        "operationId": "getOverview",
+        "description": "Another at /query, with function=OVERVIEW.",
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "IBM"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "ok"
+          }
+        }
+      }
     }
   },
   "components": {

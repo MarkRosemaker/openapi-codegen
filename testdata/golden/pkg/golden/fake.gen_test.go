@@ -264,6 +264,20 @@ func TestFake_Unimplemented(t *testing.T) {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
 	})
+
+	t.Run("GetGlobalQuote", func(t *testing.T) {
+		err := c.GetGlobalQuote(t.Context(), GetGlobalQuoteParams{Symbol: "sample"})
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
+	t.Run("GetOverview", func(t *testing.T) {
+		err := c.GetOverview(t.Context(), GetOverviewParams{Symbol: "sample"})
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
 }
 
 // answering is a fake that answers each operation it can with success: a value of what the operation returns.
@@ -366,6 +380,14 @@ func (answering) CreateView(context.Context, CreateView) error {
 }
 
 func (answering) SendChunk(context.Context, *Chunk) error {
+	return nil
+}
+
+func (answering) GetGlobalQuote(context.Context, GetGlobalQuoteParams) error {
+	return nil
+}
+
+func (answering) GetOverview(context.Context, GetOverviewParams) error {
 	return nil
 }
 
@@ -537,6 +559,18 @@ func TestFake_Answered(t *testing.T) {
 
 	t.Run("SendChunk", func(t *testing.T) {
 		if err := c.SendChunk(t.Context(), nil); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("GetGlobalQuote", func(t *testing.T) {
+		if err := c.GetGlobalQuote(t.Context(), GetGlobalQuoteParams{Symbol: "sample"}); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("GetOverview", func(t *testing.T) {
+		if err := c.GetOverview(t.Context(), GetOverviewParams{Symbol: "sample"}); err != nil {
 			t.Fatal(err)
 		}
 	})

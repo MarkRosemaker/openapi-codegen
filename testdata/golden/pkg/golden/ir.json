@@ -1922,6 +1922,88 @@
 					"isSuccess": true
 				}
 			]
+		},
+		{
+			"name": "GetGlobalQuote",
+			"description": "One of the operations at /query, told apart by the function its key fixes, as Alpha Vantage's are: the client sends it, and the server routes on it.",
+			"method": "GET",
+			"pathTemplate": "/query",
+			"pathQuery": "function=GLOBAL_QUOTE",
+			"joinPathArgs": [
+				"\"query\""
+			],
+			"queryParams": [
+				{
+					"varName": "params.Symbol",
+					"goName": "symbol",
+					"fieldName": "Symbol",
+					"jsonName": "symbol",
+					"type": "string",
+					"required": true,
+					"parseExpr": "%s",
+					"parseErrFree": true
+				}
+			],
+			"fixedParams": [
+				{
+					"jsonName": "function",
+					"type": "string",
+					"required": true,
+					"value": "\"GLOBAL_QUOTE\"",
+					"in": "query"
+				}
+			],
+			"hasParams": true,
+			"paramStructName": "GetGlobalQuoteParams",
+			"responses": [
+				{
+					"statusCode": "204",
+					"goConstant": "http.StatusNoContent",
+					"description": "ok",
+					"isSuccess": true
+				}
+			]
+		},
+		{
+			"name": "GetOverview",
+			"description": "Another at /query, with function=OVERVIEW.",
+			"method": "GET",
+			"pathTemplate": "/query",
+			"pathQuery": "function=OVERVIEW",
+			"joinPathArgs": [
+				"\"query\""
+			],
+			"queryParams": [
+				{
+					"varName": "params.Symbol",
+					"goName": "symbol",
+					"fieldName": "Symbol",
+					"jsonName": "symbol",
+					"type": "string",
+					"required": true,
+					"parseExpr": "%s",
+					"parseErrFree": true
+				}
+			],
+			"fixedParams": [
+				{
+					"jsonName": "function",
+					"type": "string",
+					"required": true,
+					"value": "\"OVERVIEW\"",
+					"in": "query"
+				}
+			],
+			"hasParams": true,
+			"paramStructName": "GetOverviewParams",
+			"responses": [
+				{
+					"statusCode": "204",
+					"goConstant": "http.StatusNoContent",
+					"description": "ok",
+					"isSuccess": true
+				}
+			]
 		}
 	],
 	"answers": [

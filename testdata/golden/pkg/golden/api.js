@@ -45,6 +45,8 @@
  *   window.API.queryStyles(page);
  *   window.API.createView();
  *   window.API.sendChunk();
+ *   window.API.getGlobalQuote();
+ *   window.API.getOverview();
  **/
 
 const API_BASE = "https://api.example.com/v1";
@@ -343,4 +345,20 @@ window.API = {
         body: formData(body),
         operationId: "SendChunk",
     }),
+    // GET /query?function=GLOBAL_QUOTE
+    getGlobalQuote: (params = {}) => {
+        const q = new URLSearchParams("function=GLOBAL_QUOTE");
+        if (params.symbol != null) q.set("symbol", String(params.symbol));
+        return apiFetch(`/query?${q}`, {
+            operationId: "GetGlobalQuote",
+        });
+    },
+    // GET /query?function=OVERVIEW
+    getOverview: (params = {}) => {
+        const q = new URLSearchParams("function=OVERVIEW");
+        if (params.symbol != null) q.set("symbol", String(params.symbol));
+        return apiFetch(`/query?${q}`, {
+            operationId: "GetOverview",
+        });
+    },
 };

@@ -60,6 +60,8 @@ type Service interface {
 	QueryStyles(ctx context.Context, page int, params QueryStylesParams) error
 	CreateView(ctx context.Context, body CreateView) error
 	SendChunk(ctx context.Context, body *Chunk) error
+	GetGlobalQuote(ctx context.Context, params GetGlobalQuoteParams) error
+	GetOverview(ctx context.Context, params GetOverviewParams) error
 }
 
 // RegisterService registers a [Service] with an [*http.ServeMux].
@@ -1173,6 +1175,64 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 		mux.HandleFunc(fmt.Sprintf("POST %s", path), handle)
 	}
 
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/query")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "GetGlobalQuote"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			params, err := parseGetGlobalQuoteArgs(r)
+			if err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			if err := svc.GetGlobalQuote(ctx, params); err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.WriteHeader(http.StatusNoContent)
+
+			l.DebugContext(ctx, "success")
+		}
+
+		grouped["GetGlobalQuote"] = handle
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/query")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "GetOverview"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			params, err := parseGetOverviewArgs(r)
+			if err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			if err := svc.GetOverview(ctx, params); err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.WriteHeader(http.StatusNoContent)
+
+			l.DebugContext(ctx, "success")
+		}
+
+		grouped["GetOverview"] = handle
+	}
+
 	mux.HandleFunc(fmt.Sprintf("GET %s/{route_rest...}", pathPrefix), dispatch(pathPrefix, []route{
 		{segments: []string{"trials", "active", "{owner}"}, handle: grouped["ListActiveTrials"]},
 		{segments: []string{"quotes", "latest.json"}, handle: grouped["GetLatestQuote"]},
@@ -1186,6 +1246,8 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 		{segments: []string{"reports", "{format}"}, handle: grouped["DownloadReport"]},
 		{segments: []string{"queries", "{page}"}, handle: grouped["QueryStyles"]},
 		{segments: []string{"files", "{path...}"}, handle: grouped["GetFile"]},
+		{segments: []string{"query"}, query: map[string]string{"function": "GLOBAL_QUOTE"}, handle: grouped["GetGlobalQuote"]},
+		{segments: []string{"query"}, query: map[string]string{"function": "OVERVIEW"}, handle: grouped["GetOverview"]},
 		{segments: []string{"{major_segment}", "items"}, handle: grouped["ListVersionItems"]},
 	}))
 }
@@ -1194,7 +1256,9 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 // literal, a wildcard in braces, or one that takes the rest of the path, as {path...}.
 type route struct {
 	segments []string
-	handle   http.HandlerFunc
+	// query is the query parameters the route's operation fixes, which a request must carry with these values.
+	query  map[string]string
+	handle http.HandlerFunc
 }
 
 // dispatch serves a request with the first of routes its path matches, the most specific first, with the route's
@@ -1205,6 +1269,10 @@ func dispatch(prefix string, routes []route) http.HandlerFunc {
 
 		for _, rt := range routes {
 			if !matches(rt.segments, parts) {
+				continue
+			}
+
+			if !carries(r.URL.Query(), rt.query) {
 				continue
 			}
 
@@ -1245,6 +1313,17 @@ func matches(segments, parts []string) bool {
 	}
 
 	return len(segments) == len(parts)
+}
+
+// carries reports whether query holds each parameter of fixed with its value.
+func carries(query url.Values, fixed map[string]string) bool {
+	for name, v := range fixed {
+		if !query.Has(name) || query.Get(name) != v {
+			return false
+		}
+	}
+
+	return true
 }
 
 // parsePingArgs reads the parameters of Ping from req.
@@ -1750,6 +1829,26 @@ func parseQueryStylesArgs(req *http.Request) (page int, params QueryStylesParams
 		params.Ratio = float32(v)
 	}
 	return page, params, nil
+}
+
+// parseGetGlobalQuoteArgs reads the parameters of GetGlobalQuote from req.
+func parseGetGlobalQuoteArgs(req *http.Request) (params GetGlobalQuoteParams, err error) {
+	query := req.URL.Query()
+
+	if s := query.Get("symbol"); s != "" {
+		params.Symbol = s
+	}
+	return params, nil
+}
+
+// parseGetOverviewArgs reads the parameters of GetOverview from req.
+func parseGetOverviewArgs(req *http.Request) (params GetOverviewParams, err error) {
+	query := req.URL.Query()
+
+	if s := query.Get("symbol"); s != "" {
+		params.Symbol = s
+	}
+	return params, nil
 }
 
 // formMemory is how much of a form is held in memory as it is read; a file beyond it is kept in a temporary file.

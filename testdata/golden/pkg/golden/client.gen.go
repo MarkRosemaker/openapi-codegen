@@ -1897,6 +1897,108 @@ func writeSendChunkForm(form *multipart.Writer, body Chunk) error {
 	return form.Close()
 }
 
+// One of the operations at /query, told apart by the function its key fixes, as Alpha Vantage's are: the client sends it, and the server routes on it.
+//
+//	GET /query?function=GLOBAL_QUOTE
+func (c *Client) GetGlobalQuote(ctx context.Context, params GetGlobalQuoteParams) error {
+	u := c.baseURL.JoinPath("query")
+
+	q := make(url.Values, 1)
+
+	q["symbol"] = []string{params.Symbol}
+
+	u.RawQuery = q.Encode()
+
+	if u.RawQuery != "" {
+		u.RawQuery += "&"
+	}
+
+	u.RawQuery += "function=GLOBAL_QUOTE"
+
+	req := (&http.Request{
+		Header: http.Header{
+			"User-Agent": []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, err := c.cli.Do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusNoContent:
+		// ok
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "":
+
+			return nil
+		default:
+			return api.NewErrUnknownContentType(rsp)
+		}
+	default:
+		return api.NewErrUnknownStatusCode(rsp)
+	}
+}
+
+// Another at /query, with function=OVERVIEW.
+//
+//	GET /query?function=OVERVIEW
+func (c *Client) GetOverview(ctx context.Context, params GetOverviewParams) error {
+	u := c.baseURL.JoinPath("query")
+
+	q := make(url.Values, 1)
+
+	q["symbol"] = []string{params.Symbol}
+
+	u.RawQuery = q.Encode()
+
+	if u.RawQuery != "" {
+		u.RawQuery += "&"
+	}
+
+	u.RawQuery += "function=OVERVIEW"
+
+	req := (&http.Request{
+		Header: http.Header{
+			"User-Agent": []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, err := c.cli.Do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusNoContent:
+		// ok
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "":
+
+			return nil
+		default:
+			return api.NewErrUnknownContentType(rsp)
+		}
+	default:
+		return api.NewErrUnknownStatusCode(rsp)
+	}
+}
+
 // writeFormFile writes what r reads to form as the file part name, named so too, as a server reading a part as a file
 // requires; an empty file if r is nil.
 func writeFormFile(form *multipart.Writer, name string, r io.Reader) error {
