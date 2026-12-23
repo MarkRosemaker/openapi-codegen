@@ -324,5 +324,37 @@
 			},
 			"body": "<!DOCTYPE html><html><head><script type=\"application/ld+json\">{\"@type\":\"ProfilePage\",\"mainEntity\":{\"name\":\"Alice\"}}</script></head><body><script type=\"application/ld+json\">{\"@type\":\"VideoObject\",\"name\":\"A walk\"}</script></body></html>"
 		}
+	},
+	{
+		"request": {
+			"method": "GET",
+			"url": "https://api.example.com/v1/query?symbol=IBM&function=OVERVIEW"
+		},
+		"response": {
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"correlation": [
+					[
+						1
+					],
+					[
+						0.38,
+						1
+					]
+				]
+			}
+		}
+	},
+	{
+		"request": {
+			"method": "GET",
+			"url": "https://api.example.com/v1/query?function=GLOBAL_QUOTE&symbol=MSFT"
+		},
+		"response": {
+			"statusCode": 204
+		}
 	}
 ]

@@ -193,8 +193,8 @@ func (UnimplementedService) GetGlobalQuote(context.Context, GetGlobalQuoteParams
 }
 
 // GetOverview answers 501 Not Implemented.
-func (UnimplementedService) GetOverview(context.Context, GetOverviewParams) error {
-	return unimplemented("GetOverview")
+func (UnimplementedService) GetOverview(context.Context, GetOverviewParams) (*Overview, error) {
+	return nil, unimplemented("GetOverview")
 }
 
 // unimplemented is the error an operation of [UnimplementedService] answers with.

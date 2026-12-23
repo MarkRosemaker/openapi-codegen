@@ -290,6 +290,7 @@ type GetGlobalQuoteParams struct {
 // GetOverviewParams holds the query parameters for GetOverview.
 type GetOverviewParams struct {
 	Symbol string
+	Limit  int
 }
 
 // Statement comes in one of several content types, and the field of the one it came in is set.
@@ -2173,6 +2174,11 @@ func (e OrderOneOf1) Valid() bool {
 type Overloaded struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
+}
+
+// Overview defines a model
+type Overview struct {
+	Correlation [][]float64 `json:"correlation"`
 }
 
 // A union that can be null of alternatives a discriminator tells apart: being null comes first.

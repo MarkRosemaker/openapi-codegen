@@ -1966,7 +1966,7 @@
 		},
 		{
 			"name": "GetOverview",
-			"description": "Another at /query, with function=OVERVIEW.",
+			"description": "Another at /query, with function=OVERVIEW. The fake's tests reach it with the function, so it refuses an integer it cannot parse with 400 Bad Request, not 404 Not Found.",
 			"method": "GET",
 			"pathTemplate": "/query",
 			"pathQuery": "function=OVERVIEW",
@@ -1983,6 +1983,14 @@
 					"required": true,
 					"parseExpr": "%s",
 					"parseErrFree": true
+				},
+				{
+					"varName": "params.Limit",
+					"goName": "limit",
+					"fieldName": "Limit",
+					"jsonName": "limit",
+					"type": "int",
+					"parseExpr": "strconv.Atoi(%s)"
 				}
 			],
 			"fixedParams": [
@@ -1998,12 +2006,19 @@
 			"paramStructName": "GetOverviewParams",
 			"responses": [
 				{
-					"statusCode": "204",
-					"goConstant": "http.StatusNoContent",
-					"description": "ok",
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "Rows of rows: each row of the matrix is a slice of its own, not a number.",
+					"contentType": "application/json",
+					"goType": {
+						"name": "Overview"
+					},
 					"isSuccess": true
 				}
-			]
+			],
+			"successReturn": {
+				"name": "Overview"
+			}
 		}
 	],
 	"answers": [
@@ -4416,6 +4431,19 @@
 					"jsonName": "message",
 					"type": "string",
 					"jsonTag": "json:\"message\"",
+					"required": true
+				}
+			]
+		},
+		{
+			"name": "Overview",
+			"description": "Overview defines a model",
+			"fields": [
+				{
+					"name": "Correlation",
+					"jsonName": "correlation",
+					"type": "[][]float64",
+					"jsonTag": "json:\"correlation\"",
 					"required": true
 				}
 			]
