@@ -78,3 +78,55 @@ func TestAPIJS_Failure(t *testing.T) {
 		t.Errorf("the listener heard %+v, want %+v", got.Heard, wantHeard)
 	}
 }
+
+// TestAPIJS_Timeout runs the generated client in node: a read that times out is asked once more at once, and only a
+// second timeout is shown.
+func TestAPIJS_Timeout(t *testing.T) {
+	node, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("api.js runs in node here, which is not installed:", err)
+	}
+
+	files, err := render.Files(buildPetDoc(t), genAll)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	api := filepath.Join(t.TempDir(), "api.js")
+
+	for _, f := range files {
+		if f.Name == "api.js" {
+			if err := os.WriteFile(api, f.Content, 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+
+	out, err := exec.CommandContext(t.Context(), node, filepath.Join("testdata", "timeout.js"), api).Output()
+	if err != nil {
+		t.Fatal(err, string(out))
+	}
+
+	var got struct {
+		Once       []map[string]any `json:"once"`
+		OnceCalls  int              `json:"onceCalls"`
+		OnceToasts int              `json:"onceToasts"`
+		Twice      any              `json:"twice"`
+		TwiceCalls int              `json:"twiceCalls"`
+		Toasts     []struct {
+			Title   string `json:"title"`
+			Message string `json:"message"`
+		} `json:"toasts"`
+	}
+	if err := json.Unmarshal(out, &got); err != nil {
+		t.Fatal(err, string(out))
+	}
+
+	if len(got.Once) != 1 || got.OnceCalls != 2 || got.OnceToasts != 0 {
+		t.Errorf("timed out once: %v after %d calls, %d toasts; want the pets after 2 calls, no toast", got.Once, got.OnceCalls, got.OnceToasts)
+	}
+
+	if got.Twice != nil || got.TwiceCalls != 2 || len(got.Toasts) != 1 || got.Toasts[0].Title != "ListPets failed" {
+		t.Errorf("timed out twice: %v after %d calls, toasts %+v; want nothing after 2 calls, and ListPets failed shown", got.Twice, got.TwiceCalls, got.Toasts)
+	}
+}

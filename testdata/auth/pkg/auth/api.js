@@ -69,6 +69,12 @@ async function apiFetch(path, options = {}) {
         return await res.blob();
     } catch (err) {
         clearTimeout(timeoutId);
+        if (err.name === "AbortError" && method === "GET" && !options.retried) {
+            // A read that timed out is asked once more at once, as the server, which goes on
+            // with it, is often done by then; only a second timeout is reported.
+            console.warn(`Request timeout, asking again: ${path}`);
+            return apiFetch(path, { ...options, retried: true });
+        }
         if (err.name === "AbortError") {
             console.error(`Request timeout: ${path}`);
             reportApiError(operationId, "timeout", `${path} did not respond in time`);
