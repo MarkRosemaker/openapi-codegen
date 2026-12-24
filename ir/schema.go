@@ -637,7 +637,9 @@ func getField(jsonName string, propRef *openapi.Schema, requiredSet map[string]b
 	v := deref(propRef)
 
 	required := requiredSet[jsonName] && !oneWay(propRef)
-	if !required && zeroIsAValue(propRef, goType) {
+
+	zeroPointer := !required && !goType.IsPointer && zeroIsAValue(propRef, goType)
+	if zeroPointer {
 		goType.IsPointer = true
 	}
 
@@ -672,6 +674,7 @@ func getField(jsonName string, propRef *openapi.Schema, requiredSet map[string]b
 		IsUnixText:       isUnixText(goType.Name, v),
 		IsDateBasic:      isDateBasic(goType.Name, v),
 		Fixed:            fixedJSON(v),
+		zeroPointer:      zeroPointer,
 	}, nil
 }
 

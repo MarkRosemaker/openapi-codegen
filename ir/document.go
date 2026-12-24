@@ -91,6 +91,7 @@ func FromDocument(doc *openapi.Document, packageName, userAgent string, producti
 
 	markXMLTags(doc, schemas)
 	readFormFiles(operations, schemas)
+	dropDecodedPointers(schemas, operations)
 
 	answers, err := collectAnswers(operations, schemas)
 	if err != nil {

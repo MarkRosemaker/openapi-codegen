@@ -479,6 +479,10 @@ type Field struct {
 	// IsUnixText is true, beside IsUnix or IsUnixMilli, when the unix time is written as a string of digits, such as
 	// "1795464914": see [Document.HasUnixTextTimeFields] and [Document.HasUnixMilliTextTimeFields].
 	IsUnixText bool `json:"isUnixText,omitzero"`
+
+	// zeroPointer is set where the field is a pointer only so that a request can send its zero value, see
+	// [zeroIsAValue]: a type no request sends drops it, see [dropDecodedPointers].
+	zeroPointer bool
 }
 
 // EnumValue is one member of an enum type.

@@ -1,20 +1,62 @@
 package ir_test
 
 import (
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/MarkRosemaker/openapi"
 	"github.com/MarkRosemaker/openapi-codegen/ir"
 )
 
+// loadSchemas builds the IR of a document of the component schemas given, each that no other refers to the body of a
+// request of its own, so that every field is as a type a request sends has it, see TestFromDocument_DecodedOnly for
+// one none does. One another refers to is sent through it and adds no reference, which would keep an allOf part from
+// being folded into the only schema that refers to it.
 func loadSchemas(t *testing.T, components string) *ir.Document {
 	t.Helper()
+
+	var schemas map[string]jsontext.Value
+	if err := json.Unmarshal([]byte(components), &schemas); err != nil {
+		t.Fatal(err)
+	}
+
+	referred := func(name string) bool {
+		for other, s := range schemas {
+			if other != name && strings.Contains(string(s), `"#/components/schemas/`+name+`"`) {
+				return true
+			}
+		}
+
+		return false
+	}
+
+	paths := map[string]any{}
+	for name := range schemas {
+		if referred(name) {
+			continue
+		}
+
+		paths["/"+name] = map[string]any{"post": map[string]any{
+			"operationId": "send" + name,
+			"requestBody": map[string]any{"content": map[string]any{"application/json": map[string]any{
+				"schema": map[string]any{"$ref": "#/components/schemas/" + name},
+			}}},
+			"responses": map[string]any{"204": map[string]any{"description": "sent"}},
+		}}
+	}
+
+	pathsJSON, err := json.Marshal(paths)
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	doc, err := openapi.LoadFromDataJSON([]byte(`{
   "openapi": "3.1.0",
   "info": {"title": "t", "version": "1"},
-  "paths": {},
+  "paths": ` + string(pathsJSON) + `,
   "components": {"schemas": ` + components + `}
 }`))
 	if err != nil {

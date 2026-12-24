@@ -2662,8 +2662,8 @@ type Problem struct {
 
 // A schema.org ProfilePage.
 type ProfilePage struct {
-	Type       string      `json:"@type"`
-	MainEntity *MainEntity `json:"mainEntity,omitzero"`
+	Type       string     `json:"@type"`
+	MainEntity MainEntity `json:"mainEntity,omitzero"`
 }
 
 // unmarshalJSONMember decodes the value of the member name into its field, reporting whether ProfilePage declares it.
@@ -3161,7 +3161,7 @@ type Snap struct {
 	Kind SnapKind `json:"kind"`
 	Src  url.URL  `json:"src"`
 	// How long an image is shown: a duration of milliseconds beside others of seconds, read and written by its member name.
-	Dwell *time.Duration `json:"dwellMs,omitzero"`
+	Dwell time.Duration `json:"dwellMs,omitzero"`
 }
 
 // SnapKind defines a model
@@ -3405,7 +3405,7 @@ type UserOneOfPerson struct {
 	// The email of the person.
 	Email string `json:"email,omitzero"`
 	// Whether the person's email is verified.
-	EmailVerified *bool `json:"email_verified,omitzero"`
+	EmailVerified bool `json:"email_verified,omitzero"`
 }
 
 // UserValueResponse defines a model
