@@ -304,6 +304,7 @@ func TestRenderTemplate_InvalidGo(t *testing.T) {
 
 func TestFiles_Client(t *testing.T) {
 	doc := buildPetDoc(t)
+	doc.UserAgent = `The "Pet" API`
 
 	files, err := render.Files(doc, genAll)
 	if err != nil {
@@ -326,6 +327,10 @@ func TestFiles_Client(t *testing.T) {
 
 	if !contains(content, "package petapi") {
 		t.Error("missing package declaration")
+	}
+
+	if !contains(content, `defaultUserAgent = "The \"Pet\" API"`) {
+		t.Error("the user agent is not quoted")
 	}
 
 	if !contains(content, `defaultBaseURL`) {

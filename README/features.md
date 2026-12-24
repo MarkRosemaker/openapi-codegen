@@ -167,6 +167,8 @@ How the specification maps onto Go:
   unset union as null. `X` is a pointer only by the rule for fields above,
   where it is a tuple, which would refuse null, or where it is an object that
   requires a union, whose zero value would write that member as null.
+- **Header parameters** — a required one is always sent, an optional one only where
+  it is set.
 - **Fixed parameters** — a required parameter that can take only one value, its
   `const` or the only value of its `enum`, is sent by the client itself: in the
   path, the query or the headers, such as Notion's `Notion-Version`. The caller
@@ -177,6 +179,8 @@ How the specification maps onto Go:
   parameter. Alpha Vantage answers all of its functions at `/query` so; each
   gets a method of its own. The server registers the path once and routes a
   request to the operation whose fixed query it carries.
+- **Servers** — the client calls the document's first server, but for an operation
+  that names one of its own, or whose path item does. `WithBaseURL` replaces them all.
 - **Path parameters** — a value is escaped whole, a slash included, as OpenAPI
   says a path parameter holds none, so `x/y` or `../admin` stays one segment of
   the path. A parameter that is a path of its own, as pkg.go.dev's
@@ -391,3 +395,5 @@ How the specification maps onto Go:
   A parameter's `x-go-name` names it in Go, as its field, argument or variable,
   while requests keep its name: `q` with `"x-go-name": "QueryID"` is the field
   `QueryID`, still sent as `?q=`.
+  A member whose name holds a comma, a quote, a backtick or a backslash, or is empty,
+  fails generation, as no `json` struct tag can hold such a name.

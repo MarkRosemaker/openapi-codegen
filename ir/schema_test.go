@@ -165,6 +165,44 @@ func TestSchemaGoType_MapAdditional(t *testing.T) {
 	if got.String() != "map[string]string" {
 		t.Errorf("got %q, want map[string]string", got)
 	}
+
+	s.AdditionalProperties.Schema = &openapi.Schema{Type: openapi.TypeArray, Items: addl}
+
+	if got, err = ir.SchemaGoType(s); err != nil {
+		t.Fatal(err)
+	} else if got.String() != "map[string][]string" {
+		t.Errorf("got %q for a map of lists, want map[string][]string", got)
+	}
+}
+
+// TestSchemaGoType_EnumFormat: an enum of a format whose Go type has no constants is one of strings.
+func TestSchemaGoType_EnumFormat(t *testing.T) {
+	s := &openapi.Schema{Type: openapi.TypeString, Format: openapi.FormatURI, Enum: []jsontext.Value{jsontext.Value(`"https://schema.org/InStock"`)}}
+
+	got, err := ir.SchemaGoType(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got.String() != "string" {
+		t.Errorf("got %q, want string", got)
+	}
+}
+
+// TestFromComponentSchemas_NameNoTagHolds: a member whose name Go's json tags cannot hold fails generation, where the
+// client would otherwise read another member or none.
+func TestFromComponentSchemas_NameNoTagHolds(t *testing.T) {
+	for _, name := range []string{"a,b", `a"b`, "a`b", "a'b", `a\b`, "", "-"} {
+		s := &openapi.Schema{Type: openapi.TypeObject, Required: []string{name}}
+		s.Properties.Set(name, &openapi.Schema{Type: openapi.TypeString})
+
+		schemas := openapi.Schemas{}
+		schemas.Set("Odd", s)
+
+		if _, err := ir.FromComponentSchemas(schemas); err == nil {
+			t.Errorf("a member named %q did not fail", name)
+		}
+	}
 }
 
 func TestFromComponentSchemas_Struct(t *testing.T) {

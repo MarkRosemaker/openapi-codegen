@@ -282,6 +282,10 @@ func TestExtractSegmentParam_MidSegmentMismatch(t *testing.T) {
 	if extractSegmentParam("CIK{id}.json", "CIK0001.xml", out) {
 		t.Error("expected mismatch on suffix")
 	}
+	// The prefix and the suffix share the segment's only letter
+	if extractSegmentParam("a{id}a", "a", out) {
+		t.Error("expected mismatch on a segment too short for both")
+	}
 	// Both match
 	if !extractSegmentParam("CIK{id}.json", "CIK0001.json", out) {
 		t.Error("expected match")
@@ -418,6 +422,29 @@ func TestMatchInteractions_BasePathStripping(t *testing.T) {
 
 	if !strings.Contains(doc.InteractionCalls[1].PathArgs[0], "abc-123") {
 		t.Errorf("expected abc-123 in path arg, got %s", doc.InteractionCalls[1].PathArgs[0])
+	}
+}
+
+// TestMatchInteractions_OwnServer: an operation with a server of its own is matched below that server's path.
+func TestMatchInteractions_OwnServer(t *testing.T) {
+	doc := &ir.Document{
+		BaseURL: ir.URLParts{Path: "/v1"},
+		Operations: []ir.Operation{
+			{Name: "GetFile", Method: "GET", PathTemplate: "/pets", BaseURL: &ir.URLParts{Path: "/files"}},
+			{Name: "ListPets", Method: "GET", PathTemplate: "/pets"},
+		},
+	}
+
+	for path, want := range map[string]string{"/files/pets": "GetFile", "/v1/pets": "ListPets"} {
+		if op, _ := pickOperation(doc.Operations, "GET", path, doc.BaseURL.Path, nil); op == nil || op.Name != want {
+			t.Errorf("%s matched %v, want %s", path, op, want)
+		}
+	}
+
+	// /v1beta only begins with the same letters as /v1
+	doc.Operations = append(doc.Operations, ir.Operation{Name: "Beta", Method: "GET", PathTemplate: "/beta/pets"})
+	if op, _ := pickOperation(doc.Operations, "GET", "/v1beta/pets", doc.BaseURL.Path, nil); op != nil {
+		t.Errorf("/v1beta/pets matched %s", op.Name)
 	}
 }
 

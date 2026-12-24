@@ -44,6 +44,13 @@ func TestFake_Unimplemented(t *testing.T) {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
 	})
+
+	t.Run("DownloadLog", func(t *testing.T) {
+		err := c.DownloadLog(t.Context(), &DownloadLogParams{XTrace: "sample"})
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
 }
 
 // failing answers Download with the error it holds.

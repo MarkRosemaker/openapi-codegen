@@ -16,6 +16,34 @@
 			"joinPathArgs": [
 				"\"download\""
 			]
+		},
+		{
+			"baseURL": {
+				"scheme": "https",
+				"host": "files.example.com",
+				"path": "/v1"
+			},
+			"name": "DownloadLog",
+			"description": "A download from a server of its own.",
+			"method": "GET",
+			"pathTemplate": "/log",
+			"joinPathArgs": [
+				"\"log\""
+			],
+			"headerParams": [
+				{
+					"varName": "params.XTrace",
+					"goName": "xTrace",
+					"fieldName": "XTrace",
+					"jsonName": "X-Trace",
+					"type": "string",
+					"parseExpr": "%s",
+					"parseErrFree": true
+				}
+			],
+			"hasParams": true,
+			"paramStructName": "DownloadLogParams"
 		}
-	]
+	],
+	"hasServerOverrides": true
 }

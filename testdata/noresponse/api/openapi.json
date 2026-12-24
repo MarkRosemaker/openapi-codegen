@@ -1,8 +1,9 @@
 {
   "openapi": "3.1.0",
-  "info": {"title": "Downloads API", "version": "1", "description": "An operation that documents no response, as Finnhub's download of a filing does: its server answers 200 OK, which its client takes for no success, so the fake answers nothing with success and its test calls nothing that way. TestCodegen_TestData generates pkg/noresponse from it. Edit them by hand."},
+  "info": {"title": "Downloads API", "version": "1", "description": "An operation that documents no response, as Finnhub's download of a filing does: its server answers 200 OK, which its client takes for no success, so the fake answers nothing with success and its test calls nothing that way. downloadLog has a server of its own, and its only parameter is an optional header, so it may be called with nil parameters. TestCodegen_TestData generates pkg/noresponse from it. Edit them by hand."},
   "servers": [{"url": "https://api.example.com"}],
   "paths": {
-    "/download": {"get": {"operationId": "download", "description": "A download whose response the specification does not document."}}
+    "/download": {"get": {"operationId": "download", "description": "A download whose response the specification does not document."}},
+    "/log": {"get": {"operationId": "downloadLog", "description": "A download from a server of its own.", "servers": [{"url": "https://files.example.com/v1"}], "parameters": [{"name": "X-Trace", "in": "header", "schema": {"type": "string"}}]}}
   }
 }

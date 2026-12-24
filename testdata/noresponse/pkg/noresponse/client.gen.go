@@ -53,6 +53,17 @@ func WithHTTPClient(cli *http.Client) ClientOption {
 	return func(c *Client) { c.cli = cli }
 }
 
+// serverURL returns the base URL for an operation that names a server of its
+// own, or whose path item does: that server, unless the caller overrode the client's base
+// URL, which has to win so the client can be pointed at a test server.
+func (c *Client) serverURL(server *url.URL) *url.URL {
+	if c.baseURL != defaultBaseURL {
+		return c.baseURL
+	}
+
+	return server
+}
+
 // NewClient creates a new Client.
 func NewClient(opts ...ClientOption) (*Client, error) {
 	c := &Client{
@@ -84,6 +95,41 @@ func (c *Client) Download(ctx context.Context) error {
 		ProtoMinor: 1,
 		URL:        u,
 	}).WithContext(ctx)
+
+	rsp, err := c.cli.Do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	default:
+		return api.NewErrUnknownStatusCode(rsp)
+	}
+}
+
+// A download from a server of its own.
+//
+//	GET /log
+func (c *Client) DownloadLog(ctx context.Context, params *DownloadLogParams) error {
+	u := c.serverURL(&url.URL{Scheme: "https", Host: "files.example.com", Path: "/v1"}).JoinPath("log")
+	req := (&http.Request{
+		Header: http.Header{
+			"User-Agent": []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	if params != nil {
+		if params.XTrace != "" {
+			req.Header["X-Trace"] = []string{params.XTrace}
+		}
+	}
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {

@@ -15,3 +15,8 @@ var jsonOpts = json.JoinOptions(
 // jsonOptsLenient is jsonOpts accepting members the specification does not know, as debug mode decodes once a strict
 // decoding failed.
 var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false))
+
+// DownloadLogParams holds the query parameters for DownloadLog.
+type DownloadLogParams struct {
+	XTrace string
+}

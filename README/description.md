@@ -6,16 +6,16 @@ logo:
     width: 500
 ---
 
-<div align="center" id=badges>
-
-![Code Coverage](https://img.shields.io/badge/coverage-76.3%25-green)
-
-</div>
-
-
-
-
-
 `openapi-codegen` parses an [OpenAPI 3.x](https://spec.openapis.org/oas/v3.1.0)
 specification and generates idiomatic Go code — types, an HTTP client, an HTTP
-server scaffold, and tests.
+server scaffold, and tests. An operation `getPet` at `/pets/{petId}` is a method
+you call like any other:
+
+```go
+c, err := petstore.NewClient()
+if err != nil {
+    log.Fatal(err)
+}
+
+pet, err := c.GetPet(ctx, 7) // a *petstore.Pet
+```

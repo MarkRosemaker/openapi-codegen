@@ -21,6 +21,11 @@ func (UnimplementedService) Download(context.Context) error {
 	return unimplemented("Download")
 }
 
+// DownloadLog answers 501 Not Implemented.
+func (UnimplementedService) DownloadLog(context.Context, *DownloadLogParams) error {
+	return unimplemented("DownloadLog")
+}
+
 // unimplemented is the error an operation of [UnimplementedService] answers with.
 func unimplemented(op string) error {
 	return server.NewError(http.StatusNotImplemented, errors.New(op+" is not implemented by the fake"))
