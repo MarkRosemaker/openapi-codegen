@@ -29,6 +29,8 @@ func TestDocument_MinimalLiteral(t *testing.T) {
 			Name: "Block", Kind: ir.SchemaKindStruct, Fields: []ir.Field{{Name: "Type", Type: "Color", Required: true}},
 			Tagged: &ir.Tagged{Tag: "type", Field: "Type", Type: "Color", Values: []ir.TaggedValue{{Value: "blue"}}},
 		},
+		{Name: "Name", Kind: ir.SchemaKindAlias, Type: "string"},
+		{Name: "Names", Kind: ir.SchemaKindAlias, Type: "[]Name"},
 	}}
 
 	for goType, want := range map[string]string{
@@ -42,6 +44,11 @@ func TestDocument_MinimalLiteral(t *testing.T) {
 		"Paint": "Paint{Color: ColorRed}",
 		// the tag is set once, to the value of the alternative the literal sets
 		"Block": `Block{Type: "blue"}`,
+		// a composite literal builds no scalar
+		"string": "*new(string)",
+		"any":    "*new(any)",
+		"Name":   "*new(Name)",
+		"Names":  "Names{}",
 	} {
 		if got := doc.MinimalLiteral(goType); got != want {
 			t.Errorf("%s: got %s, want %s", goType, got, want)

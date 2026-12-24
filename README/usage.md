@@ -2,15 +2,10 @@
 go get -tool github.com/MarkRosemaker/openapi-codegen/cmd/openapi-codegen
 ```
 
-or
+Then have `go generate` run it, from any Go file at the module's root:
 
-```bash
-go get github.com/MarkRosemaker/openapi-codegen
-```
-
-
-```sh
-openapi-codegen -spec openapi.json -out ./gen -pkg mypkg -client
+```go
+//go:generate go tool openapi-codegen -spec openapi.json -out ./gen -pkg mypkg -client
 ```
 
 At least one of `-client`, `-server`, or `-js` is required. Types are generated
@@ -30,6 +25,10 @@ them, such as an enum, and client tests whenever a client is.
 | `-debug` | `false` | Generate the client in debug mode, see [Debug mode](#features) |
 
 It can also be used as a library:
+
+```bash
+go get github.com/MarkRosemaker/openapi-codegen
+```
 
 ```go
 import "github.com/MarkRosemaker/openapi-codegen"

@@ -704,9 +704,12 @@ func TestStatusCodeToConst(t *testing.T) {
 		{want: "http.StatusNotFound"},
 		{want: "http.StatusTooManyRequests"},
 		{want: "http.StatusInternalServerError"},
+		{want: "http.StatusNonAuthoritativeInfo"},
+		{want: "http.StatusMultiStatus"},
+		{want: "http.StatusTeapot"},
 	}
 
-	codes := []openapi.StatusCode{"200", "201", "204", "400", "401", "403", "404", "429", "500"}
+	codes := []openapi.StatusCode{"200", "201", "204", "400", "401", "403", "404", "429", "500", "203", "207", "418"}
 	for i, tc := range tests {
 		op := &openapi.Operation{OperationID: "testOp"}
 		op.Responses = openapi.OperationResponses{} //nolint:exhaustive

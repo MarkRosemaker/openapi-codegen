@@ -24,6 +24,44 @@ Query parameters are written in every style OpenAPI defines. A path parameter
 is still a single value, with no `label` or `matrix` style and no array or
 object, and a header parameter likewise.
 
+## Parts of a specification passed over in silence
+
+Each of these generates code that does not do what the specification says,
+without an error:
+
+- **Request bodies that are neither JSON nor `multipart/form-data`**, such as
+  `application/x-www-form-urlencoded`, `text/plain` or a file of
+  `application/octet-stream`, are sent as JSON under the media type declared.
+- **Cookie parameters** are left out, required ones too. Only an `apiKey`
+  scheme's cookie is sent.
+- **Security schemes of type `oauth2`, `openIdConnect` and `mutualTLS`** are
+  ignored: the client sends no credential. A bearer token given by the caller
+  would do for the first two.
+- **A path item's or an operation's own server** is used by the Go client but
+  not by `api.js`.
+
+Until one is supported, failing the generation would at least say so.
+
+## Names that collide
+
+Two operations whose IDs differ only in how they are written, as `get-a` and
+`getA`, two parameters of an operation with one name, as `page` in the query
+and in a header, and a schema named after a type the generated code declares,
+as `Client` or `Service`, generate code that does not compile. Fields and
+enum members are numbered already, and a schema can be renamed with
+`x-go-name`. The generator could say which names collide.
+
+## Large integers in recorded request bodies
+
+The generated replay test writes a recorded request body as a Go literal,
+read as a `float64`, so an integer beyond 2^53, such as `9007199254740993`,
+comes out as another number, and the test fails.
+
+## Server URLs with variables
+
+`https://{region}.example.com` fails generation, as a host name cannot hold a
+brace. The variables' defaults could be filled in.
+
 ## More of oapi-codegen's extensions
 
 `x-go-name` and `x-enum-varnames` / `x-enumNames` work as in
@@ -36,8 +74,8 @@ it:
 - **`x-go-type` / `x-go-type-import`:** a field's or a type's Go type, given,
   such as a decimal type for a number written as a string.
 - **`x-go-type-skip-optional-pointer`:** an optional field without a pointer,
-  where its zero value needs no telling apart from its absence; see also "No
-  pointers in types only ever decoded".
+  where its zero value needs no telling apart from its absence. A type that is
+  only ever decoded has none already.
 - **`x-omitzero`:** `omitzero` on a field that would not otherwise have it.
 - **`x-oapi-codegen-extra-tags`:** more struct tags on a field.
 - **`x-deprecated-reason`:** a `Deprecated:` paragraph in a type's or field's

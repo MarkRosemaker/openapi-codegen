@@ -101,7 +101,6 @@ func (c *Client) Ping(ctx context.Context, params PingParams) error {
 	req := (&http.Request{
 		Header: http.Header{
 			"X-Request-Id": []string{strconv.Itoa(params.XRequestID)},
-			"X-Trace":      []string{params.XTrace},
 			"User-Agent":   []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -111,6 +110,10 @@ func (c *Client) Ping(ctx context.Context, params PingParams) error {
 		ProtoMinor: 1,
 		URL:        u,
 	}).WithContext(ctx)
+
+	if params.XTrace != "" {
+		req.Header["X-Trace"] = []string{params.XTrace}
+	}
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {

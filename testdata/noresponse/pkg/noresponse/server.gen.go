@@ -16,6 +16,7 @@ import (
 // Service defines the operations the server must implement.
 type Service interface {
 	Download(ctx context.Context) error
+	DownloadLog(ctx context.Context, params *DownloadLogParams) error
 }
 
 // RegisterService registers a [Service] with an [*http.ServeMux].
@@ -41,6 +42,43 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 
 		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
 	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/log")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "DownloadLog"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			params, err := parseDownloadLogArgs(r)
+			if err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			if err := svc.DownloadLog(ctx, &params); err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.WriteHeader(http.StatusOK)
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+	}
+}
+
+// parseDownloadLogArgs reads the parameters of DownloadLog from req.
+func parseDownloadLogArgs(req *http.Request) (params DownloadLogParams, err error) {
+	if s := req.Header.Get("X-Trace"); s != "" {
+		params.XTrace = s
+	}
+	return params, nil
 }
 
 // writeError answers with err: a [server.Reply] as it is, a [server.Error] with its code and itself as JSON, and any

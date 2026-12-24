@@ -14,6 +14,7 @@
  * Usage:
  *   import './api.js';        // or <script src="api.js"></script>
  *   window.API.download();
+ *   window.API.downloadLog();
  **/
 
 const API_BASE = "https://api.example.com";
@@ -89,5 +90,9 @@ window.API = {
     // GET /download
     download: () => apiFetch("/download", {
         operationId: "Download",
+    }),
+    // GET /log
+    downloadLog: () => apiFetch("/log", {
+        operationId: "DownloadLog",
     }),
 };
