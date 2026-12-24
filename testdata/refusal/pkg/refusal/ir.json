@@ -46,6 +46,34 @@
 			"successReturn": {
 				"name": "Quote"
 			}
+		},
+		{
+			"name": "GetCalendar",
+			"description": "A download, as Alpha Vantage's CSV calendars are, or a Notice in its place as JSON where the API refuses the call.",
+			"method": "GET",
+			"pathTemplate": "/calendar",
+			"joinPathArgs": [
+				"\"calendar\""
+			],
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "OK",
+					"contentType": "application/x-download",
+					"goType": {
+						"name": "io.ReadCloser",
+						"isNilable": true
+					},
+					"isSuccess": true,
+					"isStream": true
+				}
+			],
+			"successReturn": {
+				"name": "io.ReadCloser",
+				"isNilable": true
+			},
+			"streamSuccess": true
 		}
 	],
 	"schemas": [

@@ -12,6 +12,7 @@
  * Usage:
  *   import './api.js';        // or <script src="api.js"></script>
  *   const result = await window.API.getQuote();
+ *   const result = await window.API.getCalendar();
  **/
 
 const API_BASE = "https://api.example.com";
@@ -88,4 +89,8 @@ window.API = {
             operationId: "GetQuote",
         });
     },
+    // GET /calendar
+    getCalendar: () => apiFetch("/calendar", {
+        operationId: "GetCalendar",
+    }),
 };

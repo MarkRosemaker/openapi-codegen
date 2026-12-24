@@ -28,5 +28,20 @@
 				"Information": "The daily limit is reached."
 			}
 		}
+	},
+	{
+		"request": {
+			"method": "GET",
+			"url": "https://api.example.com/calendar"
+		},
+		"response": {
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"Note": "The daily limit is reached."
+			}
+		}
 	}
 ]

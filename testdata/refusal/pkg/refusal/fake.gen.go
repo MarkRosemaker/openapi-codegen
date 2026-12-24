@@ -5,6 +5,7 @@ package refusal
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 
 	"github.com/go-api-libs/api/server"
@@ -19,6 +20,11 @@ var _ Service = UnimplementedService{}
 // GetQuote answers 501 Not Implemented.
 func (UnimplementedService) GetQuote(context.Context, GetQuoteParams) (*Quote, error) {
 	return nil, unimplemented("GetQuote")
+}
+
+// GetCalendar answers 501 Not Implemented.
+func (UnimplementedService) GetCalendar(context.Context) (io.ReadCloser, error) {
+	return nil, unimplemented("GetCalendar")
 }
 
 // unimplemented is the error an operation of [UnimplementedService] answers with.
