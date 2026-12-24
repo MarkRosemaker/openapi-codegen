@@ -44,6 +44,13 @@ func TestFake_Unimplemented(t *testing.T) {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
 	})
+
+	t.Run("GetCalendar", func(t *testing.T) {
+		_, err := c.GetCalendar(t.Context())
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
 }
 
 // answering is a fake that answers each operation it can with success: a value of what the operation returns.

@@ -130,6 +130,64 @@ func (c *Client) GetQuote(ctx context.Context, params GetQuoteParams) (*Quote, e
 	}
 }
 
+// A download, as Alpha Vantage's CSV calendars are, or a Notice in its place as JSON where the API refuses the call.
+//
+//	GET /calendar
+func (c *Client) GetCalendar(ctx context.Context) (io.ReadCloser, error) {
+	u := c.baseURL.JoinPath("calendar")
+	req := (&http.Request{
+		Header: http.Header{
+			"User-Agent": []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, err := c.cli.Do(req)
+	if err != nil {
+		return nil, err
+	}
+
+	// the body is left open only when it is handed to the caller
+	streaming := false
+	defer func() {
+		if !streaming {
+			rsp.Body.Close()
+		}
+	}()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// OK
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/x-download":
+			streaming = true
+
+			return rsp.Body, nil
+		case "application/json":
+			body, err := io.ReadAll(rsp.Body)
+			if err != nil {
+				return nil, api.WrapDecodingError(rsp, err)
+			}
+
+			// the API refuses the call with a success status, in place of the data
+			if refusal, ok := refused(body); ok {
+				return nil, api.NewErrCustom(rsp, refusal)
+			}
+
+			return nil, api.NewErrUnknownContentType(rsp)
+		default:
+			return nil, api.NewErrUnknownContentType(rsp)
+		}
+	default:
+		return nil, api.NewErrUnknownStatusCode(rsp)
+	}
+}
+
 // refused is the refusal body holds in place of the data, the Notice the API answers a call with a success status when
 // it refuses it, if it is one: a JSON object of its members alone, at least one.
 func refused(body []byte) (*Notice, bool) {

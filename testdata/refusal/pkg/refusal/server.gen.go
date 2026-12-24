@@ -7,6 +7,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 
@@ -16,6 +17,7 @@ import (
 // Service defines the operations the server must implement.
 type Service interface {
 	GetQuote(ctx context.Context, params GetQuoteParams) (*Quote, error)
+	GetCalendar(ctx context.Context) (io.ReadCloser, error)
 }
 
 // RegisterService registers a [Service] with an [*http.ServeMux].
@@ -48,6 +50,36 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 
 			if err := json.MarshalWrite(w, res, jsonOpts); err != nil {
 				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/calendar")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "GetCalendar"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			res, err := svc.GetCalendar(ctx)
+			if err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/x-download")
+			w.WriteHeader(http.StatusOK)
+
+			defer res.Close()
+
+			if _, err := io.Copy(w, res); err != nil {
+				l.ErrorContext(ctx, "write error", slog.String("error", err.Error()))
 				return
 			}
 

@@ -143,6 +143,91 @@ func TestClient_Error(t *testing.T) {
 			}
 		})
 	})
+
+	t.Run("GetCalendar", func(t *testing.T) {
+		t.Run("transport error", func(t *testing.T) {
+			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
+				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
+			)}))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.GetCalendar(t.Context()); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, io.EOF) {
+				t.Fatalf("want: %v, got: %v", io.EOF, err)
+			}
+		})
+
+		t.Run("unknown status code", func(t *testing.T) {
+			srv := apitest.NewServer(t, http.StatusTeapot)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.GetCalendar(t.Context()); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if apiErr.Err != api.ErrUnknownStatusCode {
+				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
+			} else if apiErr.Response.StatusCode != http.StatusTeapot {
+				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
+			}
+		})
+
+		t.Run("unknown content type", func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "foo")
+				w.WriteHeader(http.StatusOK)
+			}))
+			t.Cleanup(srv.Close)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.GetCalendar(t.Context()); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, api.ErrUnknownContentType) {
+				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
+			}
+		})
+
+		t.Run("refusal", func(t *testing.T) {
+			body, err := json.Marshal(Notice{Information: "refused"}, jsonOpts)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", body)))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.GetCalendar(t.Context()); err == nil {
+				t.Fatal("expected the refusal")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok || !apiErr.IsCustom {
+				t.Fatalf("got: %v, want: a custom *api.Error", err)
+			} else if _, ok := errors.AsType[*Notice](err); !ok {
+				t.Fatalf("got: %v, want it to be a *Notice", err)
+			}
+		})
+	})
 }
 
 // TestClient_Params sets every parameter it can to a value other than its zero value, and finds each in the request,
@@ -200,5 +285,11 @@ func TestClient_Interactions(t *testing.T) {
 		t.Fatal("GetQuote: expected error")
 	} else if _, ok := errors.AsType[*Notice](err); !ok {
 		t.Fatalf("GetQuote: got: %T, want: *Notice", err)
+	}
+
+	if _, err := c.GetCalendar(ctx); err == nil {
+		t.Fatal("GetCalendar: expected error")
+	} else if _, ok := errors.AsType[*Notice](err); !ok {
+		t.Fatalf("GetCalendar: got: %T, want: *Notice", err)
 	}
 }

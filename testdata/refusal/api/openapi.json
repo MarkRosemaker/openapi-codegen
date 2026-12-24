@@ -13,6 +13,15 @@
           "200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Quote"}}}}
         }
       }
+    },
+    "/calendar": {
+      "get": {
+        "operationId": "getCalendar",
+        "description": "A download, as Alpha Vantage's CSV calendars are, or a Notice in its place as JSON where the API refuses the call.",
+        "responses": {
+          "200": {"description": "OK", "content": {"application/x-download": {"schema": {"type": "string", "format": "binary"}}}}
+        }
+      }
     }
   },
   "components": {
