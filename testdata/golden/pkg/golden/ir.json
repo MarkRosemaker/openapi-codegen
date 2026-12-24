@@ -4724,24 +4724,24 @@
 			"kind": 5,
 			"unionVariants": [
 				{
-					"fieldName": "String",
+					"fieldName": "Strings",
 					"type": "[]string",
 					"zero": "nil"
 				},
 				{
-					"fieldName": "Int",
+					"fieldName": "Ints",
 					"type": "[]int",
 					"zero": "nil"
 				}
 			],
 			"choices": [
 				{
-					"fieldName": "String",
+					"fieldName": "Strings",
 					"type": "[]string",
 					"zero": "nil"
 				},
 				{
-					"fieldName": "Int",
+					"fieldName": "Ints",
 					"type": "[]int",
 					"zero": "nil"
 				}
@@ -5003,7 +5003,7 @@
 			"kind": 5,
 			"unionVariants": [
 				{
-					"fieldName": "String",
+					"fieldName": "Strings",
 					"type": "[]string",
 					"zero": "nil"
 				},
@@ -5014,7 +5014,7 @@
 			],
 			"choices": [
 				{
-					"fieldName": "String",
+					"fieldName": "Strings",
 					"type": "[]string",
 					"zero": "nil"
 				},
@@ -5758,7 +5758,7 @@
 					"zero": "\"\""
 				},
 				{
-					"fieldName": "String2",
+					"fieldName": "Strings",
 					"type": "[]string",
 					"zero": "nil"
 				}
@@ -5770,7 +5770,7 @@
 					"zero": "\"\""
 				},
 				{
-					"fieldName": "String2",
+					"fieldName": "Strings",
 					"type": "[]string",
 					"zero": "nil"
 				}

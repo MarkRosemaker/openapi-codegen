@@ -380,6 +380,61 @@ func TestFromDocument_UnionFieldTypes(t *testing.T) {
 	}
 }
 
+// An alternative that is a list is named as openapi-flatten names one: the plural of its items' name, or that name and
+// List where the items are a list or a map or the name takes no s. OpenAI's prompt is a string, strings, tokens or
+// lists of tokens.
+func TestFromDocument_UnionFieldNames(t *testing.T) {
+	t.Parallel()
+
+	doc := loadSchemas(t, `{
+		"Prompt": {"oneOf": [
+			{"type": "string"},
+			{"type": "array", "items": {"type": "string"}},
+			{"type": "array", "items": {"type": "integer"}},
+			{"type": "array", "items": {"type": "array", "items": {"type": "integer"}}},
+			{"type": "array", "items": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}}},
+			{"type": "array", "items": {"type": "array", "items": {"$ref": "#/components/schemas/Owner"}}},
+			{"type": "array", "items": {"type": "object", "additionalProperties": {"type": "integer"}}},
+			{"type": "array", "items": {}},
+			{"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "integer"}}}
+		]},
+		"Shelf": {"oneOf": [
+			{"type": "array", "items": {"$ref": "#/components/schemas/Entry"}},
+			{"type": "array", "items": {"$ref": "#/components/schemas/Media"}},
+			{"type": "array", "items": {"$ref": "#/components/schemas/Tags"}}
+		]},
+		"Owner": {"type": "object", "required": ["id"], "properties": {"id": {"type": "string"}}},
+		"Entry": {"type": "object", "required": ["line"], "properties": {"line": {"type": "integer"}}},
+		"Media": {"type": "object", "required": ["url"], "properties": {"url": {"type": "string"}}},
+		"Tags": {"type": "array", "items": {"type": "string"}}
+	}`)
+
+	for union, want := range map[string][]string{
+		"Prompt": {
+			"String: string",
+			"Strings: []string",
+			"Ints: []int",
+			"IntsList: [][]int",
+			"Float64sListList: [][][]float64",
+			"OwnersList: []Owners",
+			"MapOfIntList: []map[string]int",
+			"AnyList: []any",
+			"MapOfMapOfInt: map[string]map[string]int",
+		},
+		// an inline list of a reference is a list type of its own, named so
+		"Shelf": {"Entries: Entries", "MediaList: MediaList", "TagsList: TagsList"},
+	} {
+		var got []string
+		for _, v := range schemaNamed(t, doc, union).UnionVariants {
+			got = append(got, v.FieldName+": "+v.FieldType())
+		}
+
+		if !slices.Equal(got, want) {
+			t.Errorf("%s: got %q, want %q", union, got, want)
+		}
+	}
+}
+
 func TestFromComponentSchemas_Enum(t *testing.T) {
 	schemas := openapi.Schemas{}
 	schemas.Set("Status", &openapi.Schema{
