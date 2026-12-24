@@ -33,7 +33,7 @@ func TestGetProfile_JSONLD(t *testing.T) {
 	}
 
 	want := LinkedData{
-		{ProfilePage: &ProfilePage{Type: "ProfilePage", MainEntity: &MainEntity{Name: "Alice"}}},
+		{ProfilePage: &ProfilePage{Type: "ProfilePage", MainEntity: MainEntity{Name: "Alice"}}},
 		{VideoObject: &VideoObject{Type: "VideoObject", Name: "A walk"}},
 		{VideoObject: &VideoObject{Type: "VideoObject", Name: "A swim"}},
 	}

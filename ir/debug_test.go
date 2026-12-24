@@ -13,7 +13,11 @@ func TestFromDocument_DebugLeavesNothingOpen(t *testing.T) {
 	const spec = `{
   "openapi": "3.1.0",
   "info": {"title": "t", "version": "1"},
-  "paths": {},
+  "paths": {"/pages": {"post": {
+    "operationId": "sendPage",
+    "requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Page"}}}},
+    "responses": {"204": {"description": "sent"}}
+  }}},
   "components": {"schemas": {
     "Page": {
       "type": "object",

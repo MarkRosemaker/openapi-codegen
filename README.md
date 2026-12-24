@@ -192,7 +192,10 @@ How the specification maps onto Go:
   the specification makes the default, or rules out with a bound or an enum,
   needs no pointer. A string, a time, a date, a slice, a map or a union is never
   a pointer: its zero value leaves it out. A struct that would contain itself
-  refers to itself through a pointer.
+  refers to itself through a pointer. A type no request body or parameter
+  holds, however deep, is only ever decoded, so its fields drop the pointers
+  they would have only to send a zero value: a response's optional `false` or
+  `0` reads as the zero value, as leaving it out does, and needs no nil check.
 - **Omitting** — an optional field is tagged `omitzero`, so it is left out while
   it holds its zero value: nil for a pointer, a slice or a map, so an empty one
   is still sent. A required field is always sent, `""`, `0` and `false`

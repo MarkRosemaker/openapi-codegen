@@ -5053,7 +5053,7 @@
 				{
 					"name": "MainEntity",
 					"jsonName": "mainEntity",
-					"type": "*MainEntity",
+					"type": "MainEntity",
 					"jsonTag": "json:\"mainEntity,omitzero\""
 				}
 			],
@@ -5716,7 +5716,7 @@
 				{
 					"name": "Dwell",
 					"jsonName": "dwellMs",
-					"type": "*time.Duration",
+					"type": "time.Duration",
 					"jsonTag": "json:\"dwellMs,omitzero\"",
 					"description": "How long an image is shown: a duration of milliseconds beside others of seconds, read and written by its member name.",
 					"isUnixMilli": true
@@ -5982,7 +5982,7 @@
 				{
 					"name": "EmailVerified",
 					"jsonName": "email_verified",
-					"type": "*bool",
+					"type": "bool",
 					"jsonTag": "json:\"email_verified,omitzero\"",
 					"description": "Whether the person's email is verified."
 				}
