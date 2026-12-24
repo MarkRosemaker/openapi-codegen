@@ -100,6 +100,17 @@ type InteractionClient struct {
 // InteractionCalls are the operation calls extracted from the recorded interactions, one per matched interaction.
 type InteractionCalls []InteractionCall
 
+// On reports whether a call is made on the client of that variable: one no call is made on is not declared.
+func (calls InteractionCalls) On(client string) bool {
+	for _, call := range calls {
+		if call.Client == client {
+			return true
+		}
+	}
+
+	return false
+}
+
 // InteractionCall is one operation call extracted from a recorded interaction.
 type InteractionCall struct {
 	Op         *Operation         // matched operation
