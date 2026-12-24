@@ -12,7 +12,7 @@ import (
 )
 
 // TestAPIJS_Failure runs the generated client in node: a refused call is shown with the problem's detail, unless a
-// listener of the failure cancels it.
+// listener of the failure cancels it; a refused write, a change not saved, in a dialog where the page has one.
 func TestAPIJS_Failure(t *testing.T) {
 	node, err := exec.LookPath("node")
 	if err != nil {
@@ -41,6 +41,7 @@ func TestAPIJS_Failure(t *testing.T) {
 
 	type failure struct {
 		OperationID string `json:"operationId"`
+		Method      string `json:"method"`
 		Status      int    `json:"status"`
 		Title       string `json:"title"`
 		Message     string `json:"message"`
@@ -55,25 +56,35 @@ func TestAPIJS_Failure(t *testing.T) {
 	}
 
 	var got struct {
-		Shown  any      `json:"shown"`
-		Kept   any      `json:"kept"`
-		Toasts []toast  `json:"toasts"`
-		Heard  *failure `json:"heard"`
+		Shown   any      `json:"shown"`
+		Written any      `json:"written"`
+		Kept    any      `json:"kept"`
+		Toasts  []toast  `json:"toasts"`
+		Dialogs []toast  `json:"dialogs"`
+		Heard   *failure `json:"heard"`
 	}
 	if err := json.Unmarshal(out, &got); err != nil {
 		t.Fatal(err, string(out))
 	}
 
-	if got.Shown != nil || got.Kept != nil {
-		t.Errorf("a refused call answers null, got %v and %v", got.Shown, got.Kept)
+	if got.Shown != nil || got.Written != nil || got.Kept != nil {
+		t.Errorf("a refused call answers null, got %v, %v and %v", got.Shown, got.Written, got.Kept)
 	}
 
-	wantToasts := []toast{{Level: "error", Title: "ListPets failed", Message: "The pet is taken.", Tag: "ListPets", Persistent: true}}
+	wantToasts := []toast{
+		{Level: "error", Title: "ListPets failed", Message: "The pet is taken.", Tag: "ListPets", Persistent: true},
+		{Level: "error", Title: "DeletePet failed", Message: "The pet is taken.", Tag: "DeletePet", Persistent: true},
+	}
 	if !reflect.DeepEqual(got.Toasts, wantToasts) {
-		t.Errorf("toasts: got %+v, want %+v", got.Toasts, wantToasts)
+		t.Errorf("toasts: got %+v, want %+v: a read refused, and a write on a page with no dialog", got.Toasts, wantToasts)
 	}
 
-	wantHeard := &failure{OperationID: "ListPets", Status: 409, Title: "ListPets failed", Message: "The pet is taken."}
+	wantDialogs := []toast{{Level: "error", Title: "AddPet failed", Message: "The pet is taken.", Tag: "AddPet", Persistent: true}}
+	if !reflect.DeepEqual(got.Dialogs, wantDialogs) {
+		t.Errorf("dialogs: got %+v, want %+v: a write refused is a change not saved", got.Dialogs, wantDialogs)
+	}
+
+	wantHeard := &failure{OperationID: "ListPets", Method: "GET", Status: 409, Title: "ListPets failed", Message: "The pet is taken."}
 	if !reflect.DeepEqual(got.Heard, wantHeard) {
 		t.Errorf("the listener heard %+v, want %+v", got.Heard, wantHeard)
 	}

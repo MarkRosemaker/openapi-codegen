@@ -6,8 +6,10 @@
  *
  * Matches the OpenAPI specification. All functions are async and return
  * data or `null` on failure. A failure fires "defaultkey:api-error" with
- * {operationId, status, title, message}, and unless a listener cancels it, is
- * shown with Webapp.toast where the page has it.
+ * {operationId, method, status, title, message}, and unless a listener
+ * cancels it, is shown where the page can show it: a write that failed, a
+ * change not saved, matters, and is shown with Webapp.dialog; any other
+ * failure with Webapp.toast.
  *
  * Usage:
  *   import './api.js';        // or <script src="api.js"></script>
@@ -24,11 +26,15 @@ window.ENV = "production";
 // reason is why a call failed in the server's words: a problem's detail (RFC 9457) where it has one.
 const reason = (body, otherwise) => (body && (body.detail || body.message || body.error || body.title)) || otherwise;
 
-// reportApiError fires a cancelable "defaultkey:api-error" and, if no listener cancels it, shows it with Webapp.toast.
-function reportApiError(operationId, status, message) {
-    const failure = { operationId, status, title: `${operationId} failed`, message };
+// reportApiError fires a cancelable "defaultkey:api-error" and, if no listener cancels it, shows it: a write
+// that failed, a change not saved, in a dialog where the page has one, as it matters; anything else in a toast.
+function reportApiError(operationId, method, status, message) {
+    const failure = { operationId, method, status, title: `${operationId} failed`, message };
     const shown = window.dispatchEvent(new CustomEvent("defaultkey:api-error", { detail: failure, cancelable: true }));
-    if (shown) window.Webapp?.toast?.({ level: "error", title: failure.title, message, tag: operationId, persistent: true });
+    if (!shown) return;
+    const write = method !== "GET" && method !== "HEAD";
+    const show = (write && window.Webapp?.dialog) || window.Webapp?.toast;
+    show?.({ level: "error", title: failure.title, message, tag: operationId, persistent: true });
 }
 
 async function apiFetch(path, options = {}) {
@@ -56,7 +62,7 @@ async function apiFetch(path, options = {}) {
             try {
                 message = reason(await res.clone().json(), message);
             } catch {}
-            reportApiError(operationId, res.status, message);
+            reportApiError(operationId, method, res.status, message);
             return null;
         }
 
@@ -69,10 +75,10 @@ async function apiFetch(path, options = {}) {
         clearTimeout(timeoutId);
         if (err.name === "AbortError") {
             console.error(`Request timeout: ${path}`);
-            reportApiError(operationId, "timeout", `${path} did not respond within ${timeout / 1000} seconds`);
+            reportApiError(operationId, method, "timeout", `${path} did not respond within ${timeout / 1000} seconds`);
         } else {
             console.error(`Request failed: ${path}`, err);
-            reportApiError(operationId, "network", err.message || "Network error");
+            reportApiError(operationId, method, "network", err.message || "Network error");
         }
         return null;
     }

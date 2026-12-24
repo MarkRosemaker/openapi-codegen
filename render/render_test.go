@@ -540,19 +540,19 @@ func TestFiles_APIJS(t *testing.T) {
 		t.Error("missing reportApiError function")
 	}
 
-	if !contains(content, `reportApiError(operationId, statusCode, reason(body, "Request failed"))`) {
+	if !contains(content, `reportApiError(operationId, method, statusCode, reason(body, "Request failed"))`) {
 		t.Error("missing reportApiError call in mock branch")
 	}
 
-	if !contains(content, "reportApiError(operationId, res.status, message)") {
+	if !contains(content, "reportApiError(operationId, method, res.status, message)") {
 		t.Error("missing reportApiError call in real-fetch error branch")
 	}
 
-	if !contains(content, `reportApiError(operationId, "timeout"`) {
+	if !contains(content, `reportApiError(operationId, method, "timeout"`) {
 		t.Error("missing reportApiError call on timeout")
 	}
 
-	if !contains(content, `reportApiError(operationId, "network"`) {
+	if !contains(content, `reportApiError(operationId, method, "network"`) {
 		t.Error("missing reportApiError call on network error")
 	}
 }

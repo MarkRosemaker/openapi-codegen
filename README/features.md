@@ -51,9 +51,10 @@
 - **JavaScript client** — optional `api.js` alongside the Go output. A relative
   server URL, such as `/api`, makes it call the server that serves the page.
   A failed call answers `null` and fires a cancelable `<pkg>:api-error` event with
-  `{operationId, status, title, message}`, the message being the server's reason (a
+  `{operationId, method, status, title, message}`, the message being the server's reason (a
   problem's `detail`). Unless a listener cancels it, the page shows it, until dismissed, with
-  [webapp](https://github.com/MarkRosemaker/webapp)'s `Webapp.toast`, where it has that.
+  [webapp](https://github.com/MarkRosemaker/webapp)'s `Webapp.toast`, where it has that; a
+  failed write, a change not saved, matters, and shows in `Webapp.dialog` where the page has it.
   A call that gets no answer within 4 seconds fails as a timeout; an operation
   known to take longer says how long to wait with `x-timeout`, a Go duration
   such as `"30s"`.
