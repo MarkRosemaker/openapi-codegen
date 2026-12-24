@@ -356,5 +356,21 @@
 		"response": {
 			"statusCode": 204
 		}
+	},
+	{
+		"request": {
+			"method": "GET",
+			"url": "https://mirror.example.org/imitation/v2/pages/q"
+		},
+		"response": {
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"object": "page",
+				"id": "q"
+			}
+		}
 	}
 ]

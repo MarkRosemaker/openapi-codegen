@@ -14,6 +14,13 @@
 		"host": "api.example.com",
 		"path": "/v1"
 	},
+	"otherServers": [
+		{
+			"scheme": "https",
+			"host": "mirror.example.org",
+			"path": "/imitation/v2"
+		}
+	],
 	"userAgent": "Golden",
 	"operations": [
 		{

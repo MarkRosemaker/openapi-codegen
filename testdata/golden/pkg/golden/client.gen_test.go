@@ -3614,6 +3614,11 @@ func TestClient_Interactions(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	atMirrorExampleOrg, err := NewClient(WithHTTPClient(&http.Client{Transport: last}), WithBaseURL(&url.URL{Scheme: "https", Host: "mirror.example.org", Path: "/imitation/v2"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	if out, err := c.GetPage(ctx, "p"); err != nil {
 		t.Fatalf("GetPage: %v", err)
 	} else {
@@ -3767,5 +3772,11 @@ func TestClient_Interactions(t *testing.T) {
 		Symbol: "MSFT",
 	}); err != nil {
 		t.Fatalf("GetGlobalQuote: %v", err)
+	}
+
+	if out, err := atMirrorExampleOrg.GetPage(ctx, "q"); err != nil {
+		t.Fatalf("GetPage: %v", err)
+	} else {
+		apitest.DecodedAsSent(t, "GetPage", out, last.Body, jsonOpts)
 	}
 }
