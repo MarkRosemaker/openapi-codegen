@@ -8,6 +8,10 @@
   "servers": [
     {
       "url": "https://api.example.com/v1"
+    },
+    {
+      "url": "https://mirror.example.org/imitation/v2",
+      "description": "Another server the API is served at: a recording made against it is a call to the same operation."
     }
   ],
   "paths": {

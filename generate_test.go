@@ -3,11 +3,13 @@ package codegen_test
 import (
 	"errors"
 	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/MarkRosemaker/cassette"
 	"github.com/MarkRosemaker/openapi"
 	codegen "github.com/MarkRosemaker/openapi-codegen"
 	"github.com/MarkRosemaker/openapi-codegen/config"
@@ -59,6 +61,53 @@ func TestGenerate_HappyPath(t *testing.T) {
 
 	if !strings.Contains(content, "type Block struct") {
 		t.Fatalf("types.go: missing Block struct; content:\n%s", content)
+	}
+}
+
+// TestGenerate_NoCallOnTheFirstServer: where every recording was made against another server than the first, the
+// replay test declares no client of the first, which it would not use.
+func TestGenerate_NoCallOnTheFirstServer(t *testing.T) {
+	doc, err := openapi.LoadFromFile(goldenSpec)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	at, err := url.Parse(doc.Servers[1].URL + "/pages/q")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	outDir := t.TempDir()
+
+	if err := codegen.Generate(codegen.Config{
+		Spec:        doc,
+		OutputDir:   outDir,
+		PackageName: "golden",
+		Interactions: cassette.Interactions{{
+			Request:  cassette.Request{Method: "GET", URL: *at},
+			Response: cassette.Response{StatusCode: 200, Body: cassette.Body(`{"object":"page","id":"q"}`)},
+		}},
+		Types: true, Client: true, ClientTest: true,
+	}); err != nil {
+		t.Fatalf("Generate: %v", err)
+	}
+
+	test, err := os.ReadFile(filepath.Join(outDir, "client.gen_test.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, replay, found := strings.Cut(string(test), "func TestClient_Interactions(")
+	if !found {
+		t.Fatal("no replay test was generated")
+	}
+
+	if !strings.Contains(replay, "atMirrorExampleOrg.GetPage(ctx, \"q\")") {
+		t.Error("the call is not made on the client of the server it was recorded against")
+	}
+
+	if strings.Contains(replay, "\tc, err := NewClient(") {
+		t.Error("a client of the first server is declared, though no call is made on it")
 	}
 }
 

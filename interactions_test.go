@@ -448,6 +448,63 @@ func TestMatchInteractions_OwnServer(t *testing.T) {
 	}
 }
 
+// TestMatchInteractions_OtherServer: a call recorded against a server the document lists after the first is matched
+// below that server's path, and made on a client of its own, one for each such server whatever else it is asked.
+func TestMatchInteractions_OtherServer(t *testing.T) {
+	mirror := ir.URLParts{Scheme: "https", Host: "mirror.example.org", Path: "/imitation/v2"}
+	doc := &ir.Document{
+		BaseURL: ir.URLParts{Scheme: "https", Host: "api.example.com", Path: "/v1"},
+		OtherServers: []ir.URLParts{
+			mirror,
+			{Scheme: "https", Host: "mirror.example.org", Path: "/imitation/v2/deeper"},
+			{Scheme: "https", Host: "api.example.com", Path: "/v1/staging"},
+		},
+		Operations: []ir.Operation{{Name: "ListPets", Method: "GET", PathTemplate: "/pets"}},
+	}
+
+	var ias cassette.Interactions
+	for _, at := range []string{
+		"https://api.example.com/v1/pets",                     // the first server
+		"https://mirror.example.org/imitation/v2/pets",        // another
+		"https://mirror.example.org/imitation/v2/deeper/pets", // a third, of the same host: the longer path is its own
+		"https://api.example.com/v1/staging/pets",             // a fourth, below the first's own path
+		"https://mirror.example.org/imitation/v2/pets",        // the second again: one client
+		"https://stand-in.example.net/v1/pets",                // none listed: taken for the first
+	} {
+		ias = append(ias, &cassette.Interaction{
+			Request:  cassette.Request{Method: "GET", URL: parseURL(at)},
+			Response: cassette.Response{StatusCode: 200},
+		})
+	}
+
+	if err := matchInteractions(doc, ias); err != nil {
+		t.Fatal(err)
+	}
+
+	var clients []string
+	for _, call := range doc.InteractionCalls {
+		clients = append(clients, call.Client)
+	}
+
+	want := []string{"c", "atMirrorExampleOrg", "atMirrorExampleOrg2", "atApiExampleCom", "atMirrorExampleOrg", "c"}
+	if strings.Join(clients, " ") != strings.Join(want, " ") {
+		t.Errorf("clients: got %v, want %v", clients, want)
+	}
+
+	if len(doc.InteractionClients) != 3 || *doc.InteractionClients[0].Server != mirror {
+		t.Errorf("clients declared: %+v", doc.InteractionClients)
+	}
+
+	// /imitation/v2beta only begins with the same letters as /imitation/v2
+	err := matchInteractions(doc, cassette.Interactions{{
+		Request:  cassette.Request{Method: "GET", URL: parseURL("https://mirror.example.org/imitation/v2beta/pets")},
+		Response: cassette.Response{StatusCode: 200},
+	}})
+	if err == nil {
+		t.Error("a call below no server's path was matched")
+	}
+}
+
 func TestMatchInteractions_SuccessStatusCode(t *testing.T) {
 	doc := &ir.Document{
 		Operations: []ir.Operation{
