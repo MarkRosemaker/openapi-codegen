@@ -488,20 +488,81 @@ func fromUnionSchema(name string, s *openapi.Schema, isOneOf bool) (*Schema, err
 	}, nil
 }
 
+// variantFieldName names a union's alternative v, of type t, as openapi-flatten names a list: the plural of its items'
+// name, as Ints of []int, or that name and List where the items are a list or a map or the name takes no s, as IntsList
+// of [][]int. A map is MapOf its values' name, as MapOfMapOfInt of map[string]map[string]int; any other alternative
+// is named by unionVariantFieldName.
+func variantFieldName(v *openapi.Schema, t *GoType, index int) (string, error) {
+	if v.Ref == nil && (t.IsSlice || t.IsArrayOfSize > 0) && v.Items != nil {
+		item, err := schemaFieldName(v.Items, index)
+		if err != nil {
+			return "", err
+		}
+
+		items := deref(v.Items)
+		if items.Type == openapi.TypeArray || mapValues(items) != nil || takesNoS(item) {
+			return item + "List", nil
+		}
+
+		return plural(item), nil
+	}
+
+	if values := mapValues(v); v.Ref == nil && values != nil {
+		name, err := schemaFieldName(values, index)
+
+		return "MapOf" + name, err
+	}
+
+	return unionVariantFieldName(t, index), nil
+}
+
+// schemaFieldName is the variantFieldName of s.
+func schemaFieldName(s *openapi.Schema, index int) (string, error) {
+	t, err := SchemaGoType(s)
+	if err != nil {
+		return "", err
+	}
+
+	return variantFieldName(s, t, index)
+}
+
+// noS are the endings of a name that adding s does not make plural, lower-cased, as openapi-flatten has them; Any
+// takes none either.
+var noS = []string{"children", "data", "info", "media", "news", "people", "series"}
+
+func takesNoS(name string) bool {
+	lower := strings.ToLower(name)
+
+	return lower == "any" || slices.ContainsFunc(noS, func(end string) bool { return strings.HasSuffix(lower, end) })
+}
+
+// plural is the English plural of a name, such as Orders of Order, Entries of Entry and Statuses of Status.
+func plural(name string) string {
+	switch {
+	case strings.HasSuffix(name, "s"), strings.HasSuffix(name, "x"), strings.HasSuffix(name, "z"),
+		strings.HasSuffix(name, "ch"), strings.HasSuffix(name, "sh"):
+		return name + "es"
+	case strings.HasSuffix(name, "y") && len(name) > 1 && !strings.ContainsRune("aeiouAEIOU", rune(name[len(name)-2])):
+		return name[:len(name)-1] + "ies"
+	default:
+		return name + "s"
+	}
+}
+
 // unionVariantFieldName derives an exported Go field name from a union
-// variant's resolved type, e.g. "Card" for *Card, "UUID" for uuid.UUID,
-// "Int" for [][]int and "MapOfInt" for map[string][]int.
+// variant's resolved type, e.g. "Card" for *Card, "UUID" for uuid.UUID.
 func unionVariantFieldName(t *GoType, index int) string {
-	name, maps := element(t.Name)
+	name := t.Name
 	if i := strings.LastIndex(name, "."); i >= 0 {
 		name = name[i+1:] // strip package qualifier, e.g. "uuid.UUID" -> "UUID"
 	}
 
-	if name == "struct{}" {
+	switch {
+	case name == "struct{}":
 		name = "object" // an object with no properties of its own
+	case strings.HasPrefix(name, "map[string]"):
+		name = "map of " + strings.TrimPrefix(name, "map[string]")
 	}
-
-	name = strings.Repeat("map of ", maps) + name
 
 	// a type's own exported name is kept as it is, which Go-style casing could change, such as URL2 to Url2
 	if !isExported(name) || !token.IsIdentifier(name) {
@@ -513,25 +574,6 @@ func unionVariantFieldName(t *GoType, index int) string {
 	}
 
 	return name
-}
-
-// element returns the type at the bottom of slices, arrays, pointers and maps of strings, and how many maps it is in.
-func element(name string) (string, int) {
-	maps := 0
-
-	for {
-		switch {
-		case strings.HasPrefix(name, "map[string]"):
-			name = strings.TrimPrefix(name, "map[string]")
-			maps++
-		case strings.HasPrefix(name, "*"):
-			name = name[1:]
-		case strings.HasPrefix(name, "[") && strings.Contains(name, "]"):
-			name = name[strings.Index(name, "]")+1:]
-		default:
-			return name, maps
-		}
-	}
 }
 
 func getDescription(s *openapi.Schema, name string) string {

@@ -311,9 +311,9 @@ func TestUnions_RoundTrip(t *testing.T) {
 		apitest.RoundTrip(t, Tags{String: v}, func(u Tags) bool { return u.String != "" }, jsonOpts)
 	})
 
-	t.Run("Tags/String2", func(t *testing.T) {
+	t.Run("Tags/Strings", func(t *testing.T) {
 		v := []string{"sample"}
-		apitest.RoundTrip(t, Tags{String2: v}, func(u Tags) bool { return u.String2 != nil }, jsonOpts)
+		apitest.RoundTrip(t, Tags{Strings: v}, func(u Tags) bool { return u.Strings != nil }, jsonOpts)
 	})
 
 	t.Run("UserValueResponse/PartialUserObjectResponse", func(t *testing.T) {

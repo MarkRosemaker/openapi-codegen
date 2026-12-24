@@ -2399,8 +2399,8 @@ func (a Pair) MarshalJSONTo(enc *jsontext.Encoder) error {
 // Pairs defines a model
 // Pairs is an untagged oneOf union: exactly one field is set after unmarshaling.
 type Pairs struct {
-	String []string
-	Int    []int
+	Strings []string
+	Ints    []int
 }
 
 // UnmarshalJSONFrom implements [json.UnmarshalerFrom]. Null sets no alternative.
@@ -2426,7 +2426,7 @@ func (v *Pairs) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	if strict || matched == 0 {
 		var vv []string
 		if err := json.Unmarshal(raw, &vv, opts); err == nil {
-			v.String = vv
+			v.Strings = vv
 			matched++
 		}
 	}
@@ -2435,7 +2435,7 @@ func (v *Pairs) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	if strict || matched == 0 {
 		var vv []int
 		if err := json.Unmarshal(raw, &vv, opts); err == nil {
-			v.Int = vv
+			v.Ints = vv
 			matched++
 		}
 	}
@@ -2451,10 +2451,10 @@ func (v *Pairs) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 // where none is set.
 func (v *Pairs) MarshalJSONTo(enc *jsontext.Encoder) error {
 	switch {
-	case v.String != nil:
-		return json.MarshalEncode(enc, v.String, jsonOptsTo(enc))
-	case v.Int != nil:
-		return json.MarshalEncode(enc, v.Int, jsonOptsTo(enc))
+	case v.Strings != nil:
+		return json.MarshalEncode(enc, v.Strings, jsonOptsTo(enc))
+	case v.Ints != nil:
+		return json.MarshalEncode(enc, v.Ints, jsonOptsTo(enc))
 	}
 
 	return enc.WriteToken(jsontext.Null)
@@ -2594,8 +2594,8 @@ func (e PersonGroupType) Valid() bool {
 // Position defines a model
 // Position is an untagged oneOf union: exactly one field is set after unmarshaling.
 type Position struct {
-	String []string
-	Pair   *Pair
+	Strings []string
+	Pair    *Pair
 }
 
 // UnmarshalJSONFrom implements [json.UnmarshalerFrom]. Null sets no alternative.
@@ -2621,7 +2621,7 @@ func (v *Position) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	if strict || matched == 0 {
 		var vv []string
 		if err := json.Unmarshal(raw, &vv, opts); err == nil {
-			v.String = vv
+			v.Strings = vv
 			matched++
 		}
 	}
@@ -2646,8 +2646,8 @@ func (v *Position) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 // where none is set.
 func (v *Position) MarshalJSONTo(enc *jsontext.Encoder) error {
 	switch {
-	case v.String != nil:
-		return json.MarshalEncode(enc, v.String, jsonOptsTo(enc))
+	case v.Strings != nil:
+		return json.MarshalEncode(enc, v.Strings, jsonOptsTo(enc))
 	case v.Pair != nil:
 		return json.MarshalEncode(enc, v.Pair, jsonOptsTo(enc))
 	}
@@ -3189,7 +3189,7 @@ type Snaps []Snap
 // Tags is an untagged oneOf union: exactly one field is set after unmarshaling.
 type Tags struct {
 	String  string
-	String2 []string
+	Strings []string
 }
 
 // UnmarshalJSONFrom implements [json.UnmarshalerFrom]. Null sets no alternative.
@@ -3224,7 +3224,7 @@ func (v *Tags) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	if strict || matched == 0 {
 		var vv []string
 		if err := json.Unmarshal(raw, &vv, opts); err == nil {
-			v.String2 = vv
+			v.Strings = vv
 			matched++
 		}
 	}
@@ -3242,8 +3242,8 @@ func (v *Tags) MarshalJSONTo(enc *jsontext.Encoder) error {
 	switch {
 	case v.String != "":
 		return json.MarshalEncode(enc, v.String, jsonOptsTo(enc))
-	case v.String2 != nil:
-		return json.MarshalEncode(enc, v.String2, jsonOptsTo(enc))
+	case v.Strings != nil:
+		return json.MarshalEncode(enc, v.Strings, jsonOptsTo(enc))
 	}
 
 	return enc.WriteToken(jsontext.Null)
