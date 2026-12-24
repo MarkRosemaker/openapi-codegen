@@ -1,0 +1,28 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Quotes API", "version": "1", "description": "An API that refuses a call with 200 OK and a Notice in place of the data, as Alpha Vantage does past the day's limit: the document's x-refusal names it, so the client returns one as an error. TestCodegen_TestData generates pkg/refusal from it. Edit them by hand."},
+  "servers": [{"url": "https://api.example.com"}],
+  "x-refusal": {"$ref": "#/components/schemas/Notice"},
+  "paths": {
+    "/quote": {
+      "get": {
+        "operationId": "getQuote",
+        "description": "A quote, or a Notice in its place where the API refuses the call.",
+        "parameters": [{"name": "symbol", "in": "query", "required": true, "schema": {"type": "string", "example": "IBM"}}],
+        "responses": {
+          "200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Quote"}}}}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Quote": {"type": "object", "required": ["price"], "properties": {"price": {"type": "string"}}},
+      "Notice": {
+        "description": "What the API answers with 200 OK in place of the data when it refuses a call.",
+        "type": "object",
+        "properties": {"Information": {"type": "string"}, "Note": {"type": "string"}}
+      }
+    }
+  }
+}

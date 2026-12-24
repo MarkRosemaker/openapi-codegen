@@ -1,0 +1,84 @@
+{
+	"refusal": "Notice",
+	"title": "Quotes API",
+	"production": true,
+	"packageName": "refusal",
+	"baseURL": {
+		"scheme": "https",
+		"host": "api.example.com"
+	},
+	"userAgent": "Quotes API",
+	"operations": [
+		{
+			"name": "GetQuote",
+			"description": "A quote, or a Notice in its place where the API refuses the call.",
+			"method": "GET",
+			"pathTemplate": "/quote",
+			"joinPathArgs": [
+				"\"quote\""
+			],
+			"queryParams": [
+				{
+					"varName": "params.Symbol",
+					"goName": "symbol",
+					"fieldName": "Symbol",
+					"jsonName": "symbol",
+					"type": "string",
+					"required": true,
+					"parseExpr": "%s",
+					"parseErrFree": true
+				}
+			],
+			"hasParams": true,
+			"paramStructName": "GetQuoteParams",
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "OK",
+					"contentType": "application/json",
+					"goType": {
+						"name": "Quote"
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "Quote"
+			}
+		}
+	],
+	"schemas": [
+		{
+			"name": "Notice",
+			"description": "What the API answers with 200 OK in place of the data when it refuses a call.",
+			"fields": [
+				{
+					"name": "Information",
+					"jsonName": "Information",
+					"type": "string",
+					"jsonTag": "json:\"Information,omitzero\""
+				},
+				{
+					"name": "Note",
+					"jsonName": "Note",
+					"type": "string",
+					"jsonTag": "json:\"Note,omitzero\""
+				}
+			]
+		},
+		{
+			"name": "Quote",
+			"description": "Quote defines a model",
+			"fields": [
+				{
+					"name": "Price",
+					"jsonName": "price",
+					"type": "string",
+					"jsonTag": "json:\"price\"",
+					"required": true
+				}
+			]
+		}
+	]
+}

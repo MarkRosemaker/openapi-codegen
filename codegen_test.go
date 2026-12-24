@@ -40,7 +40,8 @@ var genAll = config.Generate{
 // and must get the files there each time. golden holds every case the generator handles, once; auth, debug and
 // noresponse are what golden cannot be as well: a document whose every request sends credentials, the one generated in
 // debug mode, and one whose fake answers nothing with success. The files are edited by hand, never regenerated, so a
-// change in what comes out is read before it is accepted.
+// change in what comes out is read before it is accepted. refusal is an API that refuses with a success status, which
+// would make every golden success refusable.
 func TestCodegen_TestData(t *testing.T) {
 	entries, err := testdata.ReadDir("testdata")
 	if err != nil {
