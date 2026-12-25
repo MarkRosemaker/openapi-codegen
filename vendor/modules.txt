@@ -4,7 +4,7 @@ cloud.google.com/go/civil
 # github.com/MarkRosemaker/cassette v0.0.0-20261225195928-d38a977d1912
 ## explicit; go 1.27
 github.com/MarkRosemaker/cassette
-# github.com/MarkRosemaker/codegen v0.0.0-20261225195729-9c982a7260b6
+# github.com/MarkRosemaker/codegen v0.0.0-20261225221804-3c094de648fe
 ## explicit; go 1.27
 github.com/MarkRosemaker/codegen/comment
 github.com/MarkRosemaker/codegen/golden
@@ -25,7 +25,7 @@ github.com/MarkRosemaker/openapi
 # github.com/MarkRosemaker/openapi-compare v0.0.0-20261225200441-a7287e386b50
 ## explicit; go 1.27
 github.com/MarkRosemaker/openapi-compare/schema
-# github.com/MarkRosemaker/openapi-compress v0.0.0-20261225200615-be1140bc1e7b
+# github.com/MarkRosemaker/openapi-compress v0.0.0-20261225230218-4ed7b107348b
 ## explicit; go 1.27
 github.com/MarkRosemaker/openapi-compress
 # github.com/MarkRosemaker/openapi-edit v0.0.0-20261225200441-81ddb15c97b3

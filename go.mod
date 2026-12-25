@@ -4,10 +4,10 @@ go 1.27
 
 require (
 	github.com/MarkRosemaker/cassette v0.0.0-20261225195928-d38a977d1912
-	github.com/MarkRosemaker/codegen v0.0.0-20261225195729-9c982a7260b6
+	github.com/MarkRosemaker/codegen v0.0.0-20261225221804-3c094de648fe
 	github.com/MarkRosemaker/errpath v0.0.0-20261225195727-1976e46591ac
 	github.com/MarkRosemaker/openapi v0.0.0-20261225200151-8625f2a93c67
-	github.com/MarkRosemaker/openapi-compress v0.0.0-20261225200615-be1140bc1e7b
+	github.com/MarkRosemaker/openapi-compress v0.0.0-20261225230218-4ed7b107348b
 	github.com/MarkRosemaker/openapi-edit v0.0.0-20261225200441-81ddb15c97b3
 	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261225200441-80d45cf99be5
 	github.com/MarkRosemaker/ordmap v0.0.0-20261225195847-e4f9f0e8393b

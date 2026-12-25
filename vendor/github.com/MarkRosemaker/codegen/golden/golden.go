@@ -109,7 +109,8 @@ func Bytes(tb testing.TB, path string, want, got []byte) {
 }
 
 // WriteJSON writes v to the file path of fsys as JSON, one member to a line, to compare as a generated file is: by a
-// MarshalWrite method of v's own where it has one, as a list of recorded interactions does, else by encoding/json/v2.
+// MarshalWrite method of v's own where it has one, as a list of recorded interactions does, else by encoding/json/v2,
+// the members of a map sorted, so that the same value compares the same.
 func WriteJSON(tb testing.TB, fsys afero.Fs, path string, v any) {
 	tb.Helper()
 
@@ -122,7 +123,7 @@ func WriteJSON(tb testing.TB, fsys afero.Fs, path string, v any) {
 	if m, ok := v.(interface{ MarshalWrite(io.Writer) error }); ok {
 		err = m.MarshalWrite(f)
 	} else {
-		err = json.MarshalWrite(f, v, jsontext.Multiline(true))
+		err = json.MarshalWrite(f, v, jsontext.Multiline(true), json.Deterministic(true))
 	}
 
 	if err != nil {
