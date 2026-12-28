@@ -1,0 +1,17 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Hosting API", "version": "1", "description": "An API with a type named Service, as Render's: the interface a fake server implements is then named Server. TestCodegen_TestData generates pkg/service from it, and TestCodegen_Golden builds it. Edit it by hand."},
+  "servers": [{"url": "https://api.example.com"}],
+  "paths": {
+    "/services/{serviceId}": {"get": {"operationId": "getService", "description": "Retrieves a service.",
+      "parameters": [{"name": "serviceId", "in": "path", "required": true, "description": "The ID of the service.", "schema": {"type": "string"}}],
+      "responses": {
+        "200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Service"}}}}
+      }}}
+  },
+  "components": {
+    "schemas": {
+      "Service": {"type": "object", "required": ["id"], "properties": {"id": {"type": "string", "description": "The ID of the service."}}}
+    }
+  }
+}

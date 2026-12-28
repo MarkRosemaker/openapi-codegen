@@ -1,0 +1,67 @@
+{
+	"title": "Hosting API",
+	"production": true,
+	"packageName": "service",
+	"baseURL": {
+		"scheme": "https",
+		"host": "api.example.com"
+	},
+	"userAgent": "Hosting API",
+	"operations": [
+		{
+			"name": "GetService",
+			"description": "Retrieves a service.",
+			"method": "GET",
+			"pathTemplate": "/services/{serviceId}",
+			"joinPathArgs": [
+				"\"services\"",
+				"escapePathSegment(serviceID)"
+			],
+			"pathParams": [
+				{
+					"varName": "serviceID",
+					"goName": "serviceID",
+					"fieldName": "ServiceID",
+					"jsonName": "serviceId",
+					"type": "string",
+					"required": true,
+					"parseExpr": "%s",
+					"parseErrFree": true,
+					"description": "The ID of the service."
+				}
+			],
+			"hasParams": true,
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "ok",
+					"contentType": "application/json",
+					"goType": {
+						"name": "Service"
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "Service"
+			}
+		}
+	],
+	"schemas": [
+		{
+			"name": "Service",
+			"description": "Service defines a model",
+			"fields": [
+				{
+					"name": "ID",
+					"jsonName": "id",
+					"type": "string",
+					"jsonTag": "json:\"id\"",
+					"description": "The ID of the service.",
+					"required": true
+				}
+			]
+		}
+	]
+}

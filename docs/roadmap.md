@@ -47,9 +47,10 @@ Until one is supported, failing the generation would at least say so.
 Two operations whose IDs differ only in how they are written, as `get-a` and
 `getA`, two parameters of an operation with one name, as `page` in the query
 and in a header, and a schema named after a type the generated code declares,
-as `Client` or `Service`, generate code that does not compile. Fields and
-enum members are numbered already, and a schema can be renamed with
-`x-go-name`. The generator could say which names collide.
+as `Client`, generate code that does not compile. Fields and enum members are
+numbered already, a schema named `Service` names the server's interface
+`Server` instead, and a schema can be renamed with `x-go-name`. The generator
+could say which names collide.
 
 ## Large integers in recorded request bodies
 
