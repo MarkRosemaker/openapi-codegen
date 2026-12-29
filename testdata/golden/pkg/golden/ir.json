@@ -718,7 +718,8 @@
 					"fieldName": "PageSize",
 					"jsonName": "page_size",
 					"type": "int",
-					"parseExpr": "strconv.Atoi(%s)"
+					"parseExpr": "strconv.Atoi(%s)",
+					"pointer": true
 				}
 			],
 			"hasParams": true,
@@ -953,7 +954,8 @@
 					"fieldName": "Verbose",
 					"jsonName": "verbose",
 					"type": "bool",
-					"parseExpr": "strconv.ParseBool(%s)"
+					"parseExpr": "strconv.ParseBool(%s)",
+					"pointer": true
 				},
 				{
 					"varName": "params.Format",
@@ -1701,7 +1703,8 @@
 					"type": "time.Duration",
 					"parseExpr": "strconv.ParseInt(%s, 10, 64)",
 					"parseConv": "time.Duration(%s) * time.Second",
-					"description": "In whole seconds."
+					"description": "In whole seconds.",
+					"pointer": true
 				},
 				{
 					"varName": "params.At",
@@ -1824,7 +1827,8 @@
 					"type": "float32",
 					"parseExpr": "strconv.ParseFloat(%s, 32)",
 					"parseConv": "float32(%s)",
-					"description": "A float32."
+					"description": "A float32.",
+					"pointer": true
 				}
 			],
 			"fixedParams": [
@@ -1997,7 +2001,8 @@
 					"fieldName": "Limit",
 					"jsonName": "limit",
 					"type": "int",
-					"parseExpr": "strconv.Atoi(%s)"
+					"parseExpr": "strconv.Atoi(%s)",
+					"pointer": true
 				}
 			],
 			"fixedParams": [
@@ -5805,7 +5810,7 @@
 				{
 					"name": "Plan",
 					"jsonName": "plan",
-					"type": "int",
+					"type": "*int",
 					"jsonTag": "json:\"plan\"",
 					"required": true
 				},

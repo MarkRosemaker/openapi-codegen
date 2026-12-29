@@ -59,7 +59,7 @@ func TestQuery_RoundTrip(t *testing.T) {
 		Next:       "https://x.example/a?b=c&d+e#f",
 		Paths:      []string{"/a/b", "c:d"},
 		Cells:      []string{"x/y", "z,w"},
-		Every:      90 * time.Second,
+		Every:      new(90 * time.Second),
 		At:         time.Unix(1791453600, 0),
 		On:         civil.Date{Year: 2026, Month: 10, Day: 8},
 		Day:        civil.Date{Year: 2025, Month: 9, Day: 30},
@@ -68,7 +68,7 @@ func TestQuery_RoundTrip(t *testing.T) {
 		Site:       url.URL{Scheme: "https", Host: "x.example", Path: "/p"},
 		IP:         net.ParseIP("10.0.0.1"),
 		Level:      2,
-		Ratio:      0.5,
+		Ratio:      new(float32(0)), // sent, as it is set
 	}
 
 	if err := c.QueryStyles(t.Context(), 3, want); err != nil {

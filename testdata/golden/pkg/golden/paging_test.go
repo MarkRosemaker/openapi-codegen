@@ -70,7 +70,7 @@ func TestListEntriesAll(t *testing.T) {
 		}
 	})
 
-	params := &ListEntriesParams{PageSize: 2}
+	params := &ListEntriesParams{PageSize: new(2)}
 
 	if got := notes(t, c.ListEntriesAll(t.Context(), params)); !slices.Equal(got, []string{"a", "b", "c"}) {
 		t.Errorf("got %v, want a, b, c", got)

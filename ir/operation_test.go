@@ -434,7 +434,7 @@ func TestFromOperation_QueryParams(t *testing.T) {
 	}
 
 	limit := got.QueryParams[0]
-	if got, want := limit.NotZero(), "params.Limit != 0"; got != want {
+	if got, want := limit.NotZero(), "params.Limit != nil"; got != want {
 		t.Fatalf("NotZero = %q, want %q", got, want)
 	}
 
@@ -839,16 +839,16 @@ func TestFormatAndNotZeroExprs(t *testing.T) {
 		{openapi.TypeInteger, openapi.FormatDateTime, `strconv.Itoa(int(params.Name.Unix()))`, `!params.Name.IsZero()`},
 		{openapi.TypeString, openapi.FormatDate, `params.Name.String()`, `params.Name != (civil.Date{})`},
 		{openapi.TypeString, openapi.FormatIPv4, `params.Name.String()`, `params.Name != nil`},
-		{openapi.TypeBoolean, "", `strconv.FormatBool(params.Name)`, `params.Name`},
-		{openapi.TypeInteger, "", `strconv.Itoa(params.Name)`, `params.Name != 0`},
-		{openapi.TypeInteger, openapi.FormatInt32, `strconv.FormatInt(int64(params.Name), 10)`, `params.Name != 0`},
-		{openapi.TypeInteger, openapi.FormatInt64, `strconv.FormatInt(params.Name, 10)`, `params.Name != 0`},
-		{openapi.TypeInteger, openapi.FormatUint, `strconv.FormatUint(uint64(params.Name), 10)`, `params.Name != 0`},
-		{openapi.TypeInteger, openapi.FormatUint32, `strconv.FormatUint(uint64(params.Name), 10)`, `params.Name != 0`},
-		{openapi.TypeInteger, openapi.FormatUint64, `strconv.FormatUint(params.Name, 10)`, `params.Name != 0`},
-		{openapi.TypeInteger, openapi.FormatDuration, `strconv.FormatInt(int64(params.Name/time.Second), 10)`, `params.Name != 0`},
-		{openapi.TypeNumber, openapi.FormatFloat, `strconv.FormatFloat(float64(params.Name), 'f', -1, 32)`, `params.Name != 0`},
-		{openapi.TypeNumber, "", `strconv.FormatFloat(params.Name, 'f', -1, 64)`, `params.Name != 0`},
+		{openapi.TypeBoolean, "", `strconv.FormatBool(*params.Name)`, `params.Name != nil`},
+		{openapi.TypeInteger, "", `strconv.Itoa(*params.Name)`, `params.Name != nil`},
+		{openapi.TypeInteger, openapi.FormatInt32, `strconv.FormatInt(int64(*params.Name), 10)`, `params.Name != nil`},
+		{openapi.TypeInteger, openapi.FormatInt64, `strconv.FormatInt(*params.Name, 10)`, `params.Name != nil`},
+		{openapi.TypeInteger, openapi.FormatUint, `strconv.FormatUint(uint64(*params.Name), 10)`, `params.Name != nil`},
+		{openapi.TypeInteger, openapi.FormatUint32, `strconv.FormatUint(uint64(*params.Name), 10)`, `params.Name != nil`},
+		{openapi.TypeInteger, openapi.FormatUint64, `strconv.FormatUint(*params.Name, 10)`, `params.Name != nil`},
+		{openapi.TypeInteger, openapi.FormatDuration, `strconv.FormatInt(int64(*params.Name/time.Second), 10)`, `params.Name != nil`},
+		{openapi.TypeNumber, openapi.FormatFloat, `strconv.FormatFloat(float64(*params.Name), 'f', -1, 32)`, `params.Name != nil`},
+		{openapi.TypeNumber, "", `strconv.FormatFloat(*params.Name, 'f', -1, 64)`, `params.Name != nil`},
 	}
 
 	for _, tc := range tests {

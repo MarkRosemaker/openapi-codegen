@@ -1399,7 +1399,7 @@ func parseListEntriesArgs(req *http.Request) (params ListEntriesParams, err erro
 			return params, fmt.Errorf("invalid page_size: %w", err)
 		}
 
-		params.PageSize = v
+		params.PageSize = new(v)
 	}
 	return params, nil
 }
@@ -1432,7 +1432,7 @@ func parseListReportsArgs(req *http.Request) (params ListReportsParams, err erro
 			return params, fmt.Errorf("invalid verbose: %w", err)
 		}
 
-		params.Verbose = v
+		params.Verbose = new(v)
 	}
 
 	if s := query.Get("format"); s != "" {
@@ -1737,7 +1737,7 @@ func parseQueryStylesArgs(req *http.Request) (page int, params QueryStylesParams
 			return page, params, fmt.Errorf("invalid every: %w", err)
 		}
 
-		params.Every = time.Duration(v) * time.Second
+		params.Every = new(time.Duration(v) * time.Second)
 	}
 
 	if s := query.Get("at"); s != "" {
@@ -1833,7 +1833,7 @@ func parseQueryStylesArgs(req *http.Request) (page int, params QueryStylesParams
 			return page, params, fmt.Errorf("invalid ratio: %w", err)
 		}
 
-		params.Ratio = float32(v)
+		params.Ratio = new(float32(v))
 	}
 	return page, params, nil
 }
@@ -1862,7 +1862,7 @@ func parseGetOverviewArgs(req *http.Request) (params GetOverviewParams, err erro
 			return params, fmt.Errorf("invalid limit: %w", err)
 		}
 
-		params.Limit = v
+		params.Limit = new(v)
 	}
 	return params, nil
 }

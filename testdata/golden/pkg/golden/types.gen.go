@@ -202,14 +202,14 @@ type GetStatementParams struct {
 // ListEntriesParams holds the query parameters for ListEntries.
 type ListEntriesParams struct {
 	StartCursor uuid.UUID
-	PageSize    int
+	PageSize    *int
 }
 
 // ListReportsParams holds the query parameters for ListReports.
 type ListReportsParams struct {
 	Since   time.Time
 	IDs     []int
-	Verbose bool
+	Verbose *bool
 	// An enum.
 	Format ScheduleFormat
 	// A list of an enum.
@@ -257,7 +257,7 @@ type QueryStylesParams struct {
 	// So, joined by commas.
 	Cells []string
 	// In whole seconds.
-	Every time.Duration
+	Every *time.Duration
 	// A Unix time.
 	At time.Time
 	// A Unix time in milliseconds.
@@ -279,7 +279,7 @@ type QueryStylesParams struct {
 	// An enum of integers.
 	Level Level
 	// A float32.
-	Ratio float32
+	Ratio *float32
 }
 
 // GetGlobalQuoteParams holds the query parameters for GetGlobalQuote.
@@ -290,7 +290,7 @@ type GetGlobalQuoteParams struct {
 // GetOverviewParams holds the query parameters for GetOverview.
 type GetOverviewParams struct {
 	Symbol string
-	Limit  int
+	Limit  *int
 }
 
 // Statement comes in one of several content types, and the field of the one it came in is set.
@@ -3254,7 +3254,7 @@ func (v *Tags) MarshalJSONTo(enc *jsontext.Encoder) error {
 // A date that may be null is no pointer, since the zero date says what null does; a number that may be null is, since its zero is a number of its own.
 type Trial struct {
 	Ends civil.Date `json:"ends"`
-	Plan int        `json:"plan"`
+	Plan *int       `json:"plan"`
 	// A union's list with a null in it.
 	Usage TrialUsage `json:"usage,omitzero"`
 }

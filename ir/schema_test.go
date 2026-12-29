@@ -333,7 +333,7 @@ func TestFromDocument_FieldTypesAndTags(t *testing.T) {
 		"id":           `string json:"id"`,
 		"when":         `time.Time json:"when"`,
 		"tags":         `[]string json:"tags"`,
-		"nullCount":    `int json:"nullCount"`,
+		"nullCount":    `*int json:"nullCount"`,
 		"seed":         `int json:"seed,omitzero"`,
 		"nullLimit":    `*int json:"nullLimit,omitzero"`,
 		"nullArchived": `bool json:"nullArchived,omitzero"`,
