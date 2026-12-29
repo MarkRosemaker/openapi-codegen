@@ -876,8 +876,8 @@ func (c *Client) ListEntries(ctx context.Context, params *ListEntriesParams) (*L
 			q["start_cursor"] = []string{params.StartCursor.String()}
 		}
 
-		if params.PageSize != 0 {
-			q["page_size"] = []string{strconv.Itoa(params.PageSize)}
+		if params.PageSize != nil {
+			q["page_size"] = []string{strconv.Itoa(*params.PageSize)}
 		}
 
 		u.RawQuery = q.Encode()
@@ -1170,8 +1170,8 @@ func (c *Client) ListReports(ctx context.Context, params ListReportsParams) (Rep
 		q.Add("ids", strconv.Itoa(v))
 	}
 
-	if params.Verbose {
-		q["verbose"] = []string{strconv.FormatBool(params.Verbose)}
+	if params.Verbose != nil {
+		q["verbose"] = []string{strconv.FormatBool(*params.Verbose)}
 	}
 
 	if params.Format != "" {
@@ -1697,8 +1697,8 @@ func (c *Client) QueryStyles(ctx context.Context, page int, params QueryStylesPa
 		escaped["cells"] = []string{joinQuery(slices.Clone(params.Cells), ",", escapeReserved)}
 	}
 
-	if params.Every != 0 {
-		q["every"] = []string{strconv.FormatInt(int64(params.Every/time.Second), 10)}
+	if params.Every != nil {
+		q["every"] = []string{strconv.FormatInt(int64(*params.Every/time.Second), 10)}
 	}
 
 	if !params.At.IsZero() {
@@ -1746,8 +1746,8 @@ func (c *Client) QueryStyles(ctx context.Context, page int, params QueryStylesPa
 		q["level"] = []string{strconv.Itoa(int(params.Level))}
 	}
 
-	if params.Ratio != 0 {
-		q["ratio"] = []string{strconv.FormatFloat(float64(params.Ratio), 'f', -1, 32)}
+	if params.Ratio != nil {
+		q["ratio"] = []string{strconv.FormatFloat(float64(*params.Ratio), 'f', -1, 32)}
 	}
 
 	u.RawQuery = encodeQuery(q, escaped)
@@ -1961,8 +1961,8 @@ func (c *Client) GetOverview(ctx context.Context, params GetOverviewParams) (*Ov
 
 	q["symbol"] = []string{params.Symbol}
 
-	if params.Limit != 0 {
-		q["limit"] = []string{strconv.Itoa(params.Limit)}
+	if params.Limit != nil {
+		q["limit"] = []string{strconv.Itoa(*params.Limit)}
 	}
 
 	u.RawQuery = q.Encode()

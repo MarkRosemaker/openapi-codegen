@@ -177,8 +177,8 @@ func TestQueryParams(t *testing.T) {
 		t.Errorf("the client guards the required member x of the required object point:\n%s", encode)
 	}
 
-	// a required member that may be null is sent like any other required member, null being its zero value
-	if want := "parts = append(parts, \"z\", strconv.Itoa(params.Point.Z))"; !strings.Contains(encode, want) {
+	// a required member that may be null is sent where it is set, 0 included: a query cannot hold null
+	if want := "if params.Point.Z != nil {\nparts = append(parts, \"z\", strconv.Itoa(*params.Point.Z))"; !strings.Contains(encode, want) {
 		t.Errorf("the client does not send the nullable member z:\n%s", encode)
 	}
 

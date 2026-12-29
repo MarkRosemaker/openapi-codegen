@@ -51,10 +51,9 @@ func zeroIsAValue(s *openapi.Schema, tp *GoType) bool {
 	}
 }
 
-// nullItemIsLost reports whether a list whose items are s, of the Go type tp, cannot tell a null from a number or
-// boolean it holds: an item cannot be left out, so its null says that the value at its place is missing, as a forecast's
-// temperature beyond the last hour it reaches, which read as 0 is a wrong one.
-func nullItemIsLost(s *openapi.Schema, tp *GoType) bool {
+// nullIsLost reports whether tp, the Go type of s, cannot tell a null from a number or boolean s can hold: null says
+// that the value is missing, as a forecast's temperature beyond the last hour it reaches, which read as 0 is a wrong one.
+func nullIsLost(s *openapi.Schema, tp *GoType) bool {
 	s = deref(s)
 	if s == nil {
 		return false

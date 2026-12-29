@@ -410,12 +410,7 @@ func (doc Document) elemLiteral(goType string) (string, bool) {
 	if elem, ok := strings.CutPrefix(goType, "*"); ok {
 		lit, ok := doc.elemLiteral(elem)
 
-		switch elem {
-		case "int32", "int64", "uint", "uint32", "uint64", "float32": // an untyped constant is of another type by itself
-			lit = elem + "(" + lit + ")"
-		}
-
-		return "new(" + lit + ")", ok
+		return newLiteral(elem, lit), ok
 	}
 
 	if lit, ok := doc.sampleLiteral(goType); ok {

@@ -100,3 +100,37 @@ func TestPaginate(t *testing.T) {
 		t.Errorf("a name taken: got %+v, %v; want none", ops[0].Pagination, err)
 	}
 }
+
+// TestPaginate_Pointers pages through a list whose cursor is a number that may be null, by a parameter that may be 0.
+func TestPaginate_Pointers(t *testing.T) {
+	t.Parallel()
+
+	op := listOp("int", paginationExt{})
+	op.QueryParams[0].Pointer = true
+
+	ops := []Operation{op}
+	if err := paginate(ops, []Schema{{Name: "L", Kind: SchemaKindStruct, Fields: []Field{
+		{Name: "Results", JSONName: "results", Type: "[]Thing"},
+		{Name: "NextCursor", JSONName: "next_cursor", Type: "*int"},
+		{Name: "HasMore", JSONName: "has_more", Type: "*bool"},
+	}}}); err != nil || ops[0].Pagination == nil {
+		t.Fatalf("got %+v, %v; want a list paged through", ops[0].Pagination, err)
+	}
+
+	p := *ops[0].Pagination
+
+	// the first page's cursor, 0, is not sent
+	if want := "if cursor != *new(int) {\np.StartCursor = &cursor\n}"; !strings.HasSuffix(p.Prepare, want) {
+		t.Errorf("Prepare = %q, want it to end in %q", p.Prepare, want)
+	}
+
+	stop := "if l.NextCursor == nil {\nreturn *new(int), false\n}\n\n"
+	if got, want := p.Next(), stop+"return *l.NextCursor, l.HasMore != nil && *l.HasMore"; got != want {
+		t.Errorf("Next = %q, want %q", got, want)
+	}
+
+	p.MoreField, p.MorePointer = "", false
+	if got, want := p.Next(), stop+"return *l.NextCursor, *l.NextCursor != *new(int)"; got != want {
+		t.Errorf("Next = %q, want %q", got, want)
+	}
+}

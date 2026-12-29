@@ -154,7 +154,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	})
 
 	t.Run("ListEntries", func(t *testing.T) {
-		_, err := c.ListEntries(t.Context(), &ListEntriesParams{StartCursor: uuid.MustParse("6344e926-01ed-4659-81e8-ea3174a9c351"), PageSize: 1})
+		_, err := c.ListEntries(t.Context(), &ListEntriesParams{StartCursor: uuid.MustParse("6344e926-01ed-4659-81e8-ea3174a9c351"), PageSize: new(1)})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -189,7 +189,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	})
 
 	t.Run("ListReports", func(t *testing.T) {
-		_, err := c.ListReports(t.Context(), ListReportsParams{Since: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), IDs: []int{1}, Verbose: true, Format: ScheduleFormatPDF, Formats: ScheduleFormats{ScheduleFormatPDF}, Tags: []string{"sample"}, Cursor: "sample", Order: "sample", Limit: "sample", Pairs: "sample", XVersion: "sample"})
+		_, err := c.ListReports(t.Context(), ListReportsParams{Since: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), IDs: []int{1}, Verbose: new(true), Format: ScheduleFormatPDF, Formats: ScheduleFormats{ScheduleFormatPDF}, Tags: []string{"sample"}, Cursor: "sample", Order: "sample", Limit: "sample", Pairs: "sample", XVersion: "sample"})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -273,7 +273,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	})
 
 	t.Run("GetOverview", func(t *testing.T) {
-		_, err := c.GetOverview(t.Context(), GetOverviewParams{Symbol: "sample", Limit: 1})
+		_, err := c.GetOverview(t.Context(), GetOverviewParams{Symbol: "sample", Limit: new(1)})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -480,7 +480,7 @@ func TestFake_Answered(t *testing.T) {
 	})
 
 	t.Run("ListEntries", func(t *testing.T) {
-		if _, err := c.ListEntries(t.Context(), &ListEntriesParams{StartCursor: uuid.MustParse("6344e926-01ed-4659-81e8-ea3174a9c351"), PageSize: 1}); err != nil {
+		if _, err := c.ListEntries(t.Context(), &ListEntriesParams{StartCursor: uuid.MustParse("6344e926-01ed-4659-81e8-ea3174a9c351"), PageSize: new(1)}); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -510,7 +510,7 @@ func TestFake_Answered(t *testing.T) {
 	})
 
 	t.Run("ListReports", func(t *testing.T) {
-		if _, err := c.ListReports(t.Context(), ListReportsParams{Since: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), IDs: []int{1}, Verbose: true, Format: ScheduleFormatPDF, Formats: ScheduleFormats{ScheduleFormatPDF}, Tags: []string{"sample"}, Cursor: "sample", Order: "sample", Limit: "sample", Pairs: "sample", XVersion: "sample"}); err != nil {
+		if _, err := c.ListReports(t.Context(), ListReportsParams{Since: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), IDs: []int{1}, Verbose: new(true), Format: ScheduleFormatPDF, Formats: ScheduleFormats{ScheduleFormatPDF}, Tags: []string{"sample"}, Cursor: "sample", Order: "sample", Limit: "sample", Pairs: "sample", XVersion: "sample"}); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -570,7 +570,7 @@ func TestFake_Answered(t *testing.T) {
 	})
 
 	t.Run("GetOverview", func(t *testing.T) {
-		if _, err := c.GetOverview(t.Context(), GetOverviewParams{Symbol: "sample", Limit: 1}); err != nil {
+		if _, err := c.GetOverview(t.Context(), GetOverviewParams{Symbol: "sample", Limit: new(1)}); err != nil {
 			t.Fatal(err)
 		}
 	})

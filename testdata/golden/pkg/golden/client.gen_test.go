@@ -3415,7 +3415,7 @@ func TestClient_Params(t *testing.T) {
 		}
 
 		_, _ = c.ListEntries(t.Context(), &ListEntriesParams{
-			PageSize: 2,
+			PageSize: new(2),
 		})
 
 		if got == nil {
@@ -3442,7 +3442,7 @@ func TestClient_Params(t *testing.T) {
 
 		_, _ = c.ListReports(t.Context(), ListReportsParams{
 			IDs:      []int{2},
-			Verbose:  true,
+			Verbose:  new(true),
 			Format:   ScheduleFormatCsv,
 			Formats:  ScheduleFormats{ScheduleFormatCsv},
 			Tags:     []string{""},
@@ -3511,7 +3511,7 @@ func TestClient_Params(t *testing.T) {
 			Cells:   []string{""},
 			Modules: Modules{ModuleSummaryDetail},
 			Level:   LevelThree,
-			Ratio:   10.5,
+			Ratio:   new(float32(10.5)),
 		})
 
 		if got == nil {
@@ -3588,7 +3588,7 @@ func TestClient_Params(t *testing.T) {
 
 		_, _ = c.GetOverview(t.Context(), GetOverviewParams{
 			Symbol: "symbol",
-			Limit:  3,
+			Limit:  new(3),
 		})
 
 		if got == nil {
@@ -3670,7 +3670,7 @@ func TestClient_Interactions(t *testing.T) {
 	if out, err := c.ListReports(ctx, ListReportsParams{
 		Since:    time.Date(2026, 10, 8, 10, 0, 0, 0, time.FixedZone("", 7200)),
 		IDs:      []int{1, 2},
-		Verbose:  true,
+		Verbose:  new(true),
 		XVersion: "2026-10-01",
 	}); err != nil {
 		t.Fatalf("ListReports: %v", err)
@@ -3711,22 +3711,22 @@ func TestClient_Interactions(t *testing.T) {
 		Spaced:     []string{"a b", "c"},
 		Piped:      []string{"x|y", "z"},
 		Color:      Color{R: 1, Name: "x"},
-		ColorCsv:   Color{R: 3, G: new(int(0)), Name: "a,b"},
+		ColorCsv:   Color{R: 3, G: new(0), Name: "a,b"},
 		ColorPiped: Color{R: 4, Name: "p|q"},
-		ColorDeep:  Color{R: 2, G: new(int(5)), Fade: new(30 * time.Second)},
+		ColorDeep:  Color{R: 2, G: new(5), Fade: new(30 * time.Second)},
 		Labels:     Labels{"a b": "c&d"},
 		Weights:    map[string]int{"v": 2, "w": 1},
 		Extra:      map[string]string{"other": "y"},
 		Next:       "https://x.example/a?b=c&d+e#f",
 		Paths:      []string{"/a/b", "c:d"},
 		Cells:      []string{"x/y", "z,w"},
-		Every:      90 * time.Second,
+		Every:      new(90 * time.Second),
 		At:         time.Unix(1791453600, 0),
 		On:         civil.Date{Year: 2026, Month: 10, Day: 8},
 		Site:       url.URL{Scheme: "https", Host: "x.example", Path: "/p"},
 		IP:         net.ParseIP("10.0.0.1"),
 		Level:      2,
-		Ratio:      0.5,
+		Ratio:      new(float32(0.5)),
 	}); err != nil {
 		t.Fatalf("QueryStyles: %v", err)
 	}

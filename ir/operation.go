@@ -362,6 +362,11 @@ func fromParam(p *openapi.Parameter, apiTitle string) (Param, error) {
 		param.setStyle(p)
 	}
 
+	if p.In == openapi.ParameterLocationQuery || p.In == openapi.ParameterLocationHeader {
+		param.Pointer = !p.Required && param.Item == nil && param.Props == nil && param.MapValue == nil &&
+			zeroIsAValue(schema, &GoType{Name: param.Type})
+	}
+
 	if p.Required {
 		switch p.Name {
 		// X-Rd-Token is an API token, so it gets the same treatment: a client
