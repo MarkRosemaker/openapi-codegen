@@ -144,8 +144,8 @@ func (c *Client) GetStatement(ctx context.Context, params *GetStatementParams) (
 	if params != nil {
 		q := make(url.Values, 1)
 
-		if params.ReferenceCode != "" {
-			q["q"] = []string{params.ReferenceCode}
+		if params.CMYKCode != "" {
+			q["q"] = []string{params.CMYKCode}
 		}
 
 		u.RawQuery = q.Encode()

@@ -316,6 +316,16 @@ func TestUnions_RoundTrip(t *testing.T) {
 		apitest.RoundTrip(t, Tags{Strings: v}, func(u Tags) bool { return u.Strings != nil }, jsonOpts)
 	})
 
+	t.Run("TrialUsage/Float64", func(t *testing.T) {
+		v := 1.5
+		apitest.RoundTrip(t, TrialUsage{Float64: &v}, func(u TrialUsage) bool { return u.Float64 != nil }, jsonOpts)
+	})
+
+	t.Run("TrialUsage/Float64s", func(t *testing.T) {
+		v := []*float64{new(1.5)}
+		apitest.RoundTrip(t, TrialUsage{Float64s: v}, func(u TrialUsage) bool { return u.Float64s != nil }, jsonOpts)
+	})
+
 	t.Run("UserValueResponse/PartialUserObjectResponse", func(t *testing.T) {
 		v := PartialUserObjectResponse{Object: "user"}
 		apitest.RoundTrip(t, UserValueResponse{PartialUserObjectResponse: &v}, func(u UserValueResponse) bool { return u.PartialUserObjectResponse != nil }, jsonOpts)
@@ -367,6 +377,7 @@ func TestUnions_Null(t *testing.T) {
 	apitest.Null[PeopleArrayBasedPropertyValueResponsePeopleItem](t, jsonOpts)
 	apitest.Null[Position](t, jsonOpts)
 	apitest.Null[Tags](t, jsonOpts)
+	apitest.Null[TrialUsage](t, jsonOpts)
 	apitest.Null[UserValueResponse](t, jsonOpts)
 	apitest.Null[ValueAllOf1](t, jsonOpts)
 	apitest.Null[ViewFilter](t, jsonOpts)

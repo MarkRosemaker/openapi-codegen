@@ -3389,7 +3389,7 @@ func TestClient_Params(t *testing.T) {
 		}
 
 		_, _ = c.GetStatement(t.Context(), &GetStatementParams{
-			ReferenceCode: "q",
+			CMYKCode: "q",
 		})
 
 		if got == nil {
@@ -3684,6 +3684,7 @@ func TestClient_Interactions(t *testing.T) {
 		At:      time.Unix(1791453600, 0),
 		Enabled: true,
 		Count:   2,
+		Quotas:  []*int{new(2), nil, new(0)},
 		Until:   time.Date(2026, 10, 9, 10, 0, 0, 0, time.UTC),
 		Starts: DateWrapper{
 			Raw:     civil.Date{Year: 2025, Month: 9, Day: 30},
@@ -3731,19 +3732,19 @@ func TestClient_Interactions(t *testing.T) {
 	}
 
 	if _, err := c.GetStatement(ctx, &GetStatementParams{
-		ReferenceCode: "1",
+		CMYKCode: "1",
 	}); err != nil {
 		t.Fatalf("GetStatement: %v", err)
 	}
 
 	if _, err := c.GetStatement(ctx, &GetStatementParams{
-		ReferenceCode: "2",
+		CMYKCode: "2",
 	}); err != nil {
 		t.Fatalf("GetStatement: %v", err)
 	}
 
 	if _, err := c.GetStatement(ctx, &GetStatementParams{
-		ReferenceCode: "3",
+		CMYKCode: "3",
 	}); err != nil {
 		t.Fatalf("GetStatement: %v", err)
 	}

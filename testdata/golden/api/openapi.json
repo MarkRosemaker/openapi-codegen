@@ -62,9 +62,9 @@
           {
             "name": "q",
             "in": "query",
-            "description": "An x-go-name names the parameter in Go while the request keeps its name.",
+            "description": "An x-go-name names the parameter in Go, as it is written, while the request keeps its name.",
             "schema": { "type": "string" },
-            "x-go-name": "ReferenceCode"
+            "x-go-name": "CMYKCode"
           }
         ],
         "responses": {
@@ -1642,6 +1642,13 @@
               "integer",
               "null"
             ]
+          },
+          "usage": {
+            "description": "A union's list with a null in it.",
+            "oneOf": [
+              { "type": "number" },
+              { "type": "array", "items": { "type": ["number", "null"] } }
+            ]
           }
         }
       },
@@ -2776,6 +2783,11 @@
           },
           "count": {
             "type": "integer"
+          },
+          "quotas": {
+            "description": "A null in a list says a value is missing, which 0 would not: a pointer.",
+            "type": "array",
+            "items": { "type": ["integer", "null"] }
           },
           "format": {
             "$ref": "#/components/schemas/ScheduleFormat"

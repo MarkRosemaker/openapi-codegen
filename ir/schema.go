@@ -311,8 +311,10 @@ func arrayGoType(s *openapi.Schema) (*GoType, error) {
 		return nil, fmt.Errorf("items: %w", err)
 	}
 
-	// items that are a slice or an array of their own, as a matrix's rows, are the element's type whole
-	if tp.IsSlice || tp.IsArrayOfSize > 0 {
+	tp.IsPointer = tp.IsPointer || nullItemIsLost(s.Items, tp)
+
+	// items that are a slice or an array of their own, as a matrix's rows, or a pointer are the element's type whole
+	if tp.IsSlice || tp.IsArrayOfSize > 0 || tp.IsPointer {
 		tp = &GoType{Name: tp.String(), IsNilable: true}
 	}
 

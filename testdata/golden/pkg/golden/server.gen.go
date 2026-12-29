@@ -1361,7 +1361,7 @@ func parseGetStatementArgs(req *http.Request) (params GetStatementParams, err er
 	query := req.URL.Query()
 
 	if s := query.Get("q"); s != "" {
-		params.ReferenceCode = s
+		params.CMYKCode = s
 	}
 	return params, nil
 }

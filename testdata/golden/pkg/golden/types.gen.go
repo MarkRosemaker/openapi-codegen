@@ -195,8 +195,8 @@ type PingParams struct {
 
 // GetStatementParams holds the query parameters for GetStatement.
 type GetStatementParams struct {
-	// An x-go-name names the parameter in Go while the request keeps its name.
-	ReferenceCode string
+	// An x-go-name names the parameter in Go, as it is written, while the request keeps its name.
+	CMYKCode string
 }
 
 // ListEntriesParams holds the query parameters for ListEntries.
@@ -2935,6 +2935,8 @@ type Schedule struct {
 	At      time.Time `json:"at"`
 	Enabled bool      `json:"enabled"`
 	Count   int       `json:"count"`
+	// A null in a list says a value is missing, which 0 would not: a pointer.
+	Quotas []*int `json:"quotas,omitzero"`
 	// A short value in capitals stays as it is in its constant's name.
 	Format ScheduleFormat `json:"format,omitzero"`
 	// Zero is its only value, so sending it says something: a pointer.
@@ -3253,6 +3255,72 @@ func (v *Tags) MarshalJSONTo(enc *jsontext.Encoder) error {
 type Trial struct {
 	Ends civil.Date `json:"ends"`
 	Plan int        `json:"plan"`
+	// A union's list with a null in it.
+	Usage TrialUsage `json:"usage,omitzero"`
+}
+
+// A union's list with a null in it.
+// TrialUsage is an untagged oneOf union: exactly one field is set after unmarshaling.
+type TrialUsage struct {
+	Float64  *float64
+	Float64s []*float64
+}
+
+// UnmarshalJSONFrom implements [json.UnmarshalerFrom]. Null sets no alternative.
+func (v *TrialUsage) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+	*v = TrialUsage{}
+
+	if dec.PeekKind() == 'n' {
+		_, err := dec.ReadToken()
+		return err
+	}
+
+	opts := jsonOptsOf(dec)
+	strict := union.Strict(dec)
+
+	raw, err := dec.ReadValue()
+	if err != nil {
+		return err
+	}
+
+	var matched int
+
+	// leniently, more than one may match, and the first does
+	if strict || matched == 0 {
+		var vv float64
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.Float64 = &vv
+			matched++
+		}
+	}
+
+	// leniently, more than one may match, and the first does
+	if strict || matched == 0 {
+		var vv []*float64
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.Float64s = vv
+			matched++
+		}
+	}
+
+	if matched != 1 {
+		return &json.SemanticError{Err: fmt.Errorf("matches %d of its alternatives, want exactly one", matched)}
+	}
+
+	return nil
+}
+
+// MarshalJSONTo implements [json.MarshalerTo]. It emits the first non-nil variant, or null
+// where none is set.
+func (v *TrialUsage) MarshalJSONTo(enc *jsontext.Encoder) error {
+	switch {
+	case v.Float64 != nil:
+		return json.MarshalEncode(enc, v.Float64, jsonOptsTo(enc))
+	case v.Float64s != nil:
+		return json.MarshalEncode(enc, v.Float64s, jsonOptsTo(enc))
+	}
+
+	return enc.WriteToken(jsontext.Null)
 }
 
 // User defines a model
