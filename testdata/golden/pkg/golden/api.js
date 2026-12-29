@@ -149,7 +149,7 @@ window.API = {
     // GET /statements
     getStatement: (params = {}) => {
         const q = new URLSearchParams();
-        if (params.referenceCode != null) q.set("q", String(params.referenceCode));
+        if (params.cmykCode != null) q.set("q", String(params.cmykCode));
         return apiFetch(`/statements?${q}`, {
             operationId: "GetStatement",
             timeout: 30000,

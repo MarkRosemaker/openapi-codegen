@@ -86,14 +86,14 @@
 			],
 			"queryParams": [
 				{
-					"varName": "params.ReferenceCode",
-					"goName": "referenceCode",
-					"fieldName": "ReferenceCode",
+					"varName": "params.CMYKCode",
+					"goName": "cmykCode",
+					"fieldName": "CMYKCode",
 					"jsonName": "q",
 					"type": "string",
 					"parseExpr": "%s",
 					"parseErrFree": true,
-					"description": "An x-go-name names the parameter in Go while the request keeps its name."
+					"description": "An x-go-name names the parameter in Go, as it is written, while the request keeps its name."
 				}
 			],
 			"hasParams": true,
@@ -5362,6 +5362,13 @@
 					"required": true
 				},
 				{
+					"name": "Quotas",
+					"jsonName": "quotas",
+					"type": "[]*int",
+					"jsonTag": "json:\"quotas,omitzero\"",
+					"description": "A null in a list says a value is missing, which 0 would not: a pointer."
+				},
+				{
 					"name": "Format",
 					"jsonName": "format",
 					"type": "ScheduleFormat",
@@ -5801,8 +5808,43 @@
 					"type": "int",
 					"jsonTag": "json:\"plan\"",
 					"required": true
+				},
+				{
+					"name": "Usage",
+					"jsonName": "usage",
+					"type": "TrialUsage",
+					"jsonTag": "json:\"usage,omitzero\"",
+					"description": "A union's list with a null in it."
 				}
 			]
+		},
+		{
+			"name": "TrialUsage",
+			"description": "A union's list with a null in it.",
+			"kind": 5,
+			"unionVariants": [
+				{
+					"fieldName": "Float64",
+					"type": "float64"
+				},
+				{
+					"fieldName": "Float64s",
+					"type": "[]*float64",
+					"zero": "nil"
+				}
+			],
+			"choices": [
+				{
+					"fieldName": "Float64",
+					"type": "float64"
+				},
+				{
+					"fieldName": "Float64s",
+					"type": "[]*float64",
+					"zero": "nil"
+				}
+			],
+			"isOneOf": true
 		},
 		{
 			"name": "User",

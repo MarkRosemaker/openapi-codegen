@@ -325,6 +325,9 @@ func fromParam(p *openapi.Parameter, apiTitle string) (Param, error) {
 	param.AllowSlashes = p.In == openapi.ParameterLocationPath && allowsSlashes(p)
 
 	param.FieldName = goname.Ident(goname.Pascal(words), name)
+	if override := extGoName(p.Extensions); token.IsIdentifier(override) && token.IsExported(override) {
+		param.FieldName = override // as written, as RGB, which is no initialism Go style knows
+	}
 
 	schema := paramSchema(p.Schema)
 	switch d := deref(schema); {

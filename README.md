@@ -214,6 +214,9 @@ How the specification maps onto Go:
   unset union as null. `X` is a pointer only by the rule for fields above,
   where it is a tuple, which would refuse null, or where it is an object that
   requires a union, whose zero value would write that member as null.
+  In a list, where an item cannot be left out, a number that may be 0 or a
+  boolean, or null, is a pointer, so a missing value is nil and not a reading of
+  0: `[1.5, null]` is a `[]*float64`.
 - **Header parameters** — a required one is always sent, an optional one only where
   it is set.
 - **Fixed parameters** — a required parameter that can take only one value, its
@@ -446,7 +449,8 @@ How the specification maps onto Go:
   stands for.
   A parameter's `x-go-name` names it in Go, as its field, argument or variable,
   while requests keep its name: `q` with `"x-go-name": "QueryID"` is the field
-  `QueryID`, still sent as `?q=`.
+  `QueryID`, still sent as `?q=`. A field keeps the name's capitals as they are
+  written, `CMYK` too.
   A member whose name holds a comma, a quote, a backtick or a backslash, or is empty,
   fails generation, as no `json` struct tag can hold such a name.
 

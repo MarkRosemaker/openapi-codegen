@@ -49,7 +49,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	})
 
 	t.Run("GetStatement", func(t *testing.T) {
-		_, err := c.GetStatement(t.Context(), &GetStatementParams{ReferenceCode: "sample"})
+		_, err := c.GetStatement(t.Context(), &GetStatementParams{CMYKCode: "sample"})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
