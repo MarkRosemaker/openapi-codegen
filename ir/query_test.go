@@ -209,8 +209,8 @@ func TestQueryParams(t *testing.T) {
 		t.Errorf("plain escapes the query itself:\n%s", plain.EncodeQuery())
 	}
 
-	if got := plain.JSQueryString(); got != "q" {
-		t.Errorf("plain's JSQueryString = %q, want q", got)
+	if got := plain.JSQueryString(); got != "q.toString()" {
+		t.Errorf("plain's JSQueryString = %q, want q.toString()", got)
 	}
 
 	if got, want := search.JSQueryString(), `[q.toString(), ...raw].filter(Boolean).join("&")`; got != want {

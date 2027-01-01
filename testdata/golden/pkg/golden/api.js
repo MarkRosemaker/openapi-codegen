@@ -142,7 +142,8 @@ window.API = {
     ping: (params = {}) => {
         const q = new URLSearchParams();
         if (params.queryEmail != null) q.set("query[email]", String(params.queryEmail));
-        return apiFetch(`/ping?${q}`, {
+        const qs = q.toString();
+        return apiFetch(`/ping${qs ? `?${qs}` : ""}`, {
             operationId: "Ping",
         });
     },
@@ -150,7 +151,8 @@ window.API = {
     getStatement: (params = {}) => {
         const q = new URLSearchParams();
         if (params.cmykCode != null) q.set("q", String(params.cmykCode));
-        return apiFetch(`/statements?${q}`, {
+        const qs = q.toString();
+        return apiFetch(`/statements${qs ? `?${qs}` : ""}`, {
             operationId: "GetStatement",
             timeout: 30000,
         });
@@ -226,7 +228,8 @@ window.API = {
         const q = new URLSearchParams();
         if (params.startCursor != null) q.set("start_cursor", String(params.startCursor));
         if (params.pageSize != null) q.set("page_size", String(params.pageSize));
-        return apiFetch(`/entries?${q}`, {
+        const qs = q.toString();
+        return apiFetch(`/entries${qs ? `?${qs}` : ""}`, {
             operationId: "ListEntries",
         });
     },
@@ -267,7 +270,8 @@ window.API = {
         if (params.order != null) q.set("order", String(params.order));
         if (params.limit != null) q.set("limit", String(params.limit));
         if (params.pairs != null) q.set("pairs", String(params.pairs));
-        return apiFetch(`/reports?${q}`, {
+        const qs = q.toString();
+        return apiFetch(`/reports${qs ? `?${qs}` : ""}`, {
             operationId: "ListReports",
         });
     },
@@ -335,7 +339,8 @@ window.API = {
         if (params.ip != null) q.set("ip", String(params.ip));
         if (params.level != null) q.set("level", String(params.level));
         if (params.ratio != null) q.set("ratio", String(params.ratio));
-        return apiFetch(`/queries/${page}?${[q.toString(), ...raw].filter(Boolean).join("&")}`, {
+        const qs = [q.toString(), ...raw].filter(Boolean).join("&");
+        return apiFetch(`/queries/${page}${qs ? `?${qs}` : ""}`, {
             operationId: "QueryStyles",
         });
     },
@@ -355,7 +360,8 @@ window.API = {
     getGlobalQuote: (params = {}) => {
         const q = new URLSearchParams("function=GLOBAL_QUOTE");
         if (params.symbol != null) q.set("symbol", String(params.symbol));
-        return apiFetch(`/query?${q}`, {
+        const qs = q.toString();
+        return apiFetch(`/query${qs ? `?${qs}` : ""}`, {
             operationId: "GetGlobalQuote",
         });
     },
@@ -364,7 +370,8 @@ window.API = {
         const q = new URLSearchParams("function=OVERVIEW");
         if (params.symbol != null) q.set("symbol", String(params.symbol));
         if (params.limit != null) q.set("limit", String(params.limit));
-        return apiFetch(`/query?${q}`, {
+        const qs = q.toString();
+        return apiFetch(`/query${qs ? `?${qs}` : ""}`, {
             operationId: "GetOverview",
         });
     },

@@ -91,7 +91,8 @@ window.API = {
     getQuote: (params = {}) => {
         const q = new URLSearchParams();
         if (params.symbol != null) q.set("symbol", String(params.symbol));
-        return apiFetch(`/quote?${q}`, {
+        const qs = q.toString();
+        return apiFetch(`/quote${qs ? `?${qs}` : ""}`, {
             operationId: "GetQuote",
         });
     },
