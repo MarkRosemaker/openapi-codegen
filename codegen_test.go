@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -42,7 +43,7 @@ var genAll = config.Generate{
 // debug mode, and one whose fake answers nothing with success. The files are edited by hand, never regenerated, so a
 // change in what comes out is read before it is accepted. refusal is an API that refuses with a success status, which
 // would make every golden success refusable. keytoken is an API whose every call takes an app's key, some a user's token
-// beside it.
+// beside it. lenient is what else a document chooses at its root for all of its operations.
 func TestCodegen_TestData(t *testing.T) {
 	entries, err := testdata.ReadDir("testdata")
 	if err != nil {
@@ -64,7 +65,7 @@ func TestCodegen_TestData(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			debug := debugMode || name == "debug" || name == "apikey" // apikey checks what debug mode records
+			debug := debugMode || slices.Contains([]string{"debug", "apikey", "lenient"}, name) // apikey and lenient check what debug mode records
 
 			irDoc, err := ir.FromDocument(doc, name, "", production, debug)
 			if err != nil {

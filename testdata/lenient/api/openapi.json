@@ -1,0 +1,19 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Lenient", "version": "1", "description": "What a document chooses at its root, for a client in production of an API that changes without notice. TestCodegen_TestData generates pkg/lenient from it, in debug mode, and lenient_test.go there checks what the client does. Edit them by hand."},
+  "servers": [{"url": "https://api.example.com"}],
+  "x-ignore-unknown-members": true,
+  "paths": {
+    "/event": {"get": {"operationId": "getEvent", "responses": {
+      "200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Event"}}}}
+    }}}
+  },
+  "components": {
+    "schemas": {
+      "Event": {"type": "object", "required": ["id"], "properties": {"id": {"type": "string"}, "change": {"$ref": "#/components/schemas/Change"}}},
+      "Change": {"description": "Its alternatives require nothing, so leniently the first would take any object.", "oneOf": [{"$ref": "#/components/schemas/Edited"}, {"$ref": "#/components/schemas/Moved"}]},
+      "Edited": {"type": "object", "properties": {"by": {"type": "string"}}},
+      "Moved": {"type": "object", "properties": {"by": {"type": "string"}, "to": {"type": "string"}}}
+    }
+  }
+}

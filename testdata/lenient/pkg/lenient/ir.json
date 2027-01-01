@@ -1,0 +1,133 @@
+{
+	"debug": true,
+	"ignoreUnknown": true,
+	"title": "Lenient",
+	"production": true,
+	"packageName": "lenient",
+	"baseURL": {
+		"scheme": "https",
+		"host": "api.example.com"
+	},
+	"userAgent": "Lenient",
+	"operations": [
+		{
+			"name": "GetEvent",
+			"method": "GET",
+			"pathTemplate": "/event",
+			"joinPathArgs": [
+				"\"event\""
+			],
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "ok",
+					"contentType": "application/json",
+					"goType": {
+						"name": "Event"
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "Event"
+			}
+		}
+	],
+	"schemas": [
+		{
+			"name": "Change",
+			"description": "Its alternatives require nothing, so leniently the first would take any object.",
+			"kind": 5,
+			"unionVariants": [
+				{
+					"fieldName": "Edited",
+					"type": "Edited",
+					"members": [
+						"by"
+					],
+					"object": true
+				},
+				{
+					"fieldName": "Moved",
+					"type": "Moved",
+					"members": [
+						"by",
+						"to"
+					],
+					"object": true
+				}
+			],
+			"choices": [
+				{
+					"fieldName": "Edited",
+					"type": "Edited",
+					"members": [
+						"by"
+					],
+					"object": true
+				},
+				{
+					"fieldName": "Moved",
+					"type": "Moved",
+					"members": [
+						"by",
+						"to"
+					],
+					"object": true
+				}
+			],
+			"isOneOf": true
+		},
+		{
+			"name": "Edited",
+			"description": "Edited defines a model",
+			"fields": [
+				{
+					"name": "By",
+					"jsonName": "by",
+					"type": "string",
+					"jsonTag": "json:\"by,omitzero\""
+				}
+			]
+		},
+		{
+			"name": "Event",
+			"description": "Event defines a model",
+			"fields": [
+				{
+					"name": "ID",
+					"jsonName": "id",
+					"type": "string",
+					"jsonTag": "json:\"id\"",
+					"required": true
+				},
+				{
+					"name": "Change",
+					"jsonName": "change",
+					"type": "Change",
+					"jsonTag": "json:\"change,omitzero\"",
+					"description": "Its alternatives require nothing, so leniently the first would take any object."
+				}
+			]
+		},
+		{
+			"name": "Moved",
+			"description": "Moved defines a model",
+			"fields": [
+				{
+					"name": "By",
+					"jsonName": "by",
+					"type": "string",
+					"jsonTag": "json:\"by,omitzero\""
+				},
+				{
+					"name": "To",
+					"jsonName": "to",
+					"type": "string",
+					"jsonTag": "json:\"to,omitzero\""
+				}
+			]
+		}
+	]
+}

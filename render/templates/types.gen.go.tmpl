@@ -92,8 +92,9 @@ var jsonOpts = json.JoinOptions(
 	)
 
 
-// jsonOptsLenient is jsonOpts accepting members the specification does not know, as debug mode decodes once a strict
-// decoding failed.
+// jsonOptsLenient is jsonOpts accepting members the specification does not know, as {{ if .IgnoreUnknown }}a client decodes a response: in
+// debug mode, once a strict decoding failed.{{ else }}debug mode decodes once a strict
+// decoding failed.{{ end }}
 var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false))
 
 // JSONOptions are the options this package reads and writes its types with, in the forms the API uses, such as a URL
@@ -397,6 +398,7 @@ type {{ .Name }} map[{{ .MapKey }}]{{ .MapValue }}
 {{- $variants := .UnionVariants}}
 {{- $choices := .Choices}}
 {{- $disc := .Discriminator}}
+{{- $passes := and $.IgnoreUnknown (not .Discriminator) }}
 // {{.Name}} is an untagged {{if .IsOneOf}}oneOf{{else}}anyOf{{end}} union: {{if .IsOneOf}}exactly one{{else}}at least one{{end}} field is set after unmarshaling.
 type {{.Name}} struct {
 	{{- range .UnionVariants}}
@@ -446,8 +448,14 @@ func (v *{{$typeName}}) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 		return err
 	}
 
+	{{- if not $passes }}
+
 	opts := jsonOptsOf(dec)
-	{{- if or (and $isOneOf (not .Discriminator)) .HasEnums }}
+	{{- end }}
+	{{- if $passes }}
+
+	strict := union.Strict(dec)
+	{{- else if or (and $isOneOf (not .Discriminator)) .HasEnums }}
 	strict := union.Strict(dec)
 	{{- end }}
 
@@ -486,9 +494,23 @@ func (v *{{$typeName}}) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	// a member outside its enum rules an alternative out; leniently, only while another fits
 	for _, enums := range union.EnumPasses(strict) {
 	{{- end }}
-	{{- range .UnionVariants}}
+	{{- if $passes }}
 
-	{{ if $isOneOf -}}
+	// leniently, any object fits an alternative that requires nothing, so those that declare the most are tried first
+	for _, pass := range union.Passes(raw, strict{{ range .UnionVariants }}, {{ $.VariantMembers . }}{{ end }}) {
+	opts := jsonOpts
+	if !pass.Strict {
+		opts = jsonOptsLenient
+	}
+	{{- end }}
+	{{- range $i, $_ := .UnionVariants}}
+
+	{{ if and $isOneOf $passes -}}
+	// leniently, more than one may match, and the first does
+	if pass.Try[{{ $i }}] && (strict || matched == 0) {
+	{{- else if $passes -}}
+	if pass.Try[{{ $i }}] {
+	{{- else if $isOneOf -}}
 	// leniently, more than one may match, and the first does
 	if strict || matched == 0 {
 	{{- else -}}
@@ -513,6 +535,13 @@ func (v *{{$typeName}}) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 		{{- end }}
 	}
 	{{- end}}
+	{{- if $passes }}
+
+	if matched > 0 {
+		break
+	}
+	}
+	{{- end }}
 	{{- if .HasEnums }}
 
 	if matched > 0 {

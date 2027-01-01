@@ -584,7 +584,7 @@ func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) error {
 				return nil, {{ if $.Debug }}c.failed(ia, api.WrapDecodingError(rsp, err)){{ else }}api.WrapDecodingError(rsp, err){{ end }}
 			}
 			{{- else }}
-			if err := json.UnmarshalRead(rsp.Body, &out.{{ .Field }}, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out.{{ .Field }}, {{ $.DecodeOpts }}); err != nil {
 				{{ if $.Debug -}}
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out.{{ .Field }}, jsonOpts); err != nil {
 					return nil, err
@@ -619,9 +619,9 @@ func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) error {
 				return {{if $op.SuccessReturn}}nil, {{end}}api.NewErrCustom(rsp, refusal)
 			}
 
-			if err := json.Unmarshal(body, &out, jsonOpts); err != nil {
+			if err := json.Unmarshal(body, &out, {{ $.DecodeOpts }}); err != nil {
 			{{- else }}
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, {{ $.DecodeOpts }}); err != nil {
 			{{- end }}
 				{{ if $.Debug -}}
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
@@ -666,7 +666,7 @@ func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) error {
 			{{- $out := .GoType }}{{ if and .IsSuccess $op.SuccessReturn }}{{ $out = $op.SuccessReturn }}{{ end }}
 			{{- /* the values the page carries, read from it at once */}}
 			var out {{ $out }}
-			if err := nextflight.Decode(rsp.Body, &out, {{ .HTMLSourcesLiteral }}, jsonOpts); err != nil {
+			if err := nextflight.Decode(rsp.Body, &out, {{ .HTMLSourcesLiteral }}, {{ $.DecodeOpts }}); err != nil {
 				return {{if $op.SuccessReturn}}nil, {{end}}{{ if $.Debug }}c.failed(ia, api.WrapDecodingError(rsp, err)){{ else }}api.WrapDecodingError(rsp, err){{ end }}
 			}
 
@@ -681,7 +681,7 @@ func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) error {
 			{{- $out := .GoType }}{{ if and .IsSuccess $op.SuccessReturn }}{{ $out = $op.SuccessReturn }}{{ end }}
 			{{- /* each item of the page's JSON-LD decoded where it stands, as the page is read */}}
 			var out {{ $out }}
-			if err := jsonld.DecodeAll(rsp.Body, &out, jsonOpts); err != nil {
+			if err := jsonld.DecodeAll(rsp.Body, &out, {{ $.DecodeOpts }}); err != nil {
 				return {{if $op.SuccessReturn}}nil, {{end}}{{ if $.Debug }}c.failed(ia, api.WrapDecodingError(rsp, err)){{ else }}api.WrapDecodingError(rsp, err){{ end }}
 			}
 
@@ -868,6 +868,18 @@ func escapeReserved(s string) string {
 	}
 
 	return b.String()
+}
+{{- end }}
+{{- if and .Debug .IgnoreUnknown }}
+
+// decodeOpts are the options a response is decoded with: strict in debug mode, which records what the specification
+// does not know, and otherwise ignoring the members it does not know.
+func (c *Client) decodeOpts() json.Options {
+	if c.debug {
+		return jsonOpts
+	}
+
+	return jsonOptsLenient
 }
 {{- end }}
 {{- if .Debug }}

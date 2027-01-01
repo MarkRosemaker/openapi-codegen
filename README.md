@@ -169,6 +169,16 @@ How the specification maps onto Go:
   locating it in the input; an unknown member wraps `json.ErrUnknownName`. A case
   that could be supported but has no real example yet, such as an `allOf` of two
   unions, is generated with methods that return an "unimplemented" error.
+- **Ignoring unknown members** — with `"x-ignore-unknown-members": true` at the
+  document's root, a client outside debug mode ignores the members of a response
+  the specification does not know, instead of failing the call. Set it once the
+  specification is known to hold what callers need, for an API that adds members
+  without notice, as GitHub does, and is called in production. Leave it out while
+  the specification is being learnt: a failed call is how a gap in it shows. A
+  client given `WithDebugFile` still records each such call. Everything else
+  stays as strict: a member of the wrong type, a missing discriminator, or a
+  request the server reads. Of a union's alternatives that nothing else tells
+  apart, the one that leaves the fewest members undeclared is chosen.
 - **Enums** — a request body cannot hold a value an `enum` does not list: the
   client fails before sending it, with an error that wraps
   `api.ErrUnknownEnumValue` and locates the value in the body. A response may

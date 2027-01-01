@@ -26,6 +26,11 @@ func FromDocument(doc *openapi.Document, packageName, userAgent string, producti
 		return nil, err
 	}
 
+	ignoreUnknown, err := rootFlag(doc, ExtensionIgnoreUnknown)
+	if err != nil {
+		return nil, err
+	}
+
 	if err := flatten.Document(doc, flatten.Config{MarkOrigin: true}); err != nil {
 		return nil, fmt.Errorf("flatten: %w", err)
 	}
@@ -158,6 +163,7 @@ func FromDocument(doc *openapi.Document, packageName, userAgent string, producti
 		Title:          title,
 		Debug:          debug,
 		Refusal:        refusalName,
+		IgnoreUnknown:  ignoreUnknown,
 		Production:     production,
 		PackageName:    packageName,
 		BaseURL:        baseURL,
