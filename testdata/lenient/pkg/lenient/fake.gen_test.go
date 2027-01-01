@@ -44,6 +44,13 @@ func TestFake_Unimplemented(t *testing.T) {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
 	})
+
+	t.Run("PatchEvent", func(t *testing.T) {
+		err := c.PatchEvent(t.Context(), EventPatch{})
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
 }
 
 // answering is a fake that answers each operation it can with success: a value of what the operation returns.
@@ -51,6 +58,10 @@ type answering struct{ UnimplementedService }
 
 func (answering) GetEvent(context.Context) (*Event, error) {
 	return new(Event), nil
+}
+
+func (answering) PatchEvent(context.Context, EventPatch) error {
+	return nil
 }
 
 // TestFake_Answered calls each operation a fake answers with success: the server must encode what the fake returns,
@@ -77,6 +88,12 @@ func TestFake_Answered(t *testing.T) {
 
 	t.Run("GetEvent", func(t *testing.T) {
 		if _, err := c.GetEvent(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("PatchEvent", func(t *testing.T) {
+		if err := c.PatchEvent(t.Context(), EventPatch{}); err != nil {
 			t.Fatal(err)
 		}
 	})

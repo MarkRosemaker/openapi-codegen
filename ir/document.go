@@ -31,6 +31,11 @@ func FromDocument(doc *openapi.Document, packageName, userAgent string, producti
 		return nil, err
 	}
 
+	clearable, err := rootFlag(doc, ExtensionClearable)
+	if err != nil {
+		return nil, err
+	}
+
 	if err := flatten.Document(doc, flatten.Config{MarkOrigin: true}); err != nil {
 		return nil, fmt.Errorf("flatten: %w", err)
 	}
@@ -106,6 +111,10 @@ func FromDocument(doc *openapi.Document, packageName, userAgent string, producti
 	markXMLTags(doc, schemas)
 	readFormFiles(operations, schemas)
 	dropDecodedPointers(schemas, operations)
+
+	if clearable {
+		clearFields(schemas, operations)
+	}
 
 	answers, err := collectAnswers(operations, schemas)
 	if err != nil {

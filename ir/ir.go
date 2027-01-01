@@ -513,6 +513,9 @@ type Field struct {
 	// zeroPointer is set where the field is a pointer only so that a request can send its zero value, see
 	// [zeroIsAValue]: a type no request sends drops it, see [dropDecodedPointers].
 	zeroPointer bool
+	// nullable and emptyIsLost are set where the property may be null, and where it is an optional string that may be
+	// empty: what a request body can clear where the document says so, see [clearFields].
+	nullable, emptyIsLost bool
 }
 
 // EnumValue is one member of an enum type.

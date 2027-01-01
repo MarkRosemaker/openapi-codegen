@@ -293,6 +293,8 @@ func pagination(op *Operation, byName map[string]*Schema) (*Pagination, error) {
 		case "*" + cursorType, "*" + aliasOf(byName, cursorType):
 			// the zero cursor asks for the first page, which a request without one does
 			p.Prepare = "if cursor != " + p.Zero() + " {\n" + holder + "." + field + " = &cursor\n}"
+		case "api.Nullable[" + cursorType + "]":
+			p.Prepare = "if cursor != " + p.Zero() + " {\n" + holder + "." + field + " = api.NotNull(cursor)\n}"
 		default:
 			return fmt.Errorf("the cursor it takes is a %s, the one its list gives a %s", typ, cursorType)
 		}

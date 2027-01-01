@@ -1,6 +1,9 @@
 {
 	"debug": true,
 	"ignoreUnknown": true,
+	"requestEnums": [
+		"EventPatchState"
+	],
 	"title": "Lenient",
 	"production": true,
 	"packageName": "lenient",
@@ -32,6 +35,27 @@
 			"successReturn": {
 				"name": "Event"
 			}
+		},
+		{
+			"name": "PatchEvent",
+			"method": "PATCH",
+			"pathTemplate": "/event",
+			"joinPathArgs": [
+				"\"event\""
+			],
+			"requestBody": {
+				"typeName": "EventPatch",
+				"contentType": "application/json",
+				"required": true
+			},
+			"responses": [
+				{
+					"statusCode": "204",
+					"goConstant": "http.StatusNoContent",
+					"description": "ok",
+					"isSuccess": true
+				}
+			]
 		}
 	],
 	"schemas": [
@@ -108,6 +132,79 @@
 					"type": "Change",
 					"jsonTag": "json:\"change,omitzero\"",
 					"description": "Its alternatives require nothing, so leniently the first would take any object."
+				},
+				{
+					"name": "Set",
+					"jsonName": "set",
+					"type": "EventPatch",
+					"jsonTag": "json:\"set,omitzero\""
+				}
+			],
+			"unknownEnum": "v.Set.unknownEnum()"
+		},
+		{
+			"name": "EventPatch",
+			"description": "EventPatch defines a model",
+			"fields": [
+				{
+					"name": "Title",
+					"jsonName": "title",
+					"type": "*string",
+					"jsonTag": "json:\"title,omitzero\"",
+					"description": "May be empty, so a pointer."
+				},
+				{
+					"name": "Label",
+					"jsonName": "label",
+					"type": "string",
+					"jsonTag": "json:\"label,omitzero\"",
+					"description": "May not be empty."
+				},
+				{
+					"name": "Milestone",
+					"jsonName": "milestone",
+					"type": "api.Nullable[int]",
+					"jsonTag": "json:\"milestone,omitzero\""
+				},
+				{
+					"name": "State",
+					"jsonName": "state",
+					"type": "api.Nullable[EventPatchState]",
+					"jsonTag": "json:\"state,omitzero\""
+				},
+				{
+					"name": "Owner",
+					"jsonName": "owner",
+					"type": "api.Nullable[string]",
+					"jsonTag": "json:\"owner\"",
+					"description": "Required, so null where it is not set.",
+					"required": true
+				},
+				{
+					"name": "Parent",
+					"jsonName": "parent",
+					"type": "api.Nullable[*EventPatch]",
+					"jsonTag": "json:\"parent,omitzero\"",
+					"description": "Holds itself, so through a pointer."
+				}
+			],
+			"unknownEnum": "v.State.Ptr() != nil && !v.State.Ptr().Valid() ||\nv.Parent.Value() != nil && v.Parent.Value().unknownEnum()"
+		},
+		{
+			"name": "EventPatchState",
+			"description": "EventPatchState defines a model",
+			"kind": 1,
+			"type": "string",
+			"enumValues": [
+				{
+					"goName": "EventPatchStateOpen",
+					"value": "open",
+					"literal": "\"open\""
+				},
+				{
+					"goName": "EventPatchStateClosed",
+					"value": "closed",
+					"literal": "\"closed\""
 				}
 			]
 		},

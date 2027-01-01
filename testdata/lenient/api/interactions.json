@@ -1,0 +1,23 @@
+[
+	{
+		"request": {
+			"method": "PATCH",
+			"url": "https://api.example.com/event",
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"title": "",
+				"milestone": null,
+				"state": "open",
+				"owner": "ann",
+				"parent": {
+					"owner": null
+				}
+			}
+		},
+		"response": {
+			"statusCode": 204
+		}
+	}
+]

@@ -14,6 +14,7 @@
  * Usage:
  *   import './api.js';        // or <script src="api.js"></script>
  *   const result = await window.API.getEvent();
+ *   window.API.patchEvent();
  **/
 
 const API_BASE = "https://api.example.com";
@@ -89,5 +90,11 @@ window.API = {
     // GET /event
     getEvent: () => apiFetch("/event", {
         operationId: "GetEvent",
+    }),
+    // PATCH /event
+    patchEvent: (body) => apiFetch("/event", {
+        method: "PATCH",
+        body: JSON.stringify(body),
+        operationId: "PatchEvent",
     }),
 };

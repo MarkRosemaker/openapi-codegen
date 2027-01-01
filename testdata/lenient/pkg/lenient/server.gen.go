@@ -16,6 +16,7 @@ import (
 // Service defines the operations the server must implement.
 type Service interface {
 	GetEvent(ctx context.Context) (*Event, error)
+	PatchEvent(ctx context.Context, body EventPatch) error
 }
 
 // RegisterService registers a [Service] with an [*http.ServeMux].
@@ -47,6 +48,35 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 		}
 
 		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/event")
+		l := slog.Default().With(slog.String("method", "PATCH"), slog.String("path", path), slog.String("function", "PatchEvent"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			var body EventPatch
+			if err := json.UnmarshalRead(r.Body, &body, jsonOpts); err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			if err := svc.PatchEvent(ctx, body); err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.WriteHeader(http.StatusNoContent)
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("PATCH %s", path), handle)
 	}
 }
 

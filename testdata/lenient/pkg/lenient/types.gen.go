@@ -9,6 +9,7 @@ import (
 	"encoding/json/v2"
 	"fmt"
 
+	"github.com/go-api-libs/api"
 	"github.com/go-api-libs/api/union"
 )
 
@@ -24,6 +25,12 @@ var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false
 // as a string. Pass them to json.Marshal and json.Unmarshal to read or write one of its types outside the client and
 // the server, as in a test.
 func JSONOptions() json.Options { return jsonOpts }
+
+// jsonOptsRequest is jsonOpts for a request body.
+// It fails on a value of an enum the specification does not list, so that the API never sees one.
+var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMarshalers(
+	json.MarshalToFunc(api.KnownEnum[EventPatchState]),
+)))
 
 // Its alternatives require nothing, so leniently the first would take any object.
 // Change is an untagged oneOf union: exactly one field is set after unmarshaling.
@@ -109,7 +116,53 @@ type Edited struct {
 type Event struct {
 	ID string `json:"id"`
 	// Its alternatives require nothing, so leniently the first would take any object.
-	Change Change `json:"change,omitzero"`
+	Change Change     `json:"change,omitzero"`
+	Set    EventPatch `json:"set,omitzero"`
+}
+
+// unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
+// records.
+func (v *Event) unknownEnum() bool {
+	return v.Set.unknownEnum()
+}
+
+// EventPatch defines a model
+type EventPatch struct {
+	// May be empty, so a pointer.
+	Title *string `json:"title,omitzero"`
+	// May not be empty.
+	Label     string                        `json:"label,omitzero"`
+	Milestone api.Nullable[int]             `json:"milestone,omitzero"`
+	State     api.Nullable[EventPatchState] `json:"state,omitzero"`
+	// Required, so null where it is not set.
+	Owner api.Nullable[string] `json:"owner"`
+	// Holds itself, so through a pointer.
+	Parent api.Nullable[*EventPatch] `json:"parent,omitzero"`
+}
+
+// unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
+// records.
+func (v *EventPatch) unknownEnum() bool {
+	return v.State.Ptr() != nil && !v.State.Ptr().Valid() ||
+		v.Parent.Value() != nil && v.Parent.Value().unknownEnum()
+}
+
+// EventPatchState defines a model
+type EventPatchState string
+
+const (
+	EventPatchStateOpen   EventPatchState = "open"
+	EventPatchStateClosed EventPatchState = "closed"
+)
+
+// Valid indicates whether the value is a known member of the EventPatchState enum.
+func (e EventPatchState) Valid() bool {
+	switch e {
+	case EventPatchStateOpen, EventPatchStateClosed:
+		return true
+	default:
+		return false
+	}
 }
 
 // Moved defines a model

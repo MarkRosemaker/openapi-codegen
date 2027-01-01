@@ -10,6 +10,19 @@ import (
 	"github.com/go-api-libs/api/apitest"
 )
 
+// TestEnums_Valid checks that every member of an enum is valid, and that a value of its type none is, is not.
+func TestEnums_Valid(t *testing.T) {
+	for _, v := range []EventPatchState{EventPatchStateOpen, EventPatchStateClosed} {
+		if !v.Valid() {
+			t.Errorf("EventPatchState %v: not valid", v)
+		}
+	}
+
+	if EventPatchState("not a member").Valid() {
+		t.Errorf("EventPatchState(%v): valid, though no member", "not a member")
+	}
+}
+
 // TestUnions_Null checks that each union holding no alternative encodes as null, and that null decodes as one holding
 // none, as for a member an API sends as null.
 func TestUnions_Null(t *testing.T) {

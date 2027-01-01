@@ -689,6 +689,14 @@ func timeLiteral(t time.Time) string {
 // JSON into goType at test time via apitest.MustDecode, which is always correct
 // even where a literal is not worth hand-rolling.
 func bodyLiteral(doc *ir.Document, goType string, v any) string {
+	if inner, ok := strings.CutPrefix(goType, "api.Nullable["); ok {
+		if inner = strings.TrimSuffix(inner, "]"); v == nil {
+			return "api.Null[" + inner + "]()"
+		}
+
+		return "api.NotNull[" + inner + "](" + bodyLiteral(doc, inner, v) + ")"
+	}
+
 	switch {
 	case v == nil:
 		if strings.HasPrefix(goType, "*") {

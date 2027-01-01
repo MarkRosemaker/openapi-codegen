@@ -21,6 +21,11 @@ func (UnimplementedService) GetEvent(context.Context) (*Event, error) {
 	return nil, unimplemented("GetEvent")
 }
 
+// PatchEvent answers 501 Not Implemented.
+func (UnimplementedService) PatchEvent(context.Context, EventPatch) error {
+	return unimplemented("PatchEvent")
+}
+
 // unimplemented is the error an operation of [UnimplementedService] answers with.
 func unimplemented(op string) error {
 	return server.NewError(http.StatusNotImplemented, errors.New(op+" is not implemented by the fake"))

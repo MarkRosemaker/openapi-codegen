@@ -232,6 +232,16 @@ How the specification maps onto Go:
   required or not, and in a list, so a missing value is nil and not a reading of
   0: a `temperature` that may be null is a `*float64`, and `[1.5, null]` a
   `[]*float64`.
+- **Clearing a member** — with `"x-clearable": true` at the document's root, a
+  request body can say that a member is empty or `null`, apart from leaving it
+  out, as a PATCH that clears a field must. An optional string that may be empty
+  is a `*string`, so that `new("")` sends `""`, and a member that may be `null`
+  is an `api.Nullable`: unset it is left out, `api.Null[int]()` sends `null` and
+  `api.NotNull(3)` sends 3. A required one left unset sends `null`. This holds
+  for every type a JSON request body holds, however deep, but not for the
+  members that tell the alternatives of a tagged union apart. It changes the
+  types of those fields, which breaks the callers of a library that turns it on,
+  so choose it when a library is new, or release it as a breaking change.
 - **Header parameters** — a required one is always sent, an optional one only where
   it is set.
 - **Fixed parameters** — a required parameter that can take only one value, its
