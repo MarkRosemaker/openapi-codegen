@@ -19,6 +19,7 @@
  *   const result = await window.API.getBlock();
  *   const result = await window.API.getPet();
  *   window.API.ping();
+ *   window.API.sendText();
  **/
 
 const API_BASE = "https://api.example.com";
@@ -115,5 +116,12 @@ window.API = {
     ping: () => apiFetch("/ping", {
         method: "POST",
         operationId: "Ping",
+    }),
+    // POST /text
+    sendText: (body) => apiFetch("/text", {
+        method: "POST",
+        body: body,
+        headers: { "Content-Type": "text/plain" },
+        operationId: "SendText",
     }),
 };

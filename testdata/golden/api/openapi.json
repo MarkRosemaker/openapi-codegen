@@ -1420,6 +1420,42 @@
         }
       }
     },
+    "/assets": {
+      "put": {
+        "operationId": "replaceAsset",
+        "description": "A body sent as it is, which OpenAPI 3.1 writes without a schema.",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {}
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "ok"
+          }
+        }
+      },
+      "post": {
+        "operationId": "uploadAsset",
+        "description": "A body sent as it is, of a media type the caller chooses.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "*/*": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "ok"
+          }
+        }
+      }
+    },
     "/query?function=GLOBAL_QUOTE": {
       "get": {
         "operationId": "getGlobalQuote",

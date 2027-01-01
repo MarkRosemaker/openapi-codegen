@@ -394,6 +394,16 @@ How the specification maps onto Go:
   `ParseMultipartForm`, a file beyond 32 MB into a temporary file, and closes
   each file once the request is answered. The JavaScript client sends a
   `FormData`, a `Blob` member as a file.
+- **Binary request bodies** — a body whose schema is a `string` of format
+  `binary`, or, as OpenAPI 3.1 writes it, a media type that is no text with no
+  schema at all, is an `io.Reader` sent as it is, never held whole in memory,
+  not recorded in debug mode, and nil where an optional one is left out. It has
+  a `Content-Length` and a `GetBody` where the reader tells them, as a
+  `*bytes.Reader` or an `*os.File` does; give any other its length with
+  `send.WithLength(r, n)` for an API that wants one. Where the specification
+  allows a range of media types, as `*/*`, or several, the method takes the one
+  to send as `contentType`, before the body. The server hands on both, and the
+  JavaScript client sends the body it is given, such as a `Blob`, as it is.
 - **XML responses** — a `text/xml`, `application/xml` or `+xml` body with a
   schema, where no JSON is declared, is decoded with `encoding/xml` into the
   type its schema says, and returned as a JSON body would be. The fields of

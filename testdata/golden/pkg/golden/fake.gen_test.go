@@ -7,9 +7,11 @@ package golden
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
 	"time"
 	"uuid"
@@ -265,6 +267,20 @@ func TestFake_Unimplemented(t *testing.T) {
 		}
 	})
 
+	t.Run("ReplaceAsset", func(t *testing.T) {
+		err := c.ReplaceAsset(t.Context(), nil)
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
+	t.Run("UploadAsset", func(t *testing.T) {
+		err := c.UploadAsset(t.Context(), "application/octet-stream", strings.NewReader("body"))
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
 	t.Run("GetGlobalQuote", func(t *testing.T) {
 		err := c.GetGlobalQuote(t.Context(), GetGlobalQuoteParams{Symbol: "sample"})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
@@ -380,6 +396,14 @@ func (answering) CreateView(context.Context, CreateView) error {
 }
 
 func (answering) SendChunk(context.Context, *Chunk) error {
+	return nil
+}
+
+func (answering) ReplaceAsset(context.Context, io.Reader) error {
+	return nil
+}
+
+func (answering) UploadAsset(context.Context, string, io.Reader) error {
 	return nil
 }
 
@@ -559,6 +583,18 @@ func TestFake_Answered(t *testing.T) {
 
 	t.Run("SendChunk", func(t *testing.T) {
 		if err := c.SendChunk(t.Context(), nil); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("ReplaceAsset", func(t *testing.T) {
+		if err := c.ReplaceAsset(t.Context(), nil); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("UploadAsset", func(t *testing.T) {
+		if err := c.UploadAsset(t.Context(), "application/octet-stream", strings.NewReader("body")); err != nil {
 			t.Fatal(err)
 		}
 	})

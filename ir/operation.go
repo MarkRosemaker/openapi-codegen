@@ -117,6 +117,13 @@ func FromOperation(
 		if err != nil {
 			return nil, fmt.Errorf("requestBody: %w", err)
 		}
+
+		if reqBody != nil && reqBody.ChooseType() {
+			reqBody.TypeArg = "contentType"
+			if slices.ContainsFunc(pathParams, func(p Param) bool { return p.GoName == reqBody.TypeArg }) {
+				reqBody.TypeArg = "bodyContentType"
+			}
+		}
 	}
 
 	responses, successReturn, rawBytesSuccess, streamSuccess, xmlSuccess, emptySuccess, err := fromResponses(op.Responses, name)
@@ -794,6 +801,10 @@ func (doc Document) EscapesPathSegments() bool {
 }
 
 func fromRequestBody(rb *openapi.RequestBody) (*ReqBody, error) {
+	if raw := rawBody(rb); raw != nil {
+		return raw, nil
+	}
+
 	for mr, mt := range rb.Content.ByIndex() {
 		if mt.Schema == nil {
 			continue

@@ -10,6 +10,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -17,6 +18,7 @@ import (
 
 	"github.com/MarkRosemaker/cassette"
 	"github.com/go-api-libs/api"
+	"github.com/go-api-libs/api/send"
 )
 
 const defaultUserAgent = "Debug"
@@ -427,6 +429,55 @@ func (c *Client) Ping(ctx context.Context) error {
 	}
 }
 
+// A body sent as it is, which debug mode does not record, text though it is.
+//
+// body is sent as it is, with its Content-Length where it tells it, as a file does, or [send.WithLength] gives it.
+//
+//	POST /text
+func (c *Client) SendText(ctx context.Context, body io.Reader) error {
+	if body == nil {
+		return errors.New("body not provided")
+	}
+
+	u := c.baseURL.JoinPath("text")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"text/plain"},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	send.Reader(req, body)
+	defer req.Body.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusNoContent:
+		// ok
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "":
+
+			return nil
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
 // escapePathSegment escapes s, a path parameter, as one segment of a path: all but the characters RFC 3986 leaves
 // unreserved, as encodeURIComponent does, and a segment of . or .., so the client does not drop it, nor the segment
 // before it, from the path.
@@ -448,7 +499,7 @@ func (c *Client) do(req *http.Request, credentials ...string) (*http.Response, *
 		return rsp, nil, err
 	}
 
-	recReq, err := cassette.NewRequest(req)
+	recReq, err := send.Record(req)
 	if err != nil {
 		return nil, nil, fmt.Errorf("recording request: %w", err)
 	}

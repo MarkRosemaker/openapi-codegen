@@ -187,6 +187,16 @@ func (UnimplementedService) SendChunk(context.Context, *Chunk) error {
 	return unimplemented("SendChunk")
 }
 
+// ReplaceAsset answers 501 Not Implemented.
+func (UnimplementedService) ReplaceAsset(context.Context, io.Reader) error {
+	return unimplemented("ReplaceAsset")
+}
+
+// UploadAsset answers 501 Not Implemented.
+func (UnimplementedService) UploadAsset(context.Context, string, io.Reader) error {
+	return unimplemented("UploadAsset")
+}
+
 // GetGlobalQuote answers 501 Not Implemented.
 func (UnimplementedService) GetGlobalQuote(context.Context, GetGlobalQuoteParams) error {
 	return unimplemented("GetGlobalQuote")

@@ -325,6 +325,13 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 {{- with .RequestBody }}{{ with .Description }}
 {{ toGoComment (printf "Body: %s" .) }}
 //
+{{- end }}
+{{- if .Raw }}
+// body is sent as it is, with its Content-Length where it tells it, as a file does, or [send.WithLength] gives it.
+{{- if .ChooseType }}
+// {{ .TypeArg }} is the media type it is sent as, of {{ range $i, $t := .ChooseFrom }}{{ if $i }}, {{ end }}{{ $t }}{{ end }}.
+{{- end }}
+//
 {{- end }}{{ end }}
 {{- with .SuccessDescription }}
 {{ toGoComment (printf "Returns: %s" .) }}
@@ -336,11 +343,11 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 // Deprecated.
 {{- end}}
 {{ if or .RawBytesSuccess .StreamSuccess -}}
-func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}} {{.Type}}{{end}}{{if .ParamsInStruct}}, params {{ if not .ParamsInStruct.Required }}*{{ end }}{{.ParamStructName}}{{end}}{{if .RequestBody}}, body {{if .RequestBody.Required}}{{.RequestBody.TypeName}}{{else}}*{{.RequestBody.TypeName}}{{end}}{{end}}) ({{.SuccessReturn}}, error) {
+func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) ({{.SuccessReturn}}, error) {
 {{- else if .SuccessReturn -}}
-func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}} {{.Type}}{{end}}{{if .ParamsInStruct}}, params {{ if not .ParamsInStruct.Required }}*{{ end }}{{.ParamStructName}}{{end}}{{if .RequestBody}}, body {{if .RequestBody.Required}}{{.RequestBody.TypeName}}{{else}}*{{.RequestBody.TypeName}}{{end}}{{end}}) ({{.SuccessReturn.Nilable}}, error) {
+func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) ({{.SuccessReturn.Nilable}}, error) {
 {{- else -}}
-func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}} {{.Type}}{{end}}{{if .ParamsInStruct}}, params {{ if not .ParamsInStruct.Required }}*{{ end }}{{.ParamStructName}}{{end}}{{if .RequestBody}}, body {{if .RequestBody.Required}}{{.RequestBody.TypeName}}{{else}}*{{.RequestBody.TypeName}}{{end}}{{end}}) error {
+func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) error {
 {{- end }}
 {{- if and $.Auth.Bearer.Name $.Auth.Basic.UsernameEnvName }}
 {{- if eq .Auth "bearer" }}
@@ -369,6 +376,16 @@ func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}}
 	}
 {{ end }}
 {{- end }}
+{{- with .RequestBody }}{{ if and .Raw .Required }}
+	if body == nil {
+		return {{if $op.SuccessReturn}}nil, {{end}}errors.New("body not provided")
+	}
+{{ end }}
+{{- if .ChooseType }}
+	if {{ if not .Required }}body != nil && {{ end }}{{ .TypeArg }} == "" {
+		return {{if $op.SuccessReturn}}nil, {{end}}errors.New("content type of the body not provided")
+	}
+{{ end }}{{ end }}
 {{/* Always declared: the request below uses u whether or not the operation
      adds path segments. JoinPath returns a copy, so assigning c.baseURL
      directly would let a query string mutate the client's base URL. */}}
@@ -431,7 +448,7 @@ func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}}
 			{{ end -}}
 			"User-Agent":     []string{c.userAgent},
 			{{ if and .RequestBody .RequestBody.Required (not .RequestBody.Form) -}}
-			"Content-Type": []string{ {{- printf "%q" .RequestBody.ContentType -}} },
+			"Content-Type": []string{ {{- .RequestBody.ContentTypeExpr -}} },
 			{{ end -}}
 		},
 		Host:       u.Host,
@@ -490,18 +507,24 @@ func (c *Client) {{.Name}}(ctx context.Context{{range .PathParams}}, {{.GoName}}
 {{ if .RequestBody }}{{ if .RequestBody.Required }}
 	{{- if .RequestBody.Form }}
 	send.Form(req, body, {{ .FormFiles }}, write{{ .Name }}Form)
+	{{- else if .RequestBody.Raw }}
+	send.Reader(req, body)
 	{{- else }}
 	send.JSON(req, body, {{ if $.EncodesRequests }}jsonOptsRequest{{ else }}jsonOpts{{ end }})
 	{{- end }}
 	defer req.Body.Close()
 {{- else }}
-	// an optional body left out is sent as no body at all, {{ if .RequestBody.Form }}not as an empty form{{ else }}not as JSON null{{ end }}
+	// an optional body left out is sent as no body at all, {{ if .RequestBody.Form }}not as an empty form{{ else if .RequestBody.Raw }}nor is its type{{ else }}not as JSON null{{ end }}
 	if body != nil {
 		{{- if .RequestBody.Form }}
 		send.Form(req, *body, {{ .FormFiles }}, write{{ .Name }}Form)
 		{{- else }}
+		{{- if .RequestBody.Raw }}
+		send.Reader(req, body)
+		{{- else }}
 		send.JSON(req, body, {{ if $.EncodesRequests }}jsonOptsRequest{{ else }}jsonOpts{{ end }})
-		req.Header["Content-Type"] = []string{ {{printf "%q" .RequestBody.ContentType}} }
+		{{- end }}
+		req.Header["Content-Type"] = []string{ {{.RequestBody.ContentTypeExpr}} }
 		{{- end }}
 		defer req.Body.Close()
 	}
@@ -862,7 +885,7 @@ func (c *Client) do(req *http.Request) (*http.Response, *cassette.Interaction, e
 		return rsp, nil, err
 	}
 
-	recReq, err := cassette.NewRequest(req)
+	recReq, err := {{ if .HasRawBodies }}send.Record{{ else }}cassette.NewRequest{{ end }}(req)
 	if err != nil {
 		return nil, nil, fmt.Errorf("recording request: %w", err)
 	}

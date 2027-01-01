@@ -5,6 +5,7 @@ package debug
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 
 	"github.com/go-api-libs/api/server"
@@ -44,6 +45,11 @@ func (UnimplementedService) GetPet(context.Context) (*Pet, error) {
 // Ping answers 501 Not Implemented.
 func (UnimplementedService) Ping(context.Context) error {
 	return unimplemented("Ping")
+}
+
+// SendText answers 501 Not Implemented.
+func (UnimplementedService) SendText(context.Context, io.Reader) error {
+	return unimplemented("SendText")
 }
 
 // unimplemented is the error an operation of [UnimplementedService] answers with.

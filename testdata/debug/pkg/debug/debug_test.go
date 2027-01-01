@@ -9,11 +9,13 @@ package debug
 import (
 	"encoding/json/jsontext"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/MarkRosemaker/cassette"
@@ -209,6 +211,44 @@ func TestDebug_CredentialInPath(t *testing.T) {
 
 	if got, want := ias[0].Request.URL.Path, "/sessions/************/item"; got != want {
 		t.Errorf("recorded %s, want %s", got, want)
+	}
+}
+
+// TestDebug_RawBody records a call whose body is sent as it is, which may be large: that there was one, not what it held.
+func TestDebug_RawBody(t *testing.T) {
+	path := t.TempDir() + "/recorded.json"
+
+	var got string
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		got = string(b)
+
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer srv.Close()
+
+	u, err := url.Parse(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	c, err := NewClient(WithBaseURL(u), WithBearer("token"), WithRecording, WithDebugFile(path))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := c.SendText(t.Context(), strings.NewReader("a large text")); err != nil || got != "a large text" {
+		t.Fatalf("sent %q, %v", got, err)
+	}
+
+	ias, err := cassette.InteractionsReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if req := ias[0].Request; req.Body != nil || !req.BodyOmitted {
+		t.Errorf("recorded the body %s, omitted: %t", req.Body, req.BodyOmitted)
 	}
 }
 

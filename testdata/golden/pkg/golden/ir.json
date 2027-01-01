@@ -1935,6 +1935,55 @@
 			]
 		},
 		{
+			"name": "ReplaceAsset",
+			"description": "A body sent as it is, which OpenAPI 3.1 writes without a schema.",
+			"method": "PUT",
+			"pathTemplate": "/assets",
+			"joinPathArgs": [
+				"\"assets\""
+			],
+			"requestBody": {
+				"typeName": "io.Reader",
+				"contentType": "application/octet-stream",
+				"raw": true
+			},
+			"responses": [
+				{
+					"statusCode": "204",
+					"goConstant": "http.StatusNoContent",
+					"description": "ok",
+					"isSuccess": true
+				}
+			]
+		},
+		{
+			"name": "UploadAsset",
+			"description": "A body sent as it is, of a media type the caller chooses.",
+			"method": "POST",
+			"pathTemplate": "/assets",
+			"joinPathArgs": [
+				"\"assets\""
+			],
+			"requestBody": {
+				"typeName": "io.Reader",
+				"contentType": "*/*",
+				"required": true,
+				"raw": true,
+				"chooseFrom": [
+					"*/*"
+				],
+				"typeArg": "contentType"
+			},
+			"responses": [
+				{
+					"statusCode": "204",
+					"goConstant": "http.StatusNoContent",
+					"description": "ok",
+					"isSuccess": true
+				}
+			]
+		},
+		{
 			"name": "GetGlobalQuote",
 			"description": "One of the operations at /query, told apart by the function its key fixes, as Alpha Vantage's are: the client sends it, and the server routes on it.",
 			"method": "GET",

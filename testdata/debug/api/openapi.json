@@ -24,7 +24,11 @@
     }}},
     "/ping": {"post": {"operationId": "ping", "description": "A success holding nothing to return, which debug mode still decodes, to learn of members it does not know.", "responses": {
       "200": {"description": "ok", "content": {"application/json": {"schema": {"type": "object"}}}}
-    }}}
+    }}},
+    "/text": {"post": {"operationId": "sendText", "description": "A body sent as it is, which debug mode does not record, text though it is.",
+      "requestBody": {"required": true, "content": {"text/plain": {"schema": {"type": "string", "format": "binary"}}}},
+      "responses": {"204": {"description": "ok"}}
+    }}
   },
   "components": {
   "securitySchemes": {"bearerAuth": {"description": "Required by nothing, so the one scheme there is.", "type": "http", "scheme": "bearer"}},

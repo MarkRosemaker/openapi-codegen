@@ -871,6 +871,12 @@ type ReqBody struct {
 	// Form is the members of a multipart/form-data body, each a part of its own, in the order the schema lists them,
 	// with the body's field as their variable; nil for any other body.
 	Form Params `json:"form,omitempty"`
+	// Raw is set for a body sent as it is, of the type io.Reader, nil for an optional one left out.
+	Raw bool `json:"raw,omitzero"`
+	// ChooseFrom are the media types of a raw body of several, or a range of them, of which the caller gives the one
+	// it sends, as the argument TypeArg.
+	ChooseFrom []string `json:"chooseFrom,omitempty"`
+	TypeArg    string   `json:"typeArg,omitzero"`
 }
 
 // Auth is the credentials the document's security schemes ask for; a scheme it does not declare is the zero value.

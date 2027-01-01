@@ -32,8 +32,8 @@ without an error:
 - **A map's values that may be null** read as their zero value: a number's null
   is a 0, where a field or a list's item is a pointer.
 - **Request bodies that are neither JSON nor `multipart/form-data`**, such as
-  `application/x-www-form-urlencoded`, `text/plain` or a file of
-  `application/octet-stream`, are sent as JSON under the media type declared.
+  `application/x-www-form-urlencoded` or a `text/plain` whose schema is not
+  `binary`, are sent as JSON under the media type declared.
 - **Cookie parameters** are left out, required ones too. Only an `apiKey`
   scheme's cookie is sent.
 - **Security schemes of type `oauth2`, `openIdConnect` and `mutualTLS`** are

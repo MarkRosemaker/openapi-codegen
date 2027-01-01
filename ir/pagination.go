@@ -302,9 +302,13 @@ func (op Operation) ArgsDecl() string {
 	}
 
 	if op.RequestBody != nil {
+		if op.RequestBody.ChooseType() {
+			b.WriteString(", " + op.RequestBody.TypeArg + " string")
+		}
+
 		b.WriteString(", body ")
 
-		if !op.RequestBody.Required {
+		if !op.RequestBody.Required && !op.RequestBody.Raw {
 			b.WriteString("*")
 		}
 
@@ -327,7 +331,24 @@ func (op Operation) CallArgs() string {
 	}
 
 	if op.RequestBody != nil {
+		if op.RequestBody.ChooseType() {
+			b.WriteString(", " + op.RequestBody.TypeArg)
+		}
+
 		b.WriteString(", body")
+	}
+
+	return b.String()
+}
+
+// ArgTypes is the types of the parameters of the operation's method after its context, as ArgsDecl declares them.
+func (op Operation) ArgTypes() string {
+	var b strings.Builder
+
+	for decl := range strings.SplitSeq(strings.TrimPrefix(op.ArgsDecl(), ", "), ", ") {
+		if _, tp, ok := strings.Cut(decl, " "); ok {
+			b.WriteString(", " + tp)
+		}
 	}
 
 	return b.String()

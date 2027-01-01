@@ -60,6 +60,8 @@ type Service interface {
 	QueryStyles(ctx context.Context, page int, params QueryStylesParams) error
 	CreateView(ctx context.Context, body CreateView) error
 	SendChunk(ctx context.Context, body *Chunk) error
+	ReplaceAsset(ctx context.Context, body io.Reader) error
+	UploadAsset(ctx context.Context, contentType string, body io.Reader) error
 	GetGlobalQuote(ctx context.Context, params GetGlobalQuoteParams) error
 	GetOverview(ctx context.Context, params GetOverviewParams) (*Overview, error)
 }
@@ -1163,6 +1165,57 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			}
 
 			if err := svc.SendChunk(ctx, body); err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.WriteHeader(http.StatusNoContent)
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("POST %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/assets")
+		l := slog.Default().With(slog.String("method", "PUT"), slog.String("path", path), slog.String("function", "ReplaceAsset"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			// the body is optional: a request without one passes none
+			var body io.Reader
+			if r.ContentLength != 0 {
+				body = r.Body
+			}
+
+			if err := svc.ReplaceAsset(ctx, body); err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.WriteHeader(http.StatusNoContent)
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("PUT %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/assets")
+		l := slog.Default().With(slog.String("method", "POST"), slog.String("path", path), slog.String("function", "UploadAsset"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			contentType := r.Header.Get("Content-Type")
+			body := r.Body
+
+			if err := svc.UploadAsset(ctx, contentType, body); err != nil {
 				writeError(ctx, l, w, err)
 				return
 			}

@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json/v2"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
 	"iter"
@@ -1898,6 +1899,106 @@ func writeSendChunkForm(form *multipart.Writer, body Chunk) error {
 	}
 
 	return form.Close()
+}
+
+// A body sent as it is, which OpenAPI 3.1 writes without a schema.
+//
+// body is sent as it is, with its Content-Length where it tells it, as a file does, or [send.WithLength] gives it.
+//
+//	PUT /assets
+func (c *Client) ReplaceAsset(ctx context.Context, body io.Reader) error {
+	u := c.baseURL.JoinPath("assets")
+	req := (&http.Request{
+		Header: http.Header{
+			"User-Agent": []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPut,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	// an optional body left out is sent as no body at all, nor is its type
+	if body != nil {
+		send.Reader(req, body)
+		req.Header["Content-Type"] = []string{"application/octet-stream"}
+		defer req.Body.Close()
+	}
+
+	rsp, err := c.cli.Do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusNoContent:
+		// ok
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "":
+
+			return nil
+		default:
+			return api.NewErrUnknownContentType(rsp)
+		}
+	default:
+		return api.NewErrUnknownStatusCode(rsp)
+	}
+}
+
+// A body sent as it is, of a media type the caller chooses.
+//
+// body is sent as it is, with its Content-Length where it tells it, as a file does, or [send.WithLength] gives it.
+// contentType is the media type it is sent as, of */*.
+//
+//	POST /assets
+func (c *Client) UploadAsset(ctx context.Context, contentType string, body io.Reader) error {
+	if body == nil {
+		return errors.New("body not provided")
+	}
+
+	if contentType == "" {
+		return errors.New("content type of the body not provided")
+	}
+
+	u := c.baseURL.JoinPath("assets")
+	req := (&http.Request{
+		Header: http.Header{
+			"User-Agent":   []string{c.userAgent},
+			"Content-Type": []string{contentType},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	send.Reader(req, body)
+	defer req.Body.Close()
+
+	rsp, err := c.cli.Do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusNoContent:
+		// ok
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "":
+
+			return nil
+		default:
+			return api.NewErrUnknownContentType(rsp)
+		}
+	default:
+		return api.NewErrUnknownStatusCode(rsp)
+	}
 }
 
 // One of the operations at /query, told apart by the function its key fixes, as Alpha Vantage's are: the client sends it, and the server routes on it.
