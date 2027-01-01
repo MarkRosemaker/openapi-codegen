@@ -1,0 +1,117 @@
+{
+	"title": "Movies API",
+	"production": true,
+	"packageName": "keytoken",
+	"baseURL": {
+		"scheme": "https",
+		"host": "api.example.com"
+	},
+	"userAgent": "Movies API",
+	"operations": [
+		{
+			"auth": "apiKey",
+			"name": "GetTrending",
+			"description": "Takes the key alone.",
+			"method": "GET",
+			"pathTemplate": "/trending",
+			"joinPathArgs": [
+				"\"trending\""
+			],
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "ok",
+					"contentType": "application/json",
+					"goType": {
+						"name": "Count"
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "Count"
+			}
+		},
+		{
+			"auth": "apiKey",
+			"beside": "bearer",
+			"name": "GetMovies",
+			"description": "Takes the token too, where there is one.",
+			"method": "GET",
+			"pathTemplate": "/movies",
+			"joinPathArgs": [
+				"\"movies\""
+			],
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "ok",
+					"contentType": "application/json",
+					"goType": {
+						"name": "Count"
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "Count"
+			}
+		},
+		{
+			"auth": "apiKey",
+			"beside": "bearer",
+			"besideRequired": true,
+			"name": "GetWatched",
+			"description": "Requires both.",
+			"method": "GET",
+			"pathTemplate": "/watched",
+			"joinPathArgs": [
+				"\"watched\""
+			],
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "ok",
+					"contentType": "application/json",
+					"goType": {
+						"name": "Count"
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "Count"
+			}
+		}
+	],
+	"schemas": [
+		{
+			"name": "Count",
+			"description": "Count defines a model",
+			"fields": [
+				{
+					"name": "Count",
+					"jsonName": "count",
+					"type": "int",
+					"jsonTag": "json:\"count\"",
+					"description": "How many movies there are.",
+					"required": true
+				}
+			]
+		}
+	],
+	"security": {
+		"bearer": {
+			"name": "MOVIES_ACCESS_TOKEN"
+		},
+		"apiKey": {
+			"in": "header",
+			"name": "X-Client",
+			"envName": "MOVIES_CLIENT_ID"
+		},
+		"default": "apiKey"
+	}
+}

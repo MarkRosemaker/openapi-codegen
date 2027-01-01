@@ -1,0 +1,26 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Movies API", "version": "1", "description": "An app's key with a user's bearer token beside it, as Trakt takes them. TestCodegen_TestData generates pkg/keytoken from it, and keytoken_test.go there checks what each operation sends and refuses to send. Edit them by hand."},
+  "servers": [{"url": "https://api.example.com"}],
+  "security": [{"zClient": []}],
+  "paths": {
+    "/trending": {"get": {"operationId": "getTrending", "description": "Takes the key alone.", "responses": {
+      "200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Count"}}}}
+    }}},
+    "/movies": {"get": {"operationId": "getMovies", "description": "Takes the token too, where there is one.", "security": [{"zClient": []}, {"zClient": [], "aUser": []}], "responses": {
+      "200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Count"}}}}
+    }}},
+    "/watched": {"get": {"operationId": "getWatched", "description": "Requires both.", "security": [{"zClient": [], "aUser": []}], "responses": {
+      "200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Count"}}}}
+    }}}
+  },
+  "components": {
+    "securitySchemes": {
+      "aUser": {"type": "http", "scheme": "bearer", "name": "MOVIES_ACCESS_TOKEN", "description": "A user's token."},
+      "zClient": {"type": "apiKey", "in": "header", "name": "X-Client", "x-env-name": "MOVIES_CLIENT_ID", "description": "The app's key."}
+    },
+    "schemas": {
+      "Count": {"type": "object", "required": ["count"], "properties": {"count": {"type": "integer", "description": "How many movies there are."}}}
+    }
+  }
+}

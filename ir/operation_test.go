@@ -879,3 +879,35 @@ func TestFormatAndNotZeroExprs(t *testing.T) {
 		}
 	}
 }
+
+// TestFromOperation_samePathAndQueryName checks that the path takes its own parameter where the query has one of the
+// same name, as Trakt's calendars have a start_date in both, whichever is declared first.
+func TestFromOperation_samePathAndQueryName(t *testing.T) {
+	t.Parallel()
+
+	str := &openapi.Schema{Type: openapi.TypeString}
+	path := makeParam("day", openapi.ParameterLocationPath, true, str)
+	query := makeParam("day", openapi.ParameterLocationQuery, false, str)
+
+	for name, params := range map[string]openapi.ParameterList{
+		"path first":  {path, query},
+		"query first": {query, path},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			op := &openapi.Operation{OperationID: "listCalendar", Parameters: params}
+			op.Responses = openapi.OperationResponses{} //nolint:exhaustive
+			op.Responses.Set("200", makeResponse("OK", "application/json", makeNamedRef("Calendar")))
+
+			got, err := ir.FromOperation("/calendars/{day}", nil, "GET", op, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if want := "escapePathSegment(day)"; len(got.JoinPathArgs) != 2 || got.JoinPathArgs[1] != want {
+				t.Errorf("JoinPathArgs = %q, want the last to be %s", got.JoinPathArgs, want)
+			}
+		})
+	}
+}
