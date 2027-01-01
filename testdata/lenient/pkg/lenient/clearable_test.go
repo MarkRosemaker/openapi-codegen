@@ -37,7 +37,7 @@ func TestClearable(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	c, err := NewClient(WithBaseURL(u))
+	c, err := NewClient(WithBaseURL(u), WithBearer("token"))
 	if err != nil {
 		t.Fatal(err)
 	}

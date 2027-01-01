@@ -4,6 +4,7 @@
 			"method": "PATCH",
 			"url": "https://api.example.com/event",
 			"header": {
+				"Authorization": "Bearer ****",
 				"Content-Type": "application/json"
 			},
 			"body": {

@@ -23,6 +23,8 @@ import (
 
 func TestClient_Error(t *testing.T) {
 	t.Run("GetEvent", func(t *testing.T) {
+		t.Setenv("LENIENT_TOKEN", "**************************************************")
+
 		t.Run("transport error", func(t *testing.T) {
 			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
 				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
@@ -178,6 +180,8 @@ func TestClient_Error(t *testing.T) {
 	})
 
 	t.Run("PatchEvent", func(t *testing.T) {
+		t.Setenv("LENIENT_TOKEN", "**************************************************")
+
 		t.Run("transport error", func(t *testing.T) {
 			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
 				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
@@ -221,6 +225,7 @@ func TestClient_Error(t *testing.T) {
 
 func TestClient_Interactions(t *testing.T) {
 	ctx := t.Context()
+	t.Setenv("LENIENT_TOKEN", "**************************************************")
 
 	last := &apitest.LastBody{Next: apitest.Replay(t, "../../api/interactions.json")}
 

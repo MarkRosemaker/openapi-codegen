@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 
 	"github.com/MarkRosemaker/cassette"
@@ -31,6 +32,8 @@ var defaultBaseURL = &url.URL{
 type Client struct {
 	// The HTTP client to use for requests.
 	cli *http.Client
+	// The bearer token
+	bearer string
 	// The base URL
 	baseURL *url.URL
 	// The user agent
@@ -65,6 +68,15 @@ func WithHTTPClient(cli *http.Client) ClientOption {
 	return func(c *Client) { c.cli = cli }
 }
 
+// WithBearer returns a [ClientOption] that sets a custom bearer.
+func WithBearer(bearer string) ClientOption {
+	return func(c *Client) {
+		if bearer != "" {
+			c.bearer = "Bearer " + strings.TrimPrefix(bearer, "Bearer ")
+		}
+	}
+}
+
 // defaultDebugFile is where debug mode adds the calls it cannot decode, unless [WithDebugFile] says otherwise.
 const defaultDebugFile = "api/interactions.json"
 
@@ -83,13 +95,15 @@ func WithDebugFile(path string) ClientOption {
 // really sends. As each call reads and rewrites the file, it is for recording, not for everyday use.
 func WithRecording(c *Client) { c.debug, c.record = true, true }
 
-// NewClient creates a new Client.
+// NewClient creates a new Client, reading the bearer token from [os.Getenv]("LENIENT_TOKEN").
 func NewClient(opts ...ClientOption) (*Client, error) {
 	c := &Client{
 		cli:       http.DefaultClient,
 		baseURL:   defaultBaseURL,
 		userAgent: defaultUserAgent,
 	}
+
+	WithBearer(os.Getenv("LENIENT_TOKEN"))(c)
 
 	for _, opt := range opts {
 		opt(c)
@@ -112,6 +126,10 @@ func (c *Client) GetEvent(ctx context.Context) (*Event, error) {
 		ProtoMinor: 1,
 		URL:        u,
 	}).WithContext(ctx)
+
+	if c.bearer != "" {
+		req.Header.Set("Authorization", c.bearer)
+	}
 
 	rsp, ia, err := c.do(req)
 	if err != nil {
@@ -149,11 +167,16 @@ func (c *Client) GetEvent(ctx context.Context) (*Event, error) {
 
 // PATCH /event
 func (c *Client) PatchEvent(ctx context.Context, body EventPatch) error {
+	if c.bearer == "" {
+		return errors.New("bearer token LENIENT_TOKEN not provided")
+	}
+
 	u := c.baseURL.JoinPath("event")
 	req := (&http.Request{
 		Header: http.Header{
-			"User-Agent":   []string{c.userAgent},
-			"Content-Type": []string{"application/json"},
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
 		},
 		Host:       u.Host,
 		Method:     http.MethodPatch,

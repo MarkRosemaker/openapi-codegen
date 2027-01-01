@@ -93,6 +93,7 @@ func FromDocument(doc *openapi.Document, packageName, userAgent string, producti
 
 	auth, schemes := fromSecurity(doc.Components.SecuritySchemes, doc.Security, doc.Info.Title)
 	auth.Default = defaultAuth(doc.Security, schemes, auth)
+	auth.Optional = slices.ContainsFunc(doc.Security, func(r openapi.SecurityRequirement) bool { return len(r) == 0 })
 
 	if beside, required := besideKey(doc.Security, schemes); required {
 		auth.Beside = beside

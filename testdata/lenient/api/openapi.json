@@ -4,15 +4,17 @@
   "servers": [{"url": "https://api.example.com"}],
   "x-ignore-unknown-members": true,
   "x-clearable": true,
+  "security": [{}, {"token": []}],
   "paths": {
     "/event": {"get": {"operationId": "getEvent", "responses": {
       "200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Event"}}}}
     }},
-    "patch": {"operationId": "patchEvent", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EventPatch"}}}}, "responses": {
+    "patch": {"operationId": "patchEvent", "security": [{"token": []}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EventPatch"}}}}, "responses": {
       "204": {"description": "ok"}
     }}}
   },
   "components": {
+    "securitySchemes": {"token": {"type": "http", "scheme": "bearer"}},
     "schemas": {
       "Event": {"type": "object", "required": ["id"], "properties": {"id": {"type": "string"}, "change": {"$ref": "#/components/schemas/Change"}, "set": {"$ref": "#/components/schemas/EventPatch"}}},
       "EventPatch": {"type": "object", "required": ["owner"], "properties": {

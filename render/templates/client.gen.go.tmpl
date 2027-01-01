@@ -234,6 +234,7 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 		opt(c)
 	}
 
+	{{ if not .Auth.Optional }}
 	{{ if and .Auth.Bearer.Name .Auth.Basic.UsernameEnvName }}
 	{{- /* each operation checks the credential it sends, so one of them is enough here */}}
 	if c.bearer == "" && c.basic == "" {
@@ -264,6 +265,7 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 		return nil, errors.New("{{ .Field }} {{ or .EnvName .Name }} not provided")
 	}
 	{{ end }}{{ end }}{{ end }}
+	{{ end }}
 
 	{{ if eq .Auth.Beside "bearer" }}
 	if c.bearer == "" {
@@ -356,32 +358,11 @@ func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) ({{.SuccessReturn
 {{- else -}}
 func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) error {
 {{- end }}
-{{- if and $.Auth.Bearer.Name $.Auth.Basic.UsernameEnvName }}
-{{- if eq .Auth "bearer" }}
-	if c.bearer == "" {
-		return {{if .SuccessReturn}}nil, {{end}}errors.New("bearer token {{ $.Auth.Bearer.Name }} not provided")
-	}
-{{ else if eq .Auth "basic" }}
-	if c.basic == "" {
-		return {{if .SuccessReturn}}nil, {{end}}errors.New("basic auth {{ $.Auth.Basic.UsernameEnvName }} / {{ $.Auth.Basic.PasswordEnvName }} not provided")
-	}
-{{ end }}
+{{- if and .Auth (not .AuthOptional) (not ($.Auth.Requires .Auth)) }}
+{{- template "requireCredential" (list $ . .Auth) }}
 {{- end }}
-{{- if and (eq .Auth "apiKey") (ne $.Auth.Default "apiKey") (not .AuthOptional) }}
-	if c.apiKey == "" {
-		return {{if .SuccessReturn}}nil, {{end}}errors.New("API key {{ or $.Auth.APIKey.EnvName $.Auth.APIKey.Name }} not provided")
-	}
-{{ end }}
-{{- if and .BesideRequired (ne .Beside $.Auth.Beside) }}
-{{- if eq .Beside "bearer" }}
-	if c.bearer == "" {
-		return {{if .SuccessReturn}}nil, {{end}}errors.New("bearer token {{ $.Auth.Bearer.Name }} not provided")
-	}
-{{ else }}
-	if c.basic == "" {
-		return {{if .SuccessReturn}}nil, {{end}}errors.New("basic auth {{ $.Auth.Basic.UsernameEnvName }} / {{ $.Auth.Basic.PasswordEnvName }} not provided")
-	}
-{{ end }}
+{{- if and .BesideRequired (not ($.Auth.Requires .Beside)) }}
+{{- template "requireCredential" (list $ . .Beside) }}
 {{- end }}
 {{- with .RequestBody }}{{ if and .Raw .Required }}
 	if body == nil {
@@ -445,7 +426,7 @@ func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) error {
 {{ end }}{{ end }}{{ end }}
 	req := (&http.Request{
 		Header: http.Header{
-			{{ if eq .Auth "bearer" -}}
+			{{ if .AuthOptional }}{{ else if eq .Auth "bearer" -}}
 			"Authorization":  []string{c.bearer},
 			{{ else if eq .Auth "basic" -}}
 			"Authorization":  []string{c.basic},
@@ -484,6 +465,12 @@ func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) error {
 	{{- if not $op.ParamsInStruct.Required -}}
 	}
 	{{- end }}
+{{- end }}
+{{- if and .AuthOptional (or (eq .Auth "bearer") (eq .Auth "basic")) }}
+
+	if c.{{ .Auth }} != "" {
+		req.Header.Set("Authorization", c.{{ .Auth }})
+	}
 {{- end }}
 {{- if .BesideRequired }}
 
@@ -1010,3 +997,15 @@ func refused(body []byte) (*{{ . }}, bool) {
 	return &out, true
 }
 {{- end }}
+
+{{- /* fails the operation before it is sent where the client has not the credential it requires: of the document, the
+     operation and the credential's scheme */}}
+{{- define "requireCredential" }}{{ $doc := index . 0 }}{{ $op := index . 1 }}{{ $scheme := index . 2 }}
+	if c.{{ $scheme }} == "" {
+		return {{ if $op.SuccessReturn }}nil, {{ end }}errors.New("
+		{{- if eq $scheme "bearer" }}bearer token {{ $doc.Auth.Bearer.Name }}
+		{{- else if eq $scheme "basic" }}basic auth {{ $doc.Auth.Basic.UsernameEnvName }} / {{ $doc.Auth.Basic.PasswordEnvName }}
+		{{- else }}API key {{ or $doc.Auth.APIKey.EnvName $doc.Auth.APIKey.Name }}
+		{{- end }} not provided")
+	}
+{{ end }}

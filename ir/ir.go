@@ -159,7 +159,7 @@ type Operation struct {
 	BaseURL *URLParts `json:"baseURL,omitzero"`
 	// Auth is the scheme whose credential the operation sends, if any.
 	Auth AuthScheme `json:"auth,omitzero"`
-	// AuthOptional is set if the operation may also be called without credentials, which it sends all the same.
+	// AuthOptional is set if the operation may also be called without credentials, which it sends only where they are set.
 	AuthOptional bool `json:"authOptional,omitzero"`
 	// Beside is the scheme whose credential the operation sends beside the API key Auth names, if any: as a user's
 	// bearer token beside an app's key. It is sent where it is set, and has to be where BesideRequired is set.
@@ -896,9 +896,25 @@ type Auth struct {
 	Others []APIKey `json:"others,omitzero"`
 	// Default is the scheme operations use unless they name their own, so the client requires its credential.
 	Default AuthScheme `json:"default,omitzero"`
+	// Optional is set if the document's security lists the empty requirement, so that the client requires none.
+	Optional bool `json:"optional,omitzero"`
 	// Beside is the scheme every requirement of the document's security lists beside an API key, so the client
 	// requires its credential too.
 	Beside AuthScheme `json:"beside,omitzero"`
+}
+
+// Requires reports whether the client requires the credential of scheme s, so that no operation has to check it.
+func (a Auth) Requires(s AuthScheme) bool {
+	switch {
+	case a.Optional:
+		return false
+	case s == a.Beside:
+		return true
+	case s != AuthAPIKey && a.Bearer.Name != "" && a.Basic.UsernameEnvName != "":
+		return false // it requires either
+	default:
+		return s == a.Default
+	}
 }
 
 // AuthScheme names the credential an operation sends: in its Authorization header, or an API key where its scheme

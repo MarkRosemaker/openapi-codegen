@@ -14,6 +14,8 @@
 	"userAgent": "Lenient",
 	"operations": [
 		{
+			"auth": "bearer",
+			"authOptional": true,
 			"name": "GetEvent",
 			"method": "GET",
 			"pathTemplate": "/event",
@@ -37,6 +39,7 @@
 			}
 		},
 		{
+			"auth": "bearer",
 			"name": "PatchEvent",
 			"method": "PATCH",
 			"pathTemplate": "/event",
@@ -226,5 +229,12 @@
 				}
 			]
 		}
-	]
+	],
+	"security": {
+		"bearer": {
+			"name": "LENIENT_TOKEN"
+		},
+		"default": "bearer",
+		"optional": true
+	}
 }

@@ -339,10 +339,12 @@ How the specification maps onto Go:
   its tag's `string` option.
 - **Authentication** — each operation sends the credential its own `security`
   names, else the document's: a bearer token or basic auth, read from the
-  environment. Where a document uses both, `NewClient` requires at least one, and
-  each operation fails before sending if its own is missing. An operation whose
-  credentials are optional (`{}` beside a scheme) sends them all the same, and its
-  replay test accepts a recording made without them.
+  environment. Where a document uses both, `NewClient` requires at least one.
+  An operation whose credentials are optional (`{}` beside a scheme) sends them
+  only where they are set, and its replay test accepts a recording made without
+  them. Where the document's own `security` lists `{}`, `NewClient` requires no
+  credential. An operation that requires one `NewClient` does not fails before
+  sending if it is missing, naming the variable.
   An API key of an `apiKey` scheme is read from `{TITLE}_KEY`, as
   `FINNHUB_API_KEY` for the title "Finnhub API", or given with `WithAPIKey`, and
   sent in the header, query parameter or cookie the scheme names, only where an

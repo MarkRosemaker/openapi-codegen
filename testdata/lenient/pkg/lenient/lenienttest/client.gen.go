@@ -36,6 +36,7 @@ func NewClient(tb testing.TB, svc lenient.Service, opts ...lenient.ClientOption)
 	c, err := lenient.NewClient(append([]lenient.ClientOption{
 		lenient.WithBaseURL(base),
 		lenient.WithHTTPClient(srv.Client()),
+		lenient.WithBearer("test"),
 	}, opts...)...)
 	if err != nil {
 		tb.Fatal(err)

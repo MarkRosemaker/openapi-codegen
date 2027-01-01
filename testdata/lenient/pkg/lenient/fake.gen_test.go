@@ -33,6 +33,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	c, err := NewClient(
 		WithBaseURL(base),
 		WithHTTPClient(srv.Client()),
+		WithBearer("test"),
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -81,6 +82,7 @@ func TestFake_Answered(t *testing.T) {
 	c, err := NewClient(
 		WithBaseURL(base),
 		WithHTTPClient(srv.Client()),
+		WithBearer("test"),
 	)
 	if err != nil {
 		t.Fatal(err)
