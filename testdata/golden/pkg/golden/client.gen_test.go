@@ -331,7 +331,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetExport(t.Context()); err == nil {
+			if _, err := c.GetExport(t.Context(), nil); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, io.EOF) {
 				t.Fatalf("want: %v, got: %v", io.EOF, err)
@@ -351,7 +351,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetExport(t.Context()); err == nil {
+			if _, err := c.GetExport(t.Context(), nil); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -379,7 +379,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetExport(t.Context()); err == nil {
+			if _, err := c.GetExport(t.Context(), nil); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -392,7 +392,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = c.GetExport(t.Context())
+			_, err = c.GetExport(t.Context(), nil)
 			if err == nil {
 				t.Fatal("expected error")
 			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
@@ -408,7 +408,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			out, err := c.GetExport(t.Context())
+			out, err := c.GetExport(t.Context(), nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -3560,6 +3560,32 @@ func TestClient_Params(t *testing.T) {
 			t.Errorf("query %s: got %q, want %q", "q", v, "q")
 		}
 	})
+	t.Run("GetExport", func(t *testing.T) {
+		var got *http.Request
+
+		c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
+			func(r *http.Request) (*http.Response, error) {
+				got = r
+
+				return &http.Response{StatusCode: http.StatusTeapot, Header: http.Header{}, Body: http.NoBody, Request: r}, nil
+			},
+		)}))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		_, _ = c.GetExport(t.Context(), &GetExportParams{
+			Accept: "Accept",
+		})
+
+		if got == nil {
+			t.Fatal("no request was sent")
+		}
+
+		if v := got.Header.Get("Accept"); v != "Accept" {
+			t.Errorf("header %s: got %q, want %q", "Accept", v, "Accept")
+		}
+	})
 	t.Run("ListEntries", func(t *testing.T) {
 		var got *http.Request
 
@@ -3909,11 +3935,11 @@ func TestClient_Interactions(t *testing.T) {
 		t.Fatalf("GetStatement: %v", err)
 	}
 
-	if _, err := c.GetExport(ctx); err != nil {
+	if _, err := c.GetExport(ctx, &GetExportParams{}); err != nil {
 		t.Fatalf("GetExport: %v", err)
 	}
 
-	if _, err := c.GetExport(ctx); err != nil {
+	if _, err := c.GetExport(ctx, &GetExportParams{}); err != nil {
 		t.Fatalf("GetExport: %v", err)
 	}
 

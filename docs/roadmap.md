@@ -34,6 +34,13 @@ without an error:
 - **Request bodies that are neither JSON nor `multipart/form-data`**, such as
   `application/x-www-form-urlencoded` or a `text/plain` whose schema is not
   `binary`, are sent as JSON under the media type declared.
+- **Several kinds of text in one answer**, as GitHub's file contents come as
+  JSON, `application/vnd.github.raw+json`, which is the file itself, a diff or a
+  patch. An answer holds one text at most, a media type that is neither JSON,
+  XML nor text is left out of it, and one that ends in `+json` is decoded as
+  JSON though its schema is a `binary` string or a plain one, for which the code
+  does not compile. Each wants a field of its own, as it came; an `Accept`
+  parameter chooses between them already.
 - **Cookie parameters** are left out, required ones too. Only an `apiKey`
   scheme's cookie is sent.
 - **Security schemes of type `oauth2`, `openIdConnect` and `mutualTLS`** are

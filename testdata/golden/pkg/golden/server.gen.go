@@ -31,7 +31,7 @@ type Service interface {
 	GetStatement(ctx context.Context, params *GetStatementParams) (*Statement, error)
 	GetProfile(ctx context.Context) (LinkedData, error)
 	GetChannel(ctx context.Context) (*ChannelPage, error)
-	GetExport(ctx context.Context) (*GetExportOk, error)
+	GetExport(ctx context.Context, params *GetExportParams) (*GetExportOk, error)
 	GetPage(ctx context.Context, pageID string) (*Page, error)
 	Search(ctx context.Context, body PropertyFilter) (PageOrPartials, error)
 	GetQuote(ctx context.Context, symbol string) (*string, error)
@@ -219,7 +219,15 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			ctx := r.Context()
 			l.DebugContext(ctx, "called")
 
-			res, err := svc.GetExport(ctx)
+			params, err := parseGetExportArgs(r)
+			if err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			res, err := svc.GetExport(ctx, &params)
 			if err != nil {
 				writeError(ctx, l, w, err)
 				return
@@ -1416,6 +1424,14 @@ func parseGetStatementArgs(req *http.Request) (params GetStatementParams, err er
 
 	if s := query.Get("q"); s != "" {
 		params.CMYKCode = s
+	}
+	return params, nil
+}
+
+// parseGetExportArgs reads the parameters of GetExport from req.
+func parseGetExportArgs(req *http.Request) (params GetExportParams, err error) {
+	if s := req.Header.Get("Accept"); s != "" {
+		params.Accept = s
 	}
 	return params, nil
 }

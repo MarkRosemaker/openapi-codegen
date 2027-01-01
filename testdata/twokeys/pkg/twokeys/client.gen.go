@@ -104,6 +104,7 @@ func (c *Client) ListLinks(ctx context.Context) (*Links, error) {
 	u := c.baseURL.JoinPath("links")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,

@@ -122,6 +122,7 @@ func (c *Client) GetItem(ctx context.Context) (*Item, error) {
 	u := c.baseURL.JoinPath("item")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.bearer},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -189,6 +190,7 @@ func (c *Client) GetSessionItem(ctx context.Context, sessionID string) (*Item, e
 	u := c.baseURL.JoinPath("sessions", escapePathSegment(sessionID), "item")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.bearer},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -239,6 +241,7 @@ func (c *Client) ListItems(ctx context.Context) (Items, error) {
 	u := c.baseURL.JoinPath("items")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.bearer},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -289,6 +292,7 @@ func (c *Client) GetBlock(ctx context.Context) (*Block, error) {
 	u := c.baseURL.JoinPath("block")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.bearer},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -339,6 +343,7 @@ func (c *Client) GetPet(ctx context.Context) (*Pet, error) {
 	u := c.baseURL.JoinPath("pet")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.bearer},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -391,6 +396,7 @@ func (c *Client) Ping(ctx context.Context) error {
 	u := c.baseURL.JoinPath("ping")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.bearer},
 			"User-Agent":    []string{c.userAgent},
 		},

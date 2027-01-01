@@ -76,6 +76,7 @@ func (c *Client) GetService(ctx context.Context, serviceID string) (*Service, er
 	u := c.baseURL.JoinPath("services", escapePathSegment(serviceID))
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,

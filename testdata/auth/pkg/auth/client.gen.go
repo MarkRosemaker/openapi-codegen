@@ -159,6 +159,7 @@ func (c *Client) ListItems(ctx context.Context) ([]string, error) {
 	u := c.baseURL.JoinPath("items")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.bearer},
 			"X-Api-Key":     []string{c.apiKey},
 			"X-Api-User":    []string{c.apiUser},
@@ -205,6 +206,7 @@ func (c *Client) GetFeed(ctx context.Context) ([]string, error) {
 	u := c.baseURL.JoinPath("feed")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"X-Api-Key":  []string{c.apiKey},
 			"X-Api-User": []string{c.apiUser},
 			"X-Client":   []string{c.client},

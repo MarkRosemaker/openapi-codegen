@@ -48,6 +48,11 @@ func FromOperation(
 
 	parsedPath := pathKey.Parse()
 
+	responses, successReturn, rawBytesSuccess, streamSuccess, xmlSuccess, emptySuccess, err := fromResponses(op.Responses, name)
+	if err != nil {
+		return nil, fmt.Errorf("responses: %w", err)
+	}
+
 	// Resolve each parameter and index by name for path arg computation.
 	var pathParams, queryParams, headerParams, fixedParams []Param
 
@@ -55,7 +60,7 @@ func FromOperation(
 
 	for _, pRef := range merged {
 		p := pRef.Value
-		if _, ok := globalParams[p]; ok || isIgnoredParam(p) {
+		if _, ok := globalParams[p]; ok || isIgnoredParam(p) && !responses.chosenBy(p) {
 			continue
 		}
 
@@ -126,11 +131,6 @@ func FromOperation(
 		}
 	}
 
-	responses, successReturn, rawBytesSuccess, streamSuccess, xmlSuccess, emptySuccess, err := fromResponses(op.Responses, name)
-	if err != nil {
-		return nil, fmt.Errorf("responses: %w", err)
-	}
-
 	pagination, err := readPaginationExt(op.Extensions)
 	if err != nil {
 		return nil, err
@@ -175,6 +175,8 @@ func FromOperation(
 
 // isIgnoredParam reports whether p is a header the specification says to ignore: the request's Accept, Content-Type
 // and Authorization are the client's to set, from the responses, the request body and the security scheme.
+//
+// An Accept that chooses between the media types of an answer is the caller's all the same, see [Responses.chosenBy].
 //
 // See https://spec.openapis.org/oas/v3.1.0#parameter-object
 func isIgnoredParam(p *openapi.Parameter) bool {

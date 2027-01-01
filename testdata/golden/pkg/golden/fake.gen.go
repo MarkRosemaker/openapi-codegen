@@ -38,7 +38,7 @@ func (UnimplementedService) GetChannel(context.Context) (*ChannelPage, error) {
 }
 
 // GetExport answers 501 Not Implemented.
-func (UnimplementedService) GetExport(context.Context) (*GetExportOk, error) {
+func (UnimplementedService) GetExport(context.Context, *GetExportParams) (*GetExportOk, error) {
 	return nil, unimplemented("GetExport")
 }
 

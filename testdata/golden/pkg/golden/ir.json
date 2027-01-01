@@ -206,6 +206,20 @@
 			"joinPathArgs": [
 				"\"exports\""
 			],
+			"headerParams": [
+				{
+					"varName": "params.Accept",
+					"goName": "accept",
+					"fieldName": "Accept",
+					"jsonName": "Accept",
+					"type": "string",
+					"parseExpr": "%s",
+					"parseErrFree": true,
+					"description": "Chooses between them; where a success comes in one media type, it is ignored."
+				}
+			],
+			"hasParams": true,
+			"paramStructName": "GetExportParams",
 			"responses": [
 				{
 					"statusCode": "200",

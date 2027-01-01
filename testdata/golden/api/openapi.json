@@ -115,6 +115,14 @@
       "get": {
         "operationId": "getExport",
         "description": "One success that comes in JSON or as CSV: the method returns a struct of a field for each, named after the operation as the response is inline, of which the one the answer came in is set.",
+        "parameters": [
+          {
+            "name": "Accept",
+            "in": "header",
+            "description": "Chooses between them; where a success comes in one media type, it is ignored.",
+            "schema": { "type": "string" }
+          }
+        ],
         "responses": {
           "200": {
             "description": "The export, as a link to it or as CSV",

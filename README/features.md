@@ -277,10 +277,15 @@ How the specification maps onto Go:
   marshaler where every date is in that form, else by the names of the members
   holding them, as for Unix times, through jsonutil's `DateMarshalBasic` and the
   like. A query parameter of the format is sent and read the same way.
-- **Ignored header parameters** — a header parameter named `Accept`,
-  `Content-Type` or `Authorization` is ignored, as OpenAPI 3.1 says: the client
-  sends the request body's media type and the credential of the security scheme,
-  and no Accept, as Go's HTTP client does not.
+- **Accept** — a client asks for the one media type an operation's success comes
+  in, so that an API which answers in several sends the one it decodes. It asks
+  for none where the success comes in several, or is JSON by another name: a
+  header parameter named `Accept`, declared on an operation that answers in
+  several, is then the caller's to choose with.
+- **Ignored header parameters** — a header parameter named `Content-Type` or
+  `Authorization`, and any other named `Accept`, is ignored, as OpenAPI 3.1
+  says: the client sends the request body's media type and the credential of the
+  security scheme.
 - **Unknown formats** — a format the generator does not know, which OpenAPI 3.1
   allows, gives the plain type: an `int`, a `float64` or a `string`.
 - **Empty dates** — an empty string, which an API may send for a date or

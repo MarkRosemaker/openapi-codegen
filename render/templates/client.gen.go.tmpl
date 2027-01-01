@@ -426,6 +426,9 @@ func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) error {
 {{ end }}{{ end }}{{ end }}
 	req := (&http.Request{
 		Header: http.Header{
+			{{ with .Accept -}}
+			"Accept": []string{ {{- printf "%q" . -}} },
+			{{ end -}}
 			{{ if .AuthOptional }}{{ else if eq .Auth "bearer" -}}
 			"Authorization":  []string{c.bearer},
 			{{ else if eq .Auth "basic" -}}

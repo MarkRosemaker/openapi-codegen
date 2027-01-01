@@ -85,6 +85,7 @@ func (c *Client) GetQuote(ctx context.Context, params GetQuoteParams) (*Quote, e
 
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -137,6 +138,7 @@ func (c *Client) GetCalendar(ctx context.Context) (io.ReadCloser, error) {
 	u := c.baseURL.JoinPath("calendar")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/x-download"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,

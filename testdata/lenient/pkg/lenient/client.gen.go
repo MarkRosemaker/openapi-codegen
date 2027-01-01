@@ -117,6 +117,7 @@ func (c *Client) GetEvent(ctx context.Context) (*Event, error) {
 	u := c.baseURL.JoinPath("event")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
