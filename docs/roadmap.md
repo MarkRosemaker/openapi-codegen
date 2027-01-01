@@ -38,9 +38,9 @@ without an error:
   JSON, `application/vnd.github.raw+json`, which is the file itself, a diff or a
   patch. An answer holds one text at most, a media type that is neither JSON,
   XML nor text is left out of it, and one that ends in `+json` is decoded as
-  JSON though its schema is a `binary` string or a plain one, for which the code
-  does not compile. Each wants a field of its own, as it came; an `Accept`
-  parameter chooses between them already.
+  JSON, into a field no caller can reach where its schema is a string. Each
+  wants a field of its own, as it came; an `Accept` parameter chooses between
+  them already.
 - **Cookie parameters** are left out, required ones too. Only an `apiKey`
   scheme's cookie is sent.
 - **Security schemes of type `oauth2`, `openIdConnect` and `mutualTLS`** are

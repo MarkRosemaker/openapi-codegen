@@ -46,7 +46,7 @@ github.com/MarkRosemaker/yaml2json
 # github.com/ettle/strcase v0.2.0
 ## explicit; go 1.12
 github.com/ettle/strcase
-# github.com/go-api-libs/api v0.0.0-20270101201801-2e1bff3581a7
+# github.com/go-api-libs/api v0.0.0-20270101202501-8a96afbea397
 ## explicit; go 1.27
 github.com/go-api-libs/api
 github.com/go-api-libs/api/apitest
