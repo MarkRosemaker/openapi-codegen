@@ -466,6 +466,17 @@ How the specification maps onto Go:
   otherwise, by their JSON names (`cursor`, `next`, `more`, `items`), and fails
   the run where they do not fit; `"x-pagination": false` leaves an operation
   without iterators. The caller's parameters and body are copied, not changed.
+- **Paging by link** — an operation answering GET whose success response
+  declares a `Link` header gets `XPages` and `XAll` too, following the link with
+  `rel="next"` of each response, as GitHub's lists give it, whether it holds a
+  page number or a cursor. The list is the body itself, or the one an object
+  holds: its `results`, `data` or `items`, or else its only list. Only a link to
+  the host the client calls is followed, so that no credential goes elsewhere:
+  any other ends the iterator with an error. The link says the whole query; the
+  caller's header parameters go with every page. `"x-pagination": {"link": true}`
+  says so where the specification declares no such header, and fails the run
+  where it does not fit; its `items` names the list. A list with a cursor is
+  paged by that. A fake gives the link in a `server.Reply`'s `Header`.
 - **Error responses** — an error body's type is returned wrapped in
   `api.Error`, so it needs an `Error() string` method. The generator does not
   write one, since a good message depends on the API: add it by hand beside the

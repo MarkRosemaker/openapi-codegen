@@ -342,7 +342,14 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 //
 // Deprecated.
 {{- end}}
-{{ if or .RawBytesSuccess .StreamSuccess -}}
+{{ if .PagesByLink -}}
+func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) ({{.SuccessReturn.Nilable}}, error) {
+	return c.{{ .PageMethod }}(ctx, &linkedPage{}{{ .CallArgs }})
+}
+
+// {{ .PageMethod }} is {{ .Name }} for the page l asks for.
+func (c *Client) {{ .PageMethod }}(ctx context.Context, l *linkedPage{{ .ArgsDecl }}) ({{.SuccessReturn.Nilable}}, error) {
+{{- else if or .RawBytesSuccess .StreamSuccess -}}
 func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) ({{.SuccessReturn}}, error) {
 {{- else if .SuccessReturn -}}
 func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) ({{.SuccessReturn.Nilable}}, error) {
@@ -411,6 +418,12 @@ func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) error {
 	{{- else }}
 	u.RawQuery = {{ printf "%q" . }}
 	{{- end }}
+{{ end }}
+{{- if .PagesByLink }}
+
+	if l.link != nil {
+		u = l.link
+	}
 {{ end }}
 {{- if and (eq .Auth "apiKey") (eq $.Auth.APIKey.In "query") }}
 	if c.apiKey != "" {
@@ -549,6 +562,10 @@ func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) error {
 	}()
 	{{- else }}
 	defer rsp.Body.Close()
+	{{- end }}
+	{{- if .PagesByLink }}
+
+	l.rsp = rsp
 	{{- end }}
 
 
@@ -743,9 +760,17 @@ func (c *Client) {{.Name}}(ctx context.Context{{ .ArgsDecl }}) error {
 }
 {{- with .Pagination }}
 
-// {{ $op.Name }}Pages yields each page of what {{ $op.Name }} lists, fetching the next as the one before is used up.
+// {{ $op.Name }}Pages yields each page of what {{ $op.Name }} lists, fetching the next{{ if .Link }}, by the link in the response,{{ end }} as the one before is used up.
 // It stops when the loop breaks, and at the first error, which it yields.
 func (c *Client) {{ $op.Name }}Pages(ctx context.Context{{ $op.ArgsDecl }}) iter.Seq2[{{ $op.SuccessReturn.Nilable }}, error] {
+	{{- if .Link }}
+	return paging.Linked({{ $op.BaseURLExpr }}, func(u *url.URL) ({{ $op.SuccessReturn.Nilable }}, *http.Response, error) {
+		l := &linkedPage{link: u}
+		out, err := c.{{ $op.PageMethod }}(ctx, l{{ $op.CallArgs }})
+
+		return out, l.rsp, err
+	}{{ $.QueryCredentials $op }})
+	{{- else }}
 	return paging.Pages(func(cursor {{ .CursorType }}) ({{ $op.SuccessReturn.Nilable }}, error) {
 		{{ .Prepare }}
 
@@ -753,13 +778,14 @@ func (c *Client) {{ $op.Name }}Pages(ctx context.Context{{ $op.ArgsDecl }}) iter
 	}, func(l {{ $op.SuccessReturn.Nilable }}) ({{ .CursorType }}, bool) {
 		{{ .Next }}
 	})
+	{{- end }}
 }
 
 // {{ $op.Name }}All yields every item of what {{ $op.Name }} lists, fetching a page at a time. It stops when the loop
 // breaks, and at the first error, which it yields.
 func (c *Client) {{ $op.Name }}All(ctx context.Context{{ $op.ArgsDecl }}) iter.Seq2[{{ .ItemType }}, error] {
 	return paging.Items(c.{{ $op.Name }}Pages(ctx{{ $op.CallArgs }}), func(l {{ $op.SuccessReturn.Nilable }}) []{{ .ItemType }} {
-		return l.{{ .ItemsField }}
+		return l{{ with .ItemsField }}.{{ . }}{{ end }}
 	})
 }
 {{- end }}
@@ -768,6 +794,15 @@ func (c *Client) {{ $op.Name }}All(ctx context.Context{{ $op.ArgsDecl }}) iter.S
 {{ .WriteForm }}
 {{- end }}
 {{end}}
+{{- if .PagesByLink }}
+
+// linkedPage is a page of a list, the first or the one at the link the page before it gave, and its response, which
+// gives the link to the next.
+type linkedPage struct {
+	link *url.URL
+	rsp  *http.Response
+}
+{{- end }}
 {{- if .HasFormFiles }}
 
 // writeFormFile writes what r reads to form as the file part name, named so too, as a server reading a part as a file

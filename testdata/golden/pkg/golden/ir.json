@@ -1071,6 +1071,10 @@
 			"successReturn": {
 				"name": "Reports",
 				"isNilable": true
+			},
+			"pagination": {
+				"link": true,
+				"itemType": "string"
 			}
 		},
 		{
@@ -1095,6 +1099,11 @@
 			],
 			"successReturn": {
 				"name": "People"
+			},
+			"pagination": {
+				"link": true,
+				"itemsField": "Results",
+				"itemType": "PeopleArrayBasedPropertyValueResponsePeopleItem"
 			}
 		},
 		{

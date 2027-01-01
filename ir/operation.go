@@ -169,6 +169,7 @@ func FromOperation(
 		XMLSuccess:      xmlSuccess,
 		EmptySuccess:    emptySuccess,
 		pagination:      pagination,
+		linkHeader:      declaresLink(op.Responses),
 	}, nil
 }
 

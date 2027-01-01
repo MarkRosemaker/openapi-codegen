@@ -1161,6 +1161,11 @@ func (c *Client) GetProperty(ctx context.Context, id string) (*NestedValue, erro
 
 // GET /reports
 func (c *Client) ListReports(ctx context.Context, params ListReportsParams) (Reports, error) {
+	return c.listReportsPage(ctx, &linkedPage{}, params)
+}
+
+// listReportsPage is ListReports for the page l asks for.
+func (c *Client) listReportsPage(ctx context.Context, l *linkedPage, params ListReportsParams) (Reports, error) {
 	u := c.baseURL.JoinPath("reports")
 
 	q := make(url.Values, 10)
@@ -1205,6 +1210,10 @@ func (c *Client) ListReports(ctx context.Context, params ListReportsParams) (Rep
 
 	u.RawQuery = q.Encode()
 
+	if l.link != nil {
+		u = l.link
+	}
+
 	req := (&http.Request{
 		Header: http.Header{
 			"X-Version":  []string{params.XVersion},
@@ -1223,6 +1232,8 @@ func (c *Client) ListReports(ctx context.Context, params ListReportsParams) (Rep
 		return nil, err
 	}
 	defer rsp.Body.Close()
+
+	l.rsp = rsp
 
 	switch rsp.StatusCode {
 	case http.StatusOK:
@@ -1243,11 +1254,40 @@ func (c *Client) ListReports(ctx context.Context, params ListReportsParams) (Rep
 	}
 }
 
+// ListReportsPages yields each page of what ListReports lists, fetching the next, by the link in the response, as the one before is used up.
+// It stops when the loop breaks, and at the first error, which it yields.
+func (c *Client) ListReportsPages(ctx context.Context, params ListReportsParams) iter.Seq2[Reports, error] {
+	return paging.Linked(c.baseURL, func(u *url.URL) (Reports, *http.Response, error) {
+		l := &linkedPage{link: u}
+		out, err := c.listReportsPage(ctx, l, params)
+
+		return out, l.rsp, err
+	})
+}
+
+// ListReportsAll yields every item of what ListReports lists, fetching a page at a time. It stops when the loop
+// breaks, and at the first error, which it yields.
+func (c *Client) ListReportsAll(ctx context.Context, params ListReportsParams) iter.Seq2[string, error] {
+	return paging.Items(c.ListReportsPages(ctx, params), func(l Reports) []string {
+		return l
+	})
+}
+
 // A person is a user, itself a union, or a group: the choices of a nested union.
 //
 //	GET /people
 func (c *Client) ListPeople(ctx context.Context) (*People, error) {
+	return c.listPeoplePage(ctx, &linkedPage{})
+}
+
+// listPeoplePage is ListPeople for the page l asks for.
+func (c *Client) listPeoplePage(ctx context.Context, l *linkedPage) (*People, error) {
 	u := c.baseURL.JoinPath("people")
+
+	if l.link != nil {
+		u = l.link
+	}
+
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent": []string{c.userAgent},
@@ -1266,6 +1306,8 @@ func (c *Client) ListPeople(ctx context.Context) (*People, error) {
 	}
 	defer rsp.Body.Close()
 
+	l.rsp = rsp
+
 	switch rsp.StatusCode {
 	case http.StatusOK:
 		// ok
@@ -1283,6 +1325,25 @@ func (c *Client) ListPeople(ctx context.Context) (*People, error) {
 	default:
 		return nil, api.NewErrUnknownStatusCode(rsp)
 	}
+}
+
+// ListPeoplePages yields each page of what ListPeople lists, fetching the next, by the link in the response, as the one before is used up.
+// It stops when the loop breaks, and at the first error, which it yields.
+func (c *Client) ListPeoplePages(ctx context.Context) iter.Seq2[*People, error] {
+	return paging.Linked(c.baseURL, func(u *url.URL) (*People, *http.Response, error) {
+		l := &linkedPage{link: u}
+		out, err := c.listPeoplePage(ctx, l)
+
+		return out, l.rsp, err
+	})
+}
+
+// ListPeopleAll yields every item of what ListPeople lists, fetching a page at a time. It stops when the loop
+// breaks, and at the first error, which it yields.
+func (c *Client) ListPeopleAll(ctx context.Context) iter.Seq2[PeopleArrayBasedPropertyValueResponsePeopleItem, error] {
+	return paging.Items(c.ListPeoplePages(ctx), func(l *People) []PeopleArrayBasedPropertyValueResponsePeopleItem {
+		return l.Results
+	})
 }
 
 // POST /schedules
@@ -2109,6 +2170,13 @@ func (c *Client) GetOverview(ctx context.Context, params GetOverviewParams) (*Ov
 	default:
 		return nil, api.NewErrUnknownStatusCode(rsp)
 	}
+}
+
+// linkedPage is a page of a list, the first or the one at the link the page before it gave, and its response, which
+// gives the link to the next.
+type linkedPage struct {
+	link *url.URL
+	rsp  *http.Response
 }
 
 // writeFormFile writes what r reads to form as the file part name, named so too, as a server reading a part as a file

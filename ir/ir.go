@@ -198,7 +198,7 @@ type Operation struct {
 	StreamSuccess bool `json:"streamSuccess,omitzero"`
 	// XMLSuccess is true when the operation's success response is XML (see Response.IsXML).
 	XMLSuccess bool `json:"xmlSuccess,omitzero"`
-	// Pagination is how the operation's list is paged through by cursor, if it is: the client then has an iterator
+	// Pagination is how the operation's list is paged through, if it is: the client then has an iterator
 	// of its pages and one of their items.
 	Pagination *Pagination `json:"pagination,omitempty"`
 	// TimeoutMS is how long, in milliseconds, api.js waits for the operation's answer, from its x-timeout; 0 for the
@@ -206,6 +206,7 @@ type Operation struct {
 	TimeoutMS int64 `json:"timeoutMS,omitzero"`
 
 	pagination paginationExt // what the operation's x-pagination says
+	linkHeader bool          // whether its success declares a Link header
 }
 
 // OptionalHeaders are the header parameters the client sends only where they are set.

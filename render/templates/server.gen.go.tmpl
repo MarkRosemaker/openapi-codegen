@@ -303,6 +303,11 @@ func writeError(ctx context.Context, l *slog.Logger, w http.ResponseWriter, err 
 	if r, ok := errors.AsType[*server.Reply](err); ok {
 		l.DebugContext(ctx, "reply", slog.String("error", err.Error()))
 
+		{{- if .PagesByLink }}
+
+		maps.Copy(w.Header(), r.Header)
+		{{- end }}
+
 		if r.Body == nil {
 			w.WriteHeader(r.Code)
 			return

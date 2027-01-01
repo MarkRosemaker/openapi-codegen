@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -1967,6 +1968,8 @@ func readSendChunkForm(req *http.Request, body *Chunk) error {
 func writeError(ctx context.Context, l *slog.Logger, w http.ResponseWriter, err error) {
 	if r, ok := errors.AsType[*server.Reply](err); ok {
 		l.DebugContext(ctx, "reply", slog.String("error", err.Error()))
+
+		maps.Copy(w.Header(), r.Header)
 
 		if r.Body == nil {
 			w.WriteHeader(r.Code)

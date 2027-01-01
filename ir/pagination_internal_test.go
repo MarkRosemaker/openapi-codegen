@@ -19,6 +19,8 @@ func TestReadPaginationExt(t *testing.T) {
 		{`{"x-pagination":false}`, paginationExt{set: true, off: true}, false},
 		{`{"x-pagination":{"cursor":"after","items":"entries"}}`, paginationExt{set: true, Cursor: "after", Items: "entries"}, false},
 		{`{"x-pagination":{"cursr":"after"}}`, paginationExt{}, true},
+		{`{"x-pagination":{"link":true,"items":"entries"}}`, paginationExt{set: true, link: true, Items: "entries"}, false},
+		{`{"x-pagination":{"link":true,"cursor":"after"}}`, paginationExt{}, true},
 	} {
 		got, err := readPaginationExt(jsontext.Value(tc.ext))
 		if (err != nil) != tc.wantErr || got != tc.want {
@@ -132,5 +134,40 @@ func TestPaginate_Pointers(t *testing.T) {
 	p.MoreField, p.MorePointer = "", false
 	if got, want := p.Next(), stop+"return *l.NextCursor, *l.NextCursor != *new(int)"; got != want {
 		t.Errorf("Next = %q, want %q", got, want)
+	}
+}
+
+func TestPaginate_link(t *testing.T) {
+	schemas := []Schema{
+		{Name: "Thing"},
+		{Name: "Runs", Fields: []Field{{Name: "Total", JSONName: "total", Type: "int"}, {Name: "WorkflowRuns", JSONName: "workflow_runs", Type: "[]Thing"}}},
+		{Name: "Diff", Fields: []Field{{Name: "Files", JSONName: "files", Type: "[]Thing"}, {Name: "Commits", JSONName: "commits", Type: "[]Thing"}}},
+	}
+
+	for name, tc := range map[string]struct {
+		success, method string
+		header          bool
+		ext             paginationExt
+		want            *Pagination
+		wantErr         bool
+	}{
+		"the only list of an object": {"Runs", "GET", true, paginationExt{}, &Pagination{Link: true, ItemsField: "WorkflowRuns", ItemType: "Thing"}, false},
+		"no header":                  {"Runs", "GET", false, paginationExt{}, nil, false},
+		"said by x-pagination":       {"Runs", "GET", false, paginationExt{set: true, link: true}, &Pagination{Link: true, ItemsField: "WorkflowRuns", ItemType: "Thing"}, false},
+		"turned off":                 {"Runs", "GET", true, paginationExt{set: true, off: true}, nil, false},
+		"one of two lists":           {"Diff", "GET", true, paginationExt{set: true, link: true, Items: "commits"}, &Pagination{Link: true, ItemsField: "Commits", ItemType: "Thing"}, false},
+		"which of two lists":         {"Diff", "GET", true, paginationExt{}, nil, false},
+		"no list, but said":          {"Thing", "GET", false, paginationExt{set: true, link: true}, nil, true},
+		"no GET":                     {"Runs", "POST", true, paginationExt{}, nil, false},
+	} {
+		ops := []Operation{{Name: "ListRuns", Method: tc.method, SuccessReturn: &GoType{Name: tc.success}, linkHeader: tc.header, pagination: tc.ext}}
+
+		if err := paginate(ops, schemas); (err != nil) != tc.wantErr {
+			t.Errorf("%s: got %v", name, err)
+		}
+
+		if got := ops[0].Pagination; (got == nil) != (tc.want == nil) || got != nil && *got != *tc.want {
+			t.Errorf("%s: got %+v, want %+v", name, got, tc.want)
+		}
 	}
 }

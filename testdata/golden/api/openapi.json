@@ -837,6 +837,14 @@
         "responses": {
           "200": {
             "description": "ok",
+            "headers": {
+              "Link": {
+                "description": "The next page of a bare list.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -855,6 +863,14 @@
         "responses": {
           "200": {
             "description": "ok",
+            "headers": {
+              "Link": {
+                "description": "The next page of an object that holds one.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
