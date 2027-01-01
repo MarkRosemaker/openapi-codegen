@@ -167,3 +167,61 @@ func TestFromDocument_otherAPIKeys(t *testing.T) {
 		})
 	}
 }
+
+// TestFromDocument_besideKey reads what goes in the Authorization header beside an API key from the requirements that
+// list both, though the other's name sorts first: needed where all of them do, and else sent where it is set.
+func TestFromDocument_besideKey(t *testing.T) {
+	t.Parallel()
+
+	for security, want := range map[string]struct {
+		auth, beside ir.AuthScheme
+		required     bool
+	}{
+		`[{"key": []}]`: {auth: ir.AuthAPIKey},
+		`[{"key": []}, {"key": [], "aBearer": []}]`:                  {auth: ir.AuthAPIKey, beside: ir.AuthBearer},
+		`[{"key": [], "aBearer": []}]`:                               {auth: ir.AuthAPIKey, beside: ir.AuthBearer, required: true},
+		`[{"key": [], "aBasic": []}]`:                                {auth: ir.AuthAPIKey, beside: ir.AuthBasic, required: true},
+		`[{}, {"key": [], "aBearer": []}]`:                           {auth: ir.AuthAPIKey, beside: ir.AuthBearer},
+		`[{"key": [], "aBearer": []}, {"other": [], "aBearer": []}]`: {auth: ir.AuthAPIKey, beside: ir.AuthBearer, required: true},
+		// alternatives, of which the client sends the first
+		`[{"key": []}, {"aBearer": []}]`: {auth: ir.AuthAPIKey},
+		`[{"aBearer": []}, {"key": []}]`: {auth: ir.AuthBearer},
+	} {
+		t.Run(security, func(t *testing.T) {
+			t.Parallel()
+
+			doc, err := openapi.LoadFromDataJSON([]byte(`{
+  "openapi": "3.1.0",
+  "info": {"title": "Movies", "version": "1"},
+  "security": ` + security + `,
+  "paths": {"/movies": {"get": {"operationId": "listMovies", "responses": {"204": {"description": "ok"}}}}},
+  "components": {
+    "securitySchemes": {
+      "aBasic": {"type": "http", "scheme": "basic"},
+      "aBearer": {"type": "http", "scheme": "bearer"},
+      "key": {"type": "apiKey", "in": "header", "name": "X-Key"},
+      "other": {"type": "apiKey", "in": "query", "name": "key"}
+    }
+  }
+}`))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			irDoc, err := ir.FromDocument(doc, "movies", "", false, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			op := irDoc.Operations[0]
+			if op.Auth != want.auth || op.Beside != want.beside || op.BesideRequired != want.required {
+				t.Errorf("sends %q beside %q, required %v, want %+v", op.Beside, op.Auth, op.BesideRequired, want)
+			}
+
+			// NewClient requires what every call does
+			if required := irDoc.Auth.Beside != ""; required != want.required {
+				t.Errorf("the client requires %q beside the key, want it required: %v", irDoc.Auth.Beside, want.required)
+			}
+		})
+	}
+}

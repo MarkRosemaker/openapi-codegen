@@ -1,0 +1,18 @@
+[
+	{
+		"request": {"method": "GET", "url": "https://api.example.com/trending", "header": {"X-Client": "****"}},
+		"response": {"statusCode": 200, "header": {"Content-Type": "application/json"}, "body": {"count": 5}}
+	},
+	{
+		"request": {"method": "GET", "url": "https://api.example.com/movies", "header": {"X-Client": "****"}},
+		"response": {"statusCode": 200, "header": {"Content-Type": "application/json"}, "body": {"count": 3}}
+	},
+	{
+		"request": {"method": "GET", "url": "https://api.example.com/movies", "header": {"Authorization": "Bearer ****", "X-Client": "****"}},
+		"response": {"statusCode": 200, "header": {"Content-Type": "application/json"}, "body": {"count": 2}}
+	},
+	{
+		"request": {"method": "GET", "url": "https://api.example.com/watched", "header": {"Authorization": "Bearer ****", "X-Client": "****"}},
+		"response": {"statusCode": 200, "header": {"Content-Type": "application/json"}, "body": {"count": 1}}
+	}
+]
