@@ -68,6 +68,18 @@ numbered already, a schema named `Service` names the server's interface
 `Server` instead, and a schema can be renamed with `x-go-name`. The generator
 could say which names collide.
 
+## Names that say something else
+
+Two components written alike are merged into one type, named after either, so
+the body of a comment's update may be an `UpdateReview`. Two components with
+names of their own could stay two types, which would rename and add types in
+the libraries there are. Until then, an `x-go-name` on each keeps them apart.
+
+`x-go-name` on a component also names every field that refers to it: with
+`simple-user` named `User`, the member `author` is the field `User`. It should
+name the type alone. Until then, an `x-go-name` beside the `$ref` names the
+field.
+
 ## Large integers in recorded request bodies
 
 The generated replay test writes a recorded request body as a Go literal,

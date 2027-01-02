@@ -138,7 +138,6 @@ func (c *Client) GetCalendar(ctx context.Context) (io.ReadCloser, error) {
 	u := c.baseURL.JoinPath("calendar")
 	req := (&http.Request{
 		Header: http.Header{
-			"Accept":     []string{"application/x-download"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,

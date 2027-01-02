@@ -34,6 +34,8 @@ func TestAccept(t *testing.T) {
 	}{
 		{"JSON", func() error { _, err := c.GetPage(t.Context(), "1"); return err }, []string{"application/json"}},
 		{"a page", func() error { _, err := c.GetProfile(t.Context()); return err }, []string{"text/html"}},
+		{"a file", func() error { _, err := c.DownloadReport(t.Context(), ScheduleFormatCsv); return err }, nil},
+		{"text", func() error { _, err := c.GetStatus(t.Context()); return err }, nil},
 		{"several, none chosen", func() error { _, err := c.GetExport(t.Context(), nil); return err }, nil},
 		{"several, one chosen", func() error { _, err := c.GetExport(t.Context(), &GetExportParams{Accept: "text/csv"}); return err }, []string{"text/csv"}},
 	} {
