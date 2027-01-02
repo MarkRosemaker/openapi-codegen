@@ -288,9 +288,10 @@ How the specification maps onto Go:
   like. A query parameter of the format is sent and read the same way.
 - **Accept** — a client asks for the one media type an operation's success comes
   in, so that an API which answers in several sends the one it decodes. It asks
-  for none where the success comes in several, or is JSON by another name: a
-  header parameter named `Accept`, declared on an operation that answers in
-  several, is then the caller's to choose with.
+  for none where it hands out the body as bytes or a stream, as an API may
+  refuse to be asked for a file's type, where the success is JSON by another
+  name, and where it comes in several: a header parameter named `Accept`,
+  declared on such an operation, is then the caller's to choose with.
 - **Ignored header parameters** — a header parameter named `Content-Type` or
   `Authorization`, and any other named `Accept`, is ignored, as OpenAPI 3.1
   says: the client sends the request body's media type and the credential of the

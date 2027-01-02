@@ -1437,7 +1437,6 @@ func (c *Client) DownloadReport(ctx context.Context, format ScheduleFormat) (io.
 	u := c.baseURL.JoinPath("reports", escapePathSegment(string(format)))
 	req := (&http.Request{
 		Header: http.Header{
-			"Accept":     []string{"application/pdf"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -1640,7 +1639,6 @@ func (c *Client) GetStatus(ctx context.Context) ([]byte, error) {
 	u := c.baseURL.JoinPath("status")
 	req := (&http.Request{
 		Header: http.Header{
-			"Accept":     []string{"text/plain"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
