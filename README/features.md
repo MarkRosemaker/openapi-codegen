@@ -110,6 +110,10 @@ How the specification maps onto Go:
   that is an alternative of another union, there or in an `allOf`, is chosen by
   the members present, as an object is. Alternatives nothing else refers to get
   no type of their own.
+- **Shapes the type does not tell** — a `oneOf` or `anyOf` beside
+  `type: object`, without properties of its own, is the union it lists, and
+  `properties` without a `type` are those of an object. Alternatives that only
+  say which members are `required` make no union.
 - **allOf** — each part referenced by this schema alone is folded into its fields;
   a part other schemas share stays an embedded type. Properties the schema
   declares beside its `allOf` are fields too, after the parts'. A union among the parts is a
@@ -150,7 +154,10 @@ How the specification maps onto Go:
   merely holds more than the specification says still reaches the caller.
   Nothing the specification leaves open decodes into `any` then: the empty
   schema, an array without `items`, a free-form object and `not` alone become
-  `struct{}`, so any value in them is recorded, and any but an object fails.
+  `struct{}`, so any value in them is recorded, and any but an object fails. A
+  free-form object that only request bodies hold stays a `map[string]any`, so
+  that the client can send something through it; one that a response holds too
+  does not.
 - **Fields** — a field is a pointer only where it is optional and its zero value
   must be told apart from leaving it out. That is a boolean, a number that may
   be 0, or an object that requires nothing, so `{}` says something; nil then

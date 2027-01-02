@@ -13,7 +13,7 @@
 		"swagger"
 	],
 	"coverage": 92.2,
-	"devtoolVersion": "v0.0.0-20270101184442-87e3756777cd",
+	"devtoolVersion": "v0.0.0-20270102015321-67fdbaa483ac",
 	"kind": "cli",
 	"reviewed": "2026-12-24T15:51:12Z",
 	"tools": {

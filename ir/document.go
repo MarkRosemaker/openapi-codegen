@@ -31,6 +31,8 @@ func FromDocument(doc *openapi.Document, packageName, userAgent string, producti
 		return nil, err
 	}
 
+	readShapes(doc)
+
 	if err := flatten.Document(doc, flatten.Config{MarkOrigin: true}); err != nil {
 		return nil, fmt.Errorf("flatten: %w", err)
 	}
