@@ -45,6 +45,8 @@ type Client struct {
 	record bool
 	// The file debug mode adds the calls it cannot decode to, defaultDebugFile if empty
 	debugFile string
+	// Fail on a member the specification does not know, as the tests do to hold the recordings to it
+	strict bool
 }
 
 // ClientOption configures a [Client].
@@ -146,7 +148,7 @@ func (c *Client) GetItem(ctx context.Context) (*Item, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Item
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -168,7 +170,7 @@ func (c *Client) GetItem(ctx context.Context) (*Item, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Problem
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -214,7 +216,7 @@ func (c *Client) GetSessionItem(ctx context.Context, sessionID string) (*Item, e
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Item
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -265,7 +267,7 @@ func (c *Client) ListItems(ctx context.Context) (Items, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Items
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -316,7 +318,7 @@ func (c *Client) GetBlock(ctx context.Context) (*Block, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Block
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -367,7 +369,7 @@ func (c *Client) GetPet(ctx context.Context) (*Pet, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Pet
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -420,7 +422,7 @@ func (c *Client) Ping(ctx context.Context) error {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out struct{}
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return err
 				}
@@ -494,6 +496,16 @@ func escapePathSegment(s string) string {
 	default:
 		return strings.ReplaceAll(url.QueryEscape(s), "+", "%20")
 	}
+}
+
+// decodeOpts are the options a response is decoded with. In debug mode they are strict, as what the specification does
+// not know is recorded; otherwise a member it does not know is ignored.
+func (c *Client) decodeOpts() json.Options {
+	if c.debug || c.strict {
+		return jsonOpts
+	}
+
+	return jsonOptsIgnoring
 }
 
 // do sends req and, in debug mode, records the call: to add it to the debug file right away with [WithRecording], or

@@ -24,6 +24,13 @@ Query parameters are written in every style OpenAPI defines. A path parameter
 is still a single value, with no `label` or `matrix` style and no array or
 object, and a header parameter likewise.
 
+## Paging by link with a key in the query
+
+An operation that sends its API key in the query gets no iterators by `Link`
+header: the link may hold the key too, so following it as it is would send the
+key twice, or one the link gave. Taking it out of the link first would do. No
+library needs it yet.
+
 ## Parts of a specification passed over in silence
 
 Each of these generates code that does not do what the specification says,

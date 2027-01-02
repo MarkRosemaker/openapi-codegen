@@ -71,6 +71,8 @@ type Client struct {
 	record bool
 	// The file debug mode adds the calls it cannot decode to, defaultDebugFile if empty
 	debugFile string
+	// Fail on a member the specification does not know, as the tests do to hold the recordings to it
+	strict bool
 	{{ end -}}
 }
 
@@ -759,7 +761,7 @@ func (c *Client) {{ $op.Name }}Pages(ctx context.Context{{ $op.ArgsDecl }}) iter
 		out, err := c.{{ $op.PageMethod }}(ctx, l{{ $op.CallArgs }})
 
 		return out, l.rsp, err
-	}{{ $.QueryCredentials $op }})
+	})
 	{{- else }}
 	return paging.Pages(func(cursor {{ .CursorType }}) ({{ $op.SuccessReturn.Nilable }}, error) {
 		{{ .Prepare }}
@@ -895,16 +897,16 @@ func escapeReserved(s string) string {
 	return b.String()
 }
 {{- end }}
-{{- if and .Debug .IgnoreUnknown }}
+{{- if .Debug }}
 
-// decodeOpts are the options a response is decoded with: strict in debug mode, which records what the specification
-// does not know, and otherwise ignoring the members it does not know.
+// decodeOpts are the options a response is decoded with. In debug mode they are strict, as what the specification does
+// not know is recorded; otherwise a member it does not know is ignored.
 func (c *Client) decodeOpts() json.Options {
-	if c.debug {
+	if c.debug || c.strict {
 		return jsonOpts
 	}
 
-	return jsonOptsLenient
+	return jsonOptsIgnoring
 }
 {{- end }}
 {{- if .Debug }}

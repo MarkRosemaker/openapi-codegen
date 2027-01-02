@@ -43,7 +43,8 @@ var genAll = config.Generate{
 // debug mode, and one whose fake answers nothing with success. The files are edited by hand, never regenerated, so a
 // change in what comes out is read before it is accepted. refusal is an API that refuses with a success status, which
 // would make every golden success refusable. keytoken is an API whose every call takes an app's key, some a user's token
-// beside it. lenient is what else a document chooses at its root for all of its operations.
+// beside it. lenient is a client in
+// production of an API that changes without notice, and what a document chooses at its root for all of its operations.
 func TestCodegen_TestData(t *testing.T) {
 	entries, err := testdata.ReadDir("testdata")
 	if err != nil {

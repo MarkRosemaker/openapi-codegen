@@ -44,6 +44,8 @@ type Client struct {
 	record bool
 	// The file debug mode adds the calls it cannot decode to, defaultDebugFile if empty
 	debugFile string
+	// Fail on a member the specification does not know, as the tests do to hold the recordings to it
+	strict bool
 }
 
 // ClientOption configures a [Client].
@@ -211,14 +213,14 @@ func (c *Client) PatchEvent(ctx context.Context, body EventPatch) error {
 	}
 }
 
-// decodeOpts are the options a response is decoded with: strict in debug mode, which records what the specification
-// does not know, and otherwise ignoring the members it does not know.
+// decodeOpts are the options a response is decoded with. In debug mode they are strict, as what the specification does
+// not know is recorded; otherwise a member it does not know is ignored.
 func (c *Client) decodeOpts() json.Options {
-	if c.debug {
+	if c.debug || c.strict {
 		return jsonOpts
 	}
 
-	return jsonOptsLenient
+	return jsonOptsIgnoring
 }
 
 // do sends req and, in debug mode, records the call: to add it to the debug file right away with [WithRecording], or

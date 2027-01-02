@@ -117,21 +117,23 @@ How the specification maps onto Go:
   alternative each take the members they declare, chosen by the discriminator or by
   which members are present, and a member none of them declares is an error.
 - **Strictness** — decoding fails as soon as the input differs from what the
-  specification allows, so that an incomplete specification shows itself. The
+  specification allows, so that an incomplete specification shows itself. Unknown
+  members are the exception, as below. The
   generated methods report it as `encoding/json` does, with a `*json.SemanticError`
   locating it in the input; an unknown member wraps `json.ErrUnknownName`. A case
   that could be supported but has no real example yet, such as an `allOf` of two
   unions, is generated with methods that return an "unimplemented" error.
-- **Ignoring unknown members** — with `"x-ignore-unknown-members": true` at the
-  document's root, a client outside debug mode ignores the members of a response
-  the specification does not know, instead of failing the call. Set it once the
-  specification is known to hold what callers need, for an API that adds members
-  without notice, as GitHub does, and is called in production. Leave it out while
-  the specification is being learnt: a failed call is how a gap in it shows. A
-  client given `WithDebugFile` still records each such call. Everything else
-  stays as strict: a member of the wrong type, a missing discriminator, or a
-  request the server reads. Of a union's alternatives that nothing else tells
-  apart, the one that leaves the fewest members undeclared is chosen.
+- **Unknown members** — a client generated with `-debug` ignores the members of a
+  response the specification does not know, as an API adds them without notice
+  and not everyone who uses a library wants to maintain it. Given `WithDebug` or
+  `WithDebugFile`, it records each such call as well, which is how the library
+  learns. Nothing else is forgiven: a wrong type, an unknown discriminator,
+  status or content type, a union no alternative or several of which fit, and a
+  request the server reads are judged as ever. Of a union's alternatives that
+  nothing else tells apart, the one that leaves the fewest members undeclared is
+  chosen. A client generated without `-debug` fails on an unknown member, and so
+  do the replay tests of either, so that a recording never holds more than the
+  specification says.
 - **Enums** — a request body cannot hold a value an `enum` does not list: the
   client fails before sending it, with an error that wraps
   `api.ErrUnknownEnumValue` and locates the value in the body. A response may
@@ -442,7 +444,8 @@ How the specification maps onto Go:
   page number or a cursor. The list is the body itself, or the one an object
   holds: its `results`, `data` or `items`, or else its only list. Only a link to
   the host the client calls is followed, so that no credential goes elsewhere:
-  any other ends the iterator with an error. The link says the whole query; the
+  any other ends the iterator with an error. An operation that sends its key in
+  the query gets no such iterators. The link says the whole query; the
   caller's header parameters go with every page. `"x-pagination": {"link": true}`
   says so where the specification declares no such header, and fails the run
   where it does not fit; its `items` names the list. A list with a cursor is

@@ -6,6 +6,8 @@ package apikey
 
 import (
 	"encoding/json/v2"
+
+	"github.com/go-api-libs/api/union"
 )
 
 var jsonOpts = json.JoinOptions(
@@ -15,6 +17,10 @@ var jsonOpts = json.JoinOptions(
 // jsonOptsLenient is jsonOpts accepting members the specification does not know, as debug mode decodes once a strict
 // decoding failed.
 var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false))
+
+// jsonOptsIgnoring is jsonOpts ignoring the members the specification does not know, and forgiving nothing else, as a
+// client not in debug mode decodes.
+var jsonOptsIgnoring = json.JoinOptions(jsonOpts, union.IgnoreUnknown())
 
 // JSONOptions are the options this package reads and writes its types with, in the forms the API uses, such as a URL
 // as a string. Pass them to json.Marshal and json.Unmarshal to read or write one of its types outside the client and

@@ -93,7 +93,7 @@ func readPaginationExt(ext jsontext.Value) (paginationExt, error) {
 // paginate gives each operation whose list is paged through its Pagination: what its x-pagination names, or else
 // what is found, by the names lists and cursors commonly have or by the Link header its response declares. One
 // x-pagination names but does not fit fails.
-func paginate(ops []Operation, schemas []Schema) error {
+func paginate(ops []Operation, schemas []Schema, auth Auth) error {
 	byName := make(map[string]*Schema, len(schemas))
 	for i := range schemas {
 		byName[schemas[i].Name] = &schemas[i]
@@ -112,7 +112,9 @@ func paginate(ops []Operation, schemas []Schema) error {
 
 		p, err := pagination(op, byName)
 		if op.pagination.link || err != nil && op.linkHeader {
-			p, err = linkPagination(op, byName)
+			if p, err = linkPagination(op, byName); auth.sendsInQuery(op) {
+				err = errors.New("its credential is sent in the query, which a link to another page may hold too")
+			}
 		}
 
 		if err == nil && (taken[op.Name+"Pages"] || taken[op.Name+"All"]) {
@@ -219,22 +221,10 @@ func (op Operation) PagesByLink() bool { return op.Pagination != nil && op.Pagin
 // PageMethod is the client's method that fetches a page of a list paged through by link.
 func (op Operation) PageMethod() string { return strings.ToLower(op.Name[:1]) + op.Name[1:] + "Page" }
 
-// QueryCredentials are the query parameters the client sends op's credentials in, each a Go string after a comma: a
-// link to another page may hold them too, and the client adds them itself.
-func (doc Document) QueryCredentials(op Operation) string {
-	if op.Auth != AuthAPIKey {
-		return ""
-	}
-
-	var b strings.Builder
-
-	for _, k := range append([]APIKey{doc.Auth.APIKey}, doc.Auth.Others...) {
-		if k.In == "query" {
-			fmt.Fprintf(&b, ", %q", k.Name)
-		}
-	}
-
-	return b.String()
+// sendsInQuery reports whether the client sends a credential of op in the query, which a link may hold too: following
+// it would send the credential twice, or one the link gave.
+func (a Auth) sendsInQuery(op *Operation) bool {
+	return op.Auth == AuthAPIKey && slices.ContainsFunc(append([]APIKey{a.APIKey}, a.Others...), func(k APIKey) bool { return k.In == "query" })
 }
 
 // pagination is how op's list is paged through, or why it cannot be.

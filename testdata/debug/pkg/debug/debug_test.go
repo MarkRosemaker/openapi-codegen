@@ -2,7 +2,8 @@
 //
 // It pins how a client in debug mode decodes what the specification does not
 // know yet: it records the interaction, then decodes again without rejecting
-// unknown members, and fails only if that fails too.
+// unknown members, and fails only if that fails too. Without debug mode, it
+// ignores them and records nothing.
 
 package debug
 
@@ -106,15 +107,15 @@ func TestDebug_Lenient(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Chdir(t.TempDir())
 
-			strict, err := NewClient(WithBaseURL(serve(t, tc.body)), WithBearer("token"))
+			plain, err := NewClient(WithBaseURL(serve(t, tc.body)), WithBearer("token"))
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if _, err := tc.call(strict); err == nil {
-				t.Fatal("without debug: decoded, want the unknown member refused")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("without debug: got %T, want *api.DecodingError", err)
+			if v, err := tc.call(plain); err != nil {
+				t.Fatalf("without debug: %v, want the unknown member ignored", err)
+			} else if !tc.check(v) {
+				t.Errorf("without debug: got %+v", v)
 			}
 
 			if ias := recorded(t); len(ias) != 0 {

@@ -1,52 +1,19 @@
 package ir
 
 import (
-	"encoding/json/v2"
 	"fmt"
 	"slices"
 	"strings"
-
-	"github.com/MarkRosemaker/openapi"
 )
 
-// ExtensionIgnoreUnknown is the document extension that, where true, makes the client ignore the members of a
-// response the specification does not know, unless it is in debug mode, which records them.
-const ExtensionIgnoreUnknown = "x-ignore-unknown-members"
-
-// rootFlag reports whether the document extension name is set to true. Anything but a boolean is an error.
-func rootFlag(doc *openapi.Document, name string) (bool, error) {
-	if len(doc.Extensions) == 0 {
-		return false, nil
-	}
-
-	var ext map[string]any
-	if err := json.Unmarshal(doc.Extensions, &ext); err != nil {
-		return false, fmt.Errorf("%s: %w", name, err)
-	}
-
-	v, ok := ext[name]
-	if !ok {
-		return false, nil
-	}
-
-	on, ok := v.(bool)
-	if !ok {
-		return false, fmt.Errorf("%s: must be true or false", name)
-	}
-
-	return on, nil
-}
-
-// DecodeOpts is the Go expression of the options the client decodes a response with.
+// DecodeOpts is the Go expression of the options the client decodes a response with: a client that can record what the
+// specification does not know ignores such members where it does not record.
 func (doc Document) DecodeOpts() string {
-	switch {
-	case !doc.IgnoreUnknown:
-		return "jsonOpts"
-	case doc.Debug:
+	if doc.Debug {
 		return "c.decodeOpts()"
-	default:
-		return "jsonOptsLenient"
 	}
+
+	return "jsonOpts"
 }
 
 // VariantMembers is the Go literal of the members an alternative of a union declares, nil where it may hold others.

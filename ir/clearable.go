@@ -1,6 +1,8 @@
 package ir
 
 import (
+	"encoding/json/v2"
+	"fmt"
 	"slices"
 	"strings"
 
@@ -10,6 +12,30 @@ import (
 // ExtensionClearable is the document extension that, where true, lets a request body clear its members: a string be
 // sent empty, and any member that may be null be sent as null.
 const ExtensionClearable = "x-clearable"
+
+// rootFlag reports whether the document extension name is set to true. Anything but a boolean is an error.
+func rootFlag(doc *openapi.Document, name string) (bool, error) {
+	if len(doc.Extensions) == 0 {
+		return false, nil
+	}
+
+	var ext map[string]any
+	if err := json.Unmarshal(doc.Extensions, &ext); err != nil {
+		return false, fmt.Errorf("%s: %w", name, err)
+	}
+
+	v, ok := ext[name]
+	if !ok {
+		return false, nil
+	}
+
+	on, ok := v.(bool)
+	if !ok {
+		return false, fmt.Errorf("%s: must be true or false", name)
+	}
+
+	return on, nil
+}
 
 // nullableOf is the Go type T of typ, if typ is an api.Nullable[T].
 func nullableOf(typ string) (string, bool) {

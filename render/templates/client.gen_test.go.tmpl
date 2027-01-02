@@ -315,15 +315,11 @@ func TestClient_Error(t *testing.T) {
 
 			if _, err := c.{{$op.Name}}(t.Context(){{range $op.PathParams}}, {{ .ZeroVal }}{{end}}
 			{{- with $op.NilParamsExpr}}, {{ . }}{{ end -}}
-			{{ $.BodyArg $op }}); {{ if $.IgnoreUnknown }}err != nil {
-				t.Fatalf("a member the specification does not know failed the call: %v", err)
-			}
-			{{- else }}err == nil {
+			{{ $.BodyArg $op }}); err == nil {
 				t.Fatal("the package's own type accepted a member it does not declare")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
 			}
-			{{- end }}
 		})
 		{{- end }}
 		{{- with $.RefusedSuccess . }}
@@ -628,6 +624,10 @@ func TestClient_Interactions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	{{- if $.Debug }}
+
+	c.strict = true // a recording may hold nothing the specification does not know
+	{{- end }}
 	{{- end }}
 	{{- range .InteractionClients }}
 
@@ -635,6 +635,10 @@ func TestClient_Interactions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	{{- if $.Debug }}
+
+	{{ .Name }}.strict = true
+	{{- end }}
 	{{- end }}
 	{{range .InteractionCalls}}
 	{{- if .Op.SuccessReturn}}

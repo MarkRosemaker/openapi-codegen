@@ -17,9 +17,6 @@ type Document struct {
 	// Refusal is the type of the refusal the API answers with a success status in place of the data, as the document's
 	// x-refusal names it: a body that is one is returned as an error.
 	Refusal string `json:"refusal,omitzero"`
-	// IgnoreUnknown is set where the client ignores the members of a response the specification does not know, as the
-	// document's x-ignore-unknown-members says; debug mode records them all the same.
-	IgnoreUnknown bool `json:"ignoreUnknown,omitzero"`
 	// enums tells what each type holds of an enum, see [Document.UnknownEnum].
 	enums *enums
 	// RequestEnums are the enum types a request body may hold, each checked before a request is sent.

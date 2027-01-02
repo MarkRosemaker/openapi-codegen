@@ -234,6 +234,8 @@ func TestClient_Interactions(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	c.strict = true // a recording may hold nothing the specification does not know
+
 	if err := c.PatchEvent(ctx, EventPatch{
 		Title:     new(""),
 		Milestone: api.Null[int](),

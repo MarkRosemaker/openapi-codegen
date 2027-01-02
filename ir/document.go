@@ -26,11 +26,6 @@ func FromDocument(doc *openapi.Document, packageName, userAgent string, producti
 		return nil, err
 	}
 
-	ignoreUnknown, err := rootFlag(doc, ExtensionIgnoreUnknown)
-	if err != nil {
-		return nil, err
-	}
-
 	clearable, err := rootFlag(doc, ExtensionClearable)
 	if err != nil {
 		return nil, err
@@ -122,7 +117,7 @@ func FromDocument(doc *openapi.Document, packageName, userAgent string, producti
 		return nil, fmt.Errorf("paths: %w", err)
 	}
 
-	if err := paginate(operations, schemas); err != nil {
+	if err := paginate(operations, schemas, auth); err != nil {
 		return nil, fmt.Errorf("paths: %w", err)
 	}
 
@@ -173,7 +168,6 @@ func FromDocument(doc *openapi.Document, packageName, userAgent string, producti
 		Title:          title,
 		Debug:          debug,
 		Refusal:        refusalName,
-		IgnoreUnknown:  ignoreUnknown,
 		Production:     production,
 		PackageName:    packageName,
 		BaseURL:        baseURL,

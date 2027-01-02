@@ -913,6 +913,8 @@ func TestClient_Interactions(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	c.strict = true // a recording may hold nothing the specification does not know
+
 	if out, err := c.GetItem(ctx); err != nil {
 		t.Fatalf("GetItem: %v", err)
 	} else {

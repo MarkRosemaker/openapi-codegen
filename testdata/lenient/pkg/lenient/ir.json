@@ -1,6 +1,5 @@
 {
 	"debug": true,
-	"ignoreUnknown": true,
 	"requestEnums": [
 		"EventPatchState"
 	],

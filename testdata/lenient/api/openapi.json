@@ -1,8 +1,7 @@
 {
   "openapi": "3.1.0",
-  "info": {"title": "Lenient", "version": "1", "description": "What a document chooses at its root, for a client in production of an API that changes without notice. TestCodegen_TestData generates pkg/lenient from it, in debug mode, and lenient_test.go there checks what the client does. Edit them by hand."},
+  "info": {"title": "Lenient", "version": "1", "description": "A client in production of an API that changes without notice, and what a document chooses at its root. TestCodegen_TestData generates pkg/lenient from it, in debug mode, and the tests written by hand there check what the client does. Edit them by hand."},
   "servers": [{"url": "https://api.example.com"}],
-  "x-ignore-unknown-members": true,
   "x-clearable": true,
   "security": [{}, {"token": []}],
   "paths": {
