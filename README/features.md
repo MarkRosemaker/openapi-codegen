@@ -110,10 +110,6 @@ How the specification maps onto Go:
   that is an alternative of another union, there or in an `allOf`, is chosen by
   the members present, as an object is. Alternatives nothing else refers to get
   no type of their own.
-- **Shapes the type does not tell** — a `oneOf` or `anyOf` beside
-  `type: object`, without properties of its own, is the union it lists, and
-  `properties` without a `type` are those of an object. Alternatives that only
-  say which members are `required` make no union.
 - **allOf** — each part referenced by this schema alone is folded into its fields;
   a part other schemas share stays an embedded type. Properties the schema
   declares beside its `allOf` are fields too, after the parts'. A union among the parts is a
