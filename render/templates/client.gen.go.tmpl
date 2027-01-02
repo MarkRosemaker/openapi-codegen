@@ -906,7 +906,7 @@ func (c *Client) decodeOpts() json.Options {
 		return jsonOpts
 	}
 
-	return jsonOptsIgnoring
+	return {{ if .NeedsJSONHelpers }}jsonOptsIgnoring{{ else }}jsonOptsLenient{{ end }}
 }
 {{- end }}
 {{- if .Debug }}

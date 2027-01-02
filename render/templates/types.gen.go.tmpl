@@ -93,9 +93,9 @@ var jsonOpts = json.JoinOptions(
 
 
 // jsonOptsLenient is jsonOpts accepting members the specification does not know, as debug mode decodes once a strict
-// decoding failed.
+// decoding failed{{ if and .Debug (not .NeedsJSONHelpers) }}, and a client not in debug mode at once{{ end }}.
 var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false))
-{{- if .Debug }}
+{{- if and .Debug .NeedsJSONHelpers }}
 
 // jsonOptsIgnoring is jsonOpts ignoring the members the specification does not know, and forgiving nothing else, as a
 // client not in debug mode decodes.

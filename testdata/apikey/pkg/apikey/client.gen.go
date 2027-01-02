@@ -249,7 +249,7 @@ func (c *Client) decodeOpts() json.Options {
 		return jsonOpts
 	}
 
-	return jsonOptsIgnoring
+	return jsonOptsLenient
 }
 
 // do sends req and, in debug mode, records the call: to add it to the debug file right away with [WithRecording], or
