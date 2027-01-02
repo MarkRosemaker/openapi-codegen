@@ -178,6 +178,30 @@
 				}
 			],
 			"emptySuccess": true
+		},
+		{
+			"auth": "bearer",
+			"name": "SendText",
+			"description": "A body sent as it is, which debug mode does not record, text though it is.",
+			"method": "POST",
+			"pathTemplate": "/text",
+			"joinPathArgs": [
+				"\"text\""
+			],
+			"requestBody": {
+				"typeName": "io.Reader",
+				"contentType": "text/plain",
+				"required": true,
+				"raw": true
+			},
+			"responses": [
+				{
+					"statusCode": "204",
+					"goConstant": "http.StatusNoContent",
+					"description": "ok",
+					"isSuccess": true
+				}
+			]
 		}
 	],
 	"schemas": [

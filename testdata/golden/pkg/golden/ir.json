@@ -206,6 +206,20 @@
 			"joinPathArgs": [
 				"\"exports\""
 			],
+			"headerParams": [
+				{
+					"varName": "params.Accept",
+					"goName": "accept",
+					"fieldName": "Accept",
+					"jsonName": "Accept",
+					"type": "string",
+					"parseExpr": "%s",
+					"parseErrFree": true,
+					"description": "Chooses between them; where a success comes in one media type, it is ignored."
+				}
+			],
+			"hasParams": true,
+			"paramStructName": "GetExportParams",
 			"responses": [
 				{
 					"statusCode": "200",
@@ -1071,6 +1085,10 @@
 			"successReturn": {
 				"name": "Reports",
 				"isNilable": true
+			},
+			"pagination": {
+				"link": true,
+				"itemType": "string"
 			}
 		},
 		{
@@ -1095,6 +1113,11 @@
 			],
 			"successReturn": {
 				"name": "People"
+			},
+			"pagination": {
+				"link": true,
+				"itemsField": "Results",
+				"itemType": "PeopleArrayBasedPropertyValueResponsePeopleItem"
 			}
 		},
 		{
@@ -1924,6 +1947,55 @@
 						"file": true
 					}
 				]
+			},
+			"responses": [
+				{
+					"statusCode": "204",
+					"goConstant": "http.StatusNoContent",
+					"description": "ok",
+					"isSuccess": true
+				}
+			]
+		},
+		{
+			"name": "ReplaceAsset",
+			"description": "A body sent as it is, which OpenAPI 3.1 writes without a schema.",
+			"method": "PUT",
+			"pathTemplate": "/assets",
+			"joinPathArgs": [
+				"\"assets\""
+			],
+			"requestBody": {
+				"typeName": "io.Reader",
+				"contentType": "application/octet-stream",
+				"raw": true
+			},
+			"responses": [
+				{
+					"statusCode": "204",
+					"goConstant": "http.StatusNoContent",
+					"description": "ok",
+					"isSuccess": true
+				}
+			]
+		},
+		{
+			"name": "UploadAsset",
+			"description": "A body sent as it is, of a media type the caller chooses.",
+			"method": "POST",
+			"pathTemplate": "/assets",
+			"joinPathArgs": [
+				"\"assets\""
+			],
+			"requestBody": {
+				"typeName": "io.Reader",
+				"contentType": "*/*",
+				"required": true,
+				"raw": true,
+				"chooseFrom": [
+					"*/*"
+				],
+				"typeArg": "contentType"
 			},
 			"responses": [
 				{

@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json/v2"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
 	"iter"
@@ -203,6 +204,7 @@ func (c *Client) GetProfile(ctx context.Context) (LinkedData, error) {
 	u := c.baseURL.JoinPath("profile")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"text/html"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -245,6 +247,7 @@ func (c *Client) GetChannel(ctx context.Context) (*ChannelPage, error) {
 	u := c.baseURL.JoinPath("channel")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"text/html"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -283,7 +286,7 @@ func (c *Client) GetChannel(ctx context.Context) (*ChannelPage, error) {
 // One success that comes in JSON or as CSV: the method returns a struct of a field for each, named after the operation as the response is inline, of which the one the answer came in is set.
 //
 //	GET /exports
-func (c *Client) GetExport(ctx context.Context) (*GetExportOk, error) {
+func (c *Client) GetExport(ctx context.Context, params *GetExportParams) (*GetExportOk, error) {
 	u := c.baseURL.JoinPath("exports")
 	req := (&http.Request{
 		Header: http.Header{
@@ -296,6 +299,12 @@ func (c *Client) GetExport(ctx context.Context) (*GetExportOk, error) {
 		ProtoMinor: 1,
 		URL:        u,
 	}).WithContext(ctx)
+
+	if params != nil {
+		if params.Accept != "" {
+			req.Header["Accept"] = []string{params.Accept}
+		}
+	}
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {
@@ -337,6 +346,7 @@ func (c *Client) GetPage(ctx context.Context, pageID string) (*Page, error) {
 	u := c.baseURL.JoinPath("pages", escapePathSegment(pageID))
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -407,6 +417,7 @@ func (c *Client) Search(ctx context.Context, body PropertyFilter) (PageOrPartial
 	u := c.baseURL.JoinPath("search")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":       []string{"application/json"},
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
@@ -453,6 +464,7 @@ func (c *Client) GetQuote(ctx context.Context, symbol string) (*string, error) {
 	u := c.baseURL.JoinPath("quotes", escapePathSegment(symbol)+".json")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -495,6 +507,7 @@ func (c *Client) GetLatestQuote(ctx context.Context) (*string, error) {
 	u := c.baseURL.JoinPath("quotes", "latest.json")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -537,6 +550,7 @@ func (c *Client) ListVersionItems(ctx context.Context, major int) (*int, error) 
 	u := c.baseURL.JoinPath("v"+strconv.Itoa(major), "items")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -579,6 +593,7 @@ func (c *Client) ListTrialMembers(ctx context.Context, id string) ([]string, err
 	u := c.baseURL.JoinPath("trials", escapePathSegment(id), "members")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -619,6 +634,7 @@ func (c *Client) ListActiveTrials(ctx context.Context, owner string) ([]string, 
 	u := c.baseURL.JoinPath("trials", "active", escapePathSegment(owner))
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -661,6 +677,7 @@ func (c *Client) GetTrial(ctx context.Context, id string) (*Trial, error) {
 	u := c.baseURL.JoinPath("trials", escapePathSegment(id))
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -701,6 +718,7 @@ func (c *Client) UpdateUser(ctx context.Context, id string, body User) (*User, e
 	u := c.baseURL.JoinPath("users", escapePathSegment(id))
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":       []string{"application/json"},
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
@@ -807,6 +825,7 @@ func (c *Client) QueryEntries(ctx context.Context, body QueryEntries) (*QueryEnt
 	u := c.baseURL.JoinPath("entries", "query")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":       []string{"application/json"},
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
@@ -885,6 +904,7 @@ func (c *Client) ListEntries(ctx context.Context, params *ListEntriesParams) (*L
 
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -953,6 +973,7 @@ func (c *Client) CreateEntry(ctx context.Context, body Entry) (*Entry, error) {
 	u := c.baseURL.JoinPath("entries")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":       []string{"application/json"},
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
@@ -999,6 +1020,7 @@ func (c *Client) GetValue(ctx context.Context, id string) (*Value, error) {
 	u := c.baseURL.JoinPath("values", escapePathSegment(id))
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -1039,6 +1061,7 @@ func (c *Client) GetBlock(ctx context.Context, id string) (*Block, error) {
 	u := c.baseURL.JoinPath("blocks", escapePathSegment(id))
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -1079,6 +1102,7 @@ func (c *Client) CreateDatabase(ctx context.Context, body CreateDatabaseParent) 
 	u := c.baseURL.JoinPath("databases")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":       []string{"application/json"},
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
@@ -1123,6 +1147,7 @@ func (c *Client) GetProperty(ctx context.Context, id string) (*NestedValue, erro
 	u := c.baseURL.JoinPath("properties", escapePathSegment(id))
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -1160,6 +1185,11 @@ func (c *Client) GetProperty(ctx context.Context, id string) (*NestedValue, erro
 
 // GET /reports
 func (c *Client) ListReports(ctx context.Context, params ListReportsParams) (Reports, error) {
+	return c.listReportsPage(ctx, &linkedPage{}, params)
+}
+
+// listReportsPage is ListReports for the page l asks for.
+func (c *Client) listReportsPage(ctx context.Context, l *linkedPage, params ListReportsParams) (Reports, error) {
 	u := c.baseURL.JoinPath("reports")
 
 	q := make(url.Values, 10)
@@ -1204,8 +1234,13 @@ func (c *Client) ListReports(ctx context.Context, params ListReportsParams) (Rep
 
 	u.RawQuery = q.Encode()
 
+	if l.link != nil {
+		u = l.link
+	}
+
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"X-Version":  []string{params.XVersion},
 			"User-Agent": []string{c.userAgent},
 		},
@@ -1222,6 +1257,8 @@ func (c *Client) ListReports(ctx context.Context, params ListReportsParams) (Rep
 		return nil, err
 	}
 	defer rsp.Body.Close()
+
+	l.rsp = rsp
 
 	switch rsp.StatusCode {
 	case http.StatusOK:
@@ -1242,13 +1279,43 @@ func (c *Client) ListReports(ctx context.Context, params ListReportsParams) (Rep
 	}
 }
 
+// ListReportsPages yields each page of what ListReports lists, fetching the next, by the link in the response, as the one before is used up.
+// It stops when the loop breaks, and at the first error, which it yields.
+func (c *Client) ListReportsPages(ctx context.Context, params ListReportsParams) iter.Seq2[Reports, error] {
+	return paging.Linked(c.baseURL, func(u *url.URL) (Reports, *http.Response, error) {
+		l := &linkedPage{link: u}
+		out, err := c.listReportsPage(ctx, l, params)
+
+		return out, l.rsp, err
+	})
+}
+
+// ListReportsAll yields every item of what ListReports lists, fetching a page at a time. It stops when the loop
+// breaks, and at the first error, which it yields.
+func (c *Client) ListReportsAll(ctx context.Context, params ListReportsParams) iter.Seq2[string, error] {
+	return paging.Items(c.ListReportsPages(ctx, params), func(l Reports) []string {
+		return l
+	})
+}
+
 // A person is a user, itself a union, or a group: the choices of a nested union.
 //
 //	GET /people
 func (c *Client) ListPeople(ctx context.Context) (*People, error) {
+	return c.listPeoplePage(ctx, &linkedPage{})
+}
+
+// listPeoplePage is ListPeople for the page l asks for.
+func (c *Client) listPeoplePage(ctx context.Context, l *linkedPage) (*People, error) {
 	u := c.baseURL.JoinPath("people")
+
+	if l.link != nil {
+		u = l.link
+	}
+
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -1264,6 +1331,8 @@ func (c *Client) ListPeople(ctx context.Context) (*People, error) {
 		return nil, err
 	}
 	defer rsp.Body.Close()
+
+	l.rsp = rsp
 
 	switch rsp.StatusCode {
 	case http.StatusOK:
@@ -1284,11 +1353,31 @@ func (c *Client) ListPeople(ctx context.Context) (*People, error) {
 	}
 }
 
+// ListPeoplePages yields each page of what ListPeople lists, fetching the next, by the link in the response, as the one before is used up.
+// It stops when the loop breaks, and at the first error, which it yields.
+func (c *Client) ListPeoplePages(ctx context.Context) iter.Seq2[*People, error] {
+	return paging.Linked(c.baseURL, func(u *url.URL) (*People, *http.Response, error) {
+		l := &linkedPage{link: u}
+		out, err := c.listPeoplePage(ctx, l)
+
+		return out, l.rsp, err
+	})
+}
+
+// ListPeopleAll yields every item of what ListPeople lists, fetching a page at a time. It stops when the loop
+// breaks, and at the first error, which it yields.
+func (c *Client) ListPeopleAll(ctx context.Context) iter.Seq2[PeopleArrayBasedPropertyValueResponsePeopleItem, error] {
+	return paging.Items(c.ListPeoplePages(ctx), func(l *People) []PeopleArrayBasedPropertyValueResponsePeopleItem {
+		return l.Results
+	})
+}
+
 // POST /schedules
 func (c *Client) CreateSchedule(ctx context.Context, body Schedule) (*CreateScheduleCreated, error) {
 	u := c.baseURL.JoinPath("schedules")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":       []string{"application/json"},
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
@@ -1348,6 +1437,7 @@ func (c *Client) DownloadReport(ctx context.Context, format ScheduleFormat) (io.
 	u := c.baseURL.JoinPath("reports", escapePathSegment(string(format)))
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/pdf"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -1394,6 +1484,7 @@ func (c *Client) DeleteSchedule(ctx context.Context, id string) error {
 	u := c.baseURL.JoinPath("schedules", escapePathSegment(id))
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":      []string{"application/json"},
 			"Api-Version": []string{"2"},
 			"User-Agent":  []string{c.userAgent},
 		},
@@ -1503,6 +1594,7 @@ func (c *Client) GetRanges(ctx context.Context) ([]string, error) {
 	u := c.baseURL.JoinPath("ranges")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -1548,6 +1640,7 @@ func (c *Client) GetStatus(ctx context.Context) ([]byte, error) {
 	u := c.baseURL.JoinPath("status")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"text/plain"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -1900,6 +1993,106 @@ func writeSendChunkForm(form *multipart.Writer, body Chunk) error {
 	return form.Close()
 }
 
+// A body sent as it is, which OpenAPI 3.1 writes without a schema.
+//
+// body is sent as it is, with its Content-Length where it tells it, as a file does, or [send.WithLength] gives it.
+//
+//	PUT /assets
+func (c *Client) ReplaceAsset(ctx context.Context, body io.Reader) error {
+	u := c.baseURL.JoinPath("assets")
+	req := (&http.Request{
+		Header: http.Header{
+			"User-Agent": []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPut,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	// an optional body left out is sent as no body at all, nor is its type
+	if body != nil {
+		send.Reader(req, body)
+		req.Header["Content-Type"] = []string{"application/octet-stream"}
+		defer req.Body.Close()
+	}
+
+	rsp, err := c.cli.Do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusNoContent:
+		// ok
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "":
+
+			return nil
+		default:
+			return api.NewErrUnknownContentType(rsp)
+		}
+	default:
+		return api.NewErrUnknownStatusCode(rsp)
+	}
+}
+
+// A body sent as it is, of a media type the caller chooses.
+//
+// body is sent as it is, with its Content-Length where it tells it, as a file does, or [send.WithLength] gives it.
+// contentType is the media type it is sent as, of */*.
+//
+//	POST /assets
+func (c *Client) UploadAsset(ctx context.Context, contentType string, body io.Reader) error {
+	if body == nil {
+		return errors.New("body not provided")
+	}
+
+	if contentType == "" {
+		return errors.New("content type of the body not provided")
+	}
+
+	u := c.baseURL.JoinPath("assets")
+	req := (&http.Request{
+		Header: http.Header{
+			"User-Agent":   []string{c.userAgent},
+			"Content-Type": []string{contentType},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	send.Reader(req, body)
+	defer req.Body.Close()
+
+	rsp, err := c.cli.Do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusNoContent:
+		// ok
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "":
+
+			return nil
+		default:
+			return api.NewErrUnknownContentType(rsp)
+		}
+	default:
+		return api.NewErrUnknownStatusCode(rsp)
+	}
+}
+
 // One of the operations at /query, told apart by the function its key fixes, as Alpha Vantage's are: the client sends it, and the server routes on it.
 //
 //	GET /query?function=GLOBAL_QUOTE
@@ -1975,6 +2168,7 @@ func (c *Client) GetOverview(ctx context.Context, params GetOverviewParams) (*Ov
 
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -2008,6 +2202,13 @@ func (c *Client) GetOverview(ctx context.Context, params GetOverviewParams) (*Ov
 	default:
 		return nil, api.NewErrUnknownStatusCode(rsp)
 	}
+}
+
+// linkedPage is a page of a list, the first or the one at the link the page before it gave, and its response, which
+// gives the link to the next.
+type linkedPage struct {
+	link *url.URL
+	rsp  *http.Response
 }
 
 // writeFormFile writes what r reads to form as the file part name, named so too, as a server reading a part as a file

@@ -159,6 +159,7 @@ func (c *Client) ListItems(ctx context.Context) ([]string, error) {
 	u := c.baseURL.JoinPath("items")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.bearer},
 			"X-Api-Key":     []string{c.apiKey},
 			"X-Api-User":    []string{c.apiUser},
@@ -202,18 +203,14 @@ func (c *Client) ListItems(ctx context.Context) ([]string, error) {
 //
 //	GET /feed
 func (c *Client) GetFeed(ctx context.Context) ([]string, error) {
-	if c.bearer == "" {
-		return nil, errors.New("bearer token API_TOKEN not provided")
-	}
-
 	u := c.baseURL.JoinPath("feed")
 	req := (&http.Request{
 		Header: http.Header{
-			"Authorization": []string{c.bearer},
-			"X-Api-Key":     []string{c.apiKey},
-			"X-Api-User":    []string{c.apiUser},
-			"X-Client":      []string{c.client},
-			"User-Agent":    []string{c.userAgent},
+			"Accept":     []string{"application/json"},
+			"X-Api-Key":  []string{c.apiKey},
+			"X-Api-User": []string{c.apiUser},
+			"X-Client":   []string{c.client},
+			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
 		Method:     http.MethodGet,
@@ -222,6 +219,10 @@ func (c *Client) GetFeed(ctx context.Context) ([]string, error) {
 		ProtoMinor: 1,
 		URL:        u,
 	}).WithContext(ctx)
+
+	if c.bearer != "" {
+		req.Header.Set("Authorization", c.bearer)
+	}
 
 	rsp, err := c.cli.Do(req)
 	if err != nil {

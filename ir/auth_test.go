@@ -46,7 +46,7 @@ func TestFromDocument_AuthPerOperation(t *testing.T) {
 			t.Errorf("%s sends %q, want %q", op.Name, op.Auth, want[op.Name])
 		}
 
-		// optional credentials are sent all the same, and only GetFeed's are optional
+		// only GetFeed's are optional
 		if op.AuthOptional != (op.Name == "GetFeed") {
 			t.Errorf("%s: credentials optional is %v", op.Name, op.AuthOptional)
 		}

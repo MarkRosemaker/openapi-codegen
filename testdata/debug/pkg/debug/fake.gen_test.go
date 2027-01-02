@@ -7,9 +7,11 @@ package debug
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
 
 	"github.com/go-api-libs/api"
@@ -80,6 +82,13 @@ func TestFake_Unimplemented(t *testing.T) {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
 	})
+
+	t.Run("SendText", func(t *testing.T) {
+		err := c.SendText(t.Context(), strings.NewReader("body"))
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
 }
 
 // answering is a fake that answers each operation it can with success: a value of what the operation returns.
@@ -106,6 +115,10 @@ func (answering) GetPet(context.Context) (*Pet, error) {
 }
 
 func (answering) Ping(context.Context) error {
+	return nil
+}
+
+func (answering) SendText(context.Context, io.Reader) error {
 	return nil
 }
 
@@ -164,6 +177,12 @@ func TestFake_Answered(t *testing.T) {
 
 	t.Run("Ping", func(t *testing.T) {
 		if err := c.Ping(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("SendText", func(t *testing.T) {
+		if err := c.SendText(t.Context(), strings.NewReader("body")); err != nil {
 			t.Fatal(err)
 		}
 	})

@@ -1,0 +1,239 @@
+{
+	"debug": true,
+	"requestEnums": [
+		"EventPatchState"
+	],
+	"title": "Lenient",
+	"production": true,
+	"packageName": "lenient",
+	"baseURL": {
+		"scheme": "https",
+		"host": "api.example.com"
+	},
+	"userAgent": "Lenient",
+	"operations": [
+		{
+			"auth": "bearer",
+			"authOptional": true,
+			"name": "GetEvent",
+			"method": "GET",
+			"pathTemplate": "/event",
+			"joinPathArgs": [
+				"\"event\""
+			],
+			"responses": [
+				{
+					"statusCode": "200",
+					"goConstant": "http.StatusOK",
+					"description": "ok",
+					"contentType": "application/json",
+					"goType": {
+						"name": "Event"
+					},
+					"isSuccess": true
+				}
+			],
+			"successReturn": {
+				"name": "Event"
+			}
+		},
+		{
+			"auth": "bearer",
+			"name": "PatchEvent",
+			"method": "PATCH",
+			"pathTemplate": "/event",
+			"joinPathArgs": [
+				"\"event\""
+			],
+			"requestBody": {
+				"typeName": "EventPatch",
+				"contentType": "application/json",
+				"required": true
+			},
+			"responses": [
+				{
+					"statusCode": "204",
+					"goConstant": "http.StatusNoContent",
+					"description": "ok",
+					"isSuccess": true
+				}
+			]
+		}
+	],
+	"schemas": [
+		{
+			"name": "Change",
+			"description": "Its alternatives require nothing, so leniently the first would take any object.",
+			"kind": 5,
+			"unionVariants": [
+				{
+					"fieldName": "Edited",
+					"type": "Edited",
+					"members": [
+						"by"
+					],
+					"object": true
+				},
+				{
+					"fieldName": "Moved",
+					"type": "Moved",
+					"members": [
+						"by",
+						"to"
+					],
+					"object": true
+				}
+			],
+			"choices": [
+				{
+					"fieldName": "Edited",
+					"type": "Edited",
+					"members": [
+						"by"
+					],
+					"object": true
+				},
+				{
+					"fieldName": "Moved",
+					"type": "Moved",
+					"members": [
+						"by",
+						"to"
+					],
+					"object": true
+				}
+			],
+			"isOneOf": true
+		},
+		{
+			"name": "Edited",
+			"description": "Edited defines a model",
+			"fields": [
+				{
+					"name": "By",
+					"jsonName": "by",
+					"type": "string",
+					"jsonTag": "json:\"by,omitzero\""
+				}
+			]
+		},
+		{
+			"name": "Event",
+			"description": "Event defines a model",
+			"fields": [
+				{
+					"name": "ID",
+					"jsonName": "id",
+					"type": "string",
+					"jsonTag": "json:\"id\"",
+					"required": true
+				},
+				{
+					"name": "Change",
+					"jsonName": "change",
+					"type": "Change",
+					"jsonTag": "json:\"change,omitzero\"",
+					"description": "Its alternatives require nothing, so leniently the first would take any object."
+				},
+				{
+					"name": "Set",
+					"jsonName": "set",
+					"type": "EventPatch",
+					"jsonTag": "json:\"set,omitzero\""
+				}
+			],
+			"unknownEnum": "v.Set.unknownEnum()"
+		},
+		{
+			"name": "EventPatch",
+			"description": "EventPatch defines a model",
+			"fields": [
+				{
+					"name": "Title",
+					"jsonName": "title",
+					"type": "*string",
+					"jsonTag": "json:\"title,omitzero\"",
+					"description": "May be empty, so a pointer."
+				},
+				{
+					"name": "Label",
+					"jsonName": "label",
+					"type": "string",
+					"jsonTag": "json:\"label,omitzero\"",
+					"description": "May not be empty."
+				},
+				{
+					"name": "Milestone",
+					"jsonName": "milestone",
+					"type": "api.Nullable[int]",
+					"jsonTag": "json:\"milestone,omitzero\""
+				},
+				{
+					"name": "State",
+					"jsonName": "state",
+					"type": "api.Nullable[EventPatchState]",
+					"jsonTag": "json:\"state,omitzero\""
+				},
+				{
+					"name": "Owner",
+					"jsonName": "owner",
+					"type": "api.Nullable[string]",
+					"jsonTag": "json:\"owner\"",
+					"description": "Required, so null where it is not set.",
+					"required": true
+				},
+				{
+					"name": "Parent",
+					"jsonName": "parent",
+					"type": "api.Nullable[*EventPatch]",
+					"jsonTag": "json:\"parent,omitzero\"",
+					"description": "Holds itself, so through a pointer."
+				}
+			],
+			"unknownEnum": "v.State.Ptr() != nil && !v.State.Ptr().Valid() ||\nv.Parent.Value() != nil && v.Parent.Value().unknownEnum()"
+		},
+		{
+			"name": "EventPatchState",
+			"description": "EventPatchState defines a model",
+			"kind": 1,
+			"type": "string",
+			"enumValues": [
+				{
+					"goName": "EventPatchStateOpen",
+					"value": "open",
+					"literal": "\"open\""
+				},
+				{
+					"goName": "EventPatchStateClosed",
+					"value": "closed",
+					"literal": "\"closed\""
+				}
+			]
+		},
+		{
+			"name": "Moved",
+			"description": "Moved defines a model",
+			"fields": [
+				{
+					"name": "By",
+					"jsonName": "by",
+					"type": "string",
+					"jsonTag": "json:\"by,omitzero\""
+				},
+				{
+					"name": "To",
+					"jsonName": "to",
+					"type": "string",
+					"jsonTag": "json:\"to,omitzero\""
+				}
+			]
+		}
+	],
+	"security": {
+		"bearer": {
+			"name": "LENIENT_TOKEN"
+		},
+		"default": "bearer",
+		"optional": true
+	}
+}

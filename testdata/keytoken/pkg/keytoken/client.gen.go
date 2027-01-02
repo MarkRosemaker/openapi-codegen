@@ -104,6 +104,7 @@ func (c *Client) GetTrending(ctx context.Context) (*Count, error) {
 	u := c.baseURL.JoinPath("trending")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -150,6 +151,7 @@ func (c *Client) GetMovies(ctx context.Context) (*Count, error) {
 	u := c.baseURL.JoinPath("movies")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -204,6 +206,7 @@ func (c *Client) GetWatched(ctx context.Context) (*Count, error) {
 	u := c.baseURL.JoinPath("watched")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,

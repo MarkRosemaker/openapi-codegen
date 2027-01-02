@@ -12,7 +12,7 @@ require (
 	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261231230201-3aed6217909b
 	github.com/MarkRosemaker/ordmap v0.0.0-20261231230138-627710b0a0f7
 	github.com/ettle/strcase v0.2.0
-	github.com/go-api-libs/api v0.0.0-20270102020838-b5139a4b0365
+	github.com/go-api-libs/api v0.0.0-20270102023107-7d1d82845029
 	github.com/spf13/afero v1.16.1
 )
 

@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -30,7 +31,7 @@ type Service interface {
 	GetStatement(ctx context.Context, params *GetStatementParams) (*Statement, error)
 	GetProfile(ctx context.Context) (LinkedData, error)
 	GetChannel(ctx context.Context) (*ChannelPage, error)
-	GetExport(ctx context.Context) (*GetExportOk, error)
+	GetExport(ctx context.Context, params *GetExportParams) (*GetExportOk, error)
 	GetPage(ctx context.Context, pageID string) (*Page, error)
 	Search(ctx context.Context, body PropertyFilter) (PageOrPartials, error)
 	GetQuote(ctx context.Context, symbol string) (*string, error)
@@ -60,6 +61,8 @@ type Service interface {
 	QueryStyles(ctx context.Context, page int, params QueryStylesParams) error
 	CreateView(ctx context.Context, body CreateView) error
 	SendChunk(ctx context.Context, body *Chunk) error
+	ReplaceAsset(ctx context.Context, body io.Reader) error
+	UploadAsset(ctx context.Context, contentType string, body io.Reader) error
 	GetGlobalQuote(ctx context.Context, params GetGlobalQuoteParams) error
 	GetOverview(ctx context.Context, params GetOverviewParams) (*Overview, error)
 }
@@ -216,7 +219,15 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			ctx := r.Context()
 			l.DebugContext(ctx, "called")
 
-			res, err := svc.GetExport(ctx)
+			params, err := parseGetExportArgs(r)
+			if err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			res, err := svc.GetExport(ctx, &params)
 			if err != nil {
 				writeError(ctx, l, w, err)
 				return
@@ -1176,6 +1187,57 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 	}
 
 	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/assets")
+		l := slog.Default().With(slog.String("method", "PUT"), slog.String("path", path), slog.String("function", "ReplaceAsset"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			// the body is optional: a request without one passes none
+			var body io.Reader
+			if r.ContentLength != 0 {
+				body = r.Body
+			}
+
+			if err := svc.ReplaceAsset(ctx, body); err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.WriteHeader(http.StatusNoContent)
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("PUT %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/assets")
+		l := slog.Default().With(slog.String("method", "POST"), slog.String("path", path), slog.String("function", "UploadAsset"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			contentType := r.Header.Get("Content-Type")
+			body := r.Body
+
+			if err := svc.UploadAsset(ctx, contentType, body); err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.WriteHeader(http.StatusNoContent)
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("POST %s", path), handle)
+	}
+
+	{
 		path := fmt.Sprintf("%s%s", pathPrefix, "/query")
 		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "GetGlobalQuote"))
 
@@ -1362,6 +1424,14 @@ func parseGetStatementArgs(req *http.Request) (params GetStatementParams, err er
 
 	if s := query.Get("q"); s != "" {
 		params.CMYKCode = s
+	}
+	return params, nil
+}
+
+// parseGetExportArgs reads the parameters of GetExport from req.
+func parseGetExportArgs(req *http.Request) (params GetExportParams, err error) {
+	if s := req.Header.Get("Accept"); s != "" {
+		params.Accept = s
 	}
 	return params, nil
 }
@@ -1914,6 +1984,8 @@ func readSendChunkForm(req *http.Request, body *Chunk) error {
 func writeError(ctx context.Context, l *slog.Logger, w http.ResponseWriter, err error) {
 	if r, ok := errors.AsType[*server.Reply](err); ok {
 		l.DebugContext(ctx, "reply", slog.String("error", err.Error()))
+
+		maps.Copy(w.Header(), r.Header)
 
 		if r.Body == nil {
 			w.WriteHeader(r.Code)

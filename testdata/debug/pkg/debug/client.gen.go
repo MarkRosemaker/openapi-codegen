@@ -10,6 +10,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -17,6 +18,7 @@ import (
 
 	"github.com/MarkRosemaker/cassette"
 	"github.com/go-api-libs/api"
+	"github.com/go-api-libs/api/send"
 )
 
 const defaultUserAgent = "Debug"
@@ -43,6 +45,8 @@ type Client struct {
 	record bool
 	// The file debug mode adds the calls it cannot decode to, defaultDebugFile if empty
 	debugFile string
+	// Fail on a member the specification does not know, as the tests do to hold the recordings to it
+	strict bool
 }
 
 // ClientOption configures a [Client].
@@ -120,6 +124,7 @@ func (c *Client) GetItem(ctx context.Context) (*Item, error) {
 	u := c.baseURL.JoinPath("item")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.bearer},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -143,7 +148,7 @@ func (c *Client) GetItem(ctx context.Context) (*Item, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Item
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -165,7 +170,7 @@ func (c *Client) GetItem(ctx context.Context) (*Item, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Problem
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -187,6 +192,7 @@ func (c *Client) GetSessionItem(ctx context.Context, sessionID string) (*Item, e
 	u := c.baseURL.JoinPath("sessions", escapePathSegment(sessionID), "item")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.bearer},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -210,7 +216,7 @@ func (c *Client) GetSessionItem(ctx context.Context, sessionID string) (*Item, e
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Item
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -237,6 +243,7 @@ func (c *Client) ListItems(ctx context.Context) (Items, error) {
 	u := c.baseURL.JoinPath("items")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.bearer},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -260,7 +267,7 @@ func (c *Client) ListItems(ctx context.Context) (Items, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Items
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -287,6 +294,7 @@ func (c *Client) GetBlock(ctx context.Context) (*Block, error) {
 	u := c.baseURL.JoinPath("block")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.bearer},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -310,7 +318,7 @@ func (c *Client) GetBlock(ctx context.Context) (*Block, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Block
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -337,6 +345,7 @@ func (c *Client) GetPet(ctx context.Context) (*Pet, error) {
 	u := c.baseURL.JoinPath("pet")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.bearer},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -360,7 +369,7 @@ func (c *Client) GetPet(ctx context.Context) (*Pet, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Pet
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -389,6 +398,7 @@ func (c *Client) Ping(ctx context.Context) error {
 	u := c.baseURL.JoinPath("ping")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.bearer},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -412,11 +422,60 @@ func (c *Client) Ping(ctx context.Context) error {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out struct{}
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return err
 				}
 			}
+
+			return nil
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// A body sent as it is, which debug mode does not record, text though it is.
+//
+// body is sent as it is, with its Content-Length where it tells it, as a file does, or [send.WithLength] gives it.
+//
+//	POST /text
+func (c *Client) SendText(ctx context.Context, body io.Reader) error {
+	if body == nil {
+		return errors.New("body not provided")
+	}
+
+	u := c.baseURL.JoinPath("text")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"text/plain"},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	send.Reader(req, body)
+	defer req.Body.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusNoContent:
+		// ok
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "":
 
 			return nil
 		default:
@@ -439,6 +498,16 @@ func escapePathSegment(s string) string {
 	}
 }
 
+// decodeOpts are the options a response is decoded with. In debug mode they are strict, as what the specification does
+// not know is recorded; otherwise a member it does not know is ignored.
+func (c *Client) decodeOpts() json.Options {
+	if c.debug || c.strict {
+		return jsonOpts
+	}
+
+	return jsonOptsIgnoring
+}
+
 // do sends req and, in debug mode, records the call: to add it to the debug file right away with [WithRecording], or
 // for [Client.keep] to add should the client not decode the response.
 // credentials are the values of the path parameters named as a credential, which it masks in the path it records.
@@ -448,7 +517,7 @@ func (c *Client) do(req *http.Request, credentials ...string) (*http.Response, *
 		return rsp, nil, err
 	}
 
-	recReq, err := cassette.NewRequest(req)
+	recReq, err := send.Record(req)
 	if err != nil {
 		return nil, nil, fmt.Errorf("recording request: %w", err)
 	}

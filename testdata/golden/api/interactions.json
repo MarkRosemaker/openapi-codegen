@@ -369,6 +369,19 @@
 	},
 	{
 		"request": {
+			"method": "POST",
+			"url": "https://api.example.com/v1/assets",
+			"header": {
+				"Content-Type": "image/png"
+			},
+			"bodyOmitted": true
+		},
+		"response": {
+			"statusCode": 204
+		}
+	},
+	{
+		"request": {
 			"method": "GET",
 			"url": "https://mirror.example.org/imitation/v2/pages/q"
 		},

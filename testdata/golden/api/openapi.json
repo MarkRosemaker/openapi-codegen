@@ -115,6 +115,14 @@
       "get": {
         "operationId": "getExport",
         "description": "One success that comes in JSON or as CSV: the method returns a struct of a field for each, named after the operation as the response is inline, of which the one the answer came in is set.",
+        "parameters": [
+          {
+            "name": "Accept",
+            "in": "header",
+            "description": "Chooses between them; where a success comes in one media type, it is ignored.",
+            "schema": { "type": "string" }
+          }
+        ],
         "responses": {
           "200": {
             "description": "The export, as a link to it or as CSV",
@@ -837,6 +845,14 @@
         "responses": {
           "200": {
             "description": "ok",
+            "headers": {
+              "Link": {
+                "description": "The next page of a bare list.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -855,6 +871,14 @@
         "responses": {
           "200": {
             "description": "ok",
+            "headers": {
+              "Link": {
+                "description": "The next page of an object that holds one.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1409,6 +1433,42 @@
             "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/Chunk"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/assets": {
+      "put": {
+        "operationId": "replaceAsset",
+        "description": "A body sent as it is, which OpenAPI 3.1 writes without a schema.",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {}
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "ok"
+          }
+        }
+      },
+      "post": {
+        "operationId": "uploadAsset",
+        "description": "A body sent as it is, of a media type the caller chooses.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "*/*": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
               }
             }
           }

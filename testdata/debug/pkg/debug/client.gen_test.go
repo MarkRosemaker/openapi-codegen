@@ -15,6 +15,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/MarkRosemaker/cassette"
@@ -856,6 +857,49 @@ func TestClient_Error(t *testing.T) {
 			}
 		})
 	})
+
+	t.Run("SendText", func(t *testing.T) {
+		t.Setenv("DEBUG_TOKEN", "**************************************************")
+
+		t.Run("transport error", func(t *testing.T) {
+			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
+				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
+			)}))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if err := c.SendText(t.Context(), strings.NewReader("body")); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, io.EOF) {
+				t.Fatalf("want: %v, got: %v", io.EOF, err)
+			}
+		})
+
+		t.Run("unknown status code", func(t *testing.T) {
+			srv := apitest.NewServer(t, http.StatusTeapot)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if err := c.SendText(t.Context(), strings.NewReader("body")); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if apiErr.Err != api.ErrUnknownStatusCode {
+				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
+			} else if apiErr.Response.StatusCode != http.StatusTeapot {
+				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
+			}
+		})
+	})
 }
 
 func TestClient_Interactions(t *testing.T) {
@@ -868,6 +912,8 @@ func TestClient_Interactions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	c.strict = true // a recording may hold nothing the specification does not know
 
 	if out, err := c.GetItem(ctx); err != nil {
 		t.Fatalf("GetItem: %v", err)

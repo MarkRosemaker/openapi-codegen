@@ -22,6 +22,7 @@ type Service interface {
 	GetBlock(ctx context.Context) (*Block, error)
 	GetPet(ctx context.Context) (*Pet, error)
 	Ping(ctx context.Context) error
+	SendText(ctx context.Context, body io.Reader) error
 }
 
 // RegisterService registers a [Service] with an [*http.ServeMux].
@@ -189,6 +190,29 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 				l.ErrorContext(ctx, "write error", slog.String("error", err.Error()))
 				return
 			}
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("POST %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/text")
+		l := slog.Default().With(slog.String("method", "POST"), slog.String("path", path), slog.String("function", "SendText"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			body := r.Body
+
+			if err := svc.SendText(ctx, body); err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.WriteHeader(http.StatusNoContent)
 
 			l.DebugContext(ctx, "success")
 		}

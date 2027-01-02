@@ -2,18 +2,21 @@
 //
 // It pins how a client in debug mode decodes what the specification does not
 // know yet: it records the interaction, then decodes again without rejecting
-// unknown members, and fails only if that fails too.
+// unknown members, and fails only if that fails too. Without debug mode, it
+// ignores them and records nothing.
 
 package debug
 
 import (
 	"encoding/json/jsontext"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/MarkRosemaker/cassette"
@@ -104,15 +107,15 @@ func TestDebug_Lenient(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Chdir(t.TempDir())
 
-			strict, err := NewClient(WithBaseURL(serve(t, tc.body)), WithBearer("token"))
+			plain, err := NewClient(WithBaseURL(serve(t, tc.body)), WithBearer("token"))
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if _, err := tc.call(strict); err == nil {
-				t.Fatal("without debug: decoded, want the unknown member refused")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("without debug: got %T, want *api.DecodingError", err)
+			if v, err := tc.call(plain); err != nil {
+				t.Fatalf("without debug: %v, want the unknown member ignored", err)
+			} else if !tc.check(v) {
+				t.Errorf("without debug: got %+v", v)
 			}
 
 			if ias := recorded(t); len(ias) != 0 {
@@ -209,6 +212,44 @@ func TestDebug_CredentialInPath(t *testing.T) {
 
 	if got, want := ias[0].Request.URL.Path, "/sessions/************/item"; got != want {
 		t.Errorf("recorded %s, want %s", got, want)
+	}
+}
+
+// TestDebug_RawBody records a call whose body is sent as it is, which may be large: that there was one, not what it held.
+func TestDebug_RawBody(t *testing.T) {
+	path := t.TempDir() + "/recorded.json"
+
+	var got string
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		got = string(b)
+
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer srv.Close()
+
+	u, err := url.Parse(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	c, err := NewClient(WithBaseURL(u), WithBearer("token"), WithRecording, WithDebugFile(path))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := c.SendText(t.Context(), strings.NewReader("a large text")); err != nil || got != "a large text" {
+		t.Fatalf("sent %q, %v", got, err)
+	}
+
+	ias, err := cassette.InteractionsReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if req := ias[0].Request; req.Body != nil || !req.BodyOmitted {
+		t.Errorf("recorded the body %s, omitted: %t", req.Body, req.BodyOmitted)
 	}
 }
 

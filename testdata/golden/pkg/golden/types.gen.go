@@ -204,6 +204,12 @@ type GetStatementParams struct {
 	CMYKCode string
 }
 
+// GetExportParams holds the query parameters for GetExport.
+type GetExportParams struct {
+	// Chooses between them; where a success comes in one media type, it is ignored.
+	Accept string
+}
+
 // ListEntriesParams holds the query parameters for ListEntries.
 type ListEntriesParams struct {
 	StartCursor uuid.UUID

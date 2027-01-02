@@ -47,6 +47,8 @@
  *   window.API.queryStyles(page);
  *   window.API.createView();
  *   window.API.sendChunk();
+ *   window.API.replaceAsset();
+ *   window.API.uploadAsset();
  *   window.API.getGlobalQuote();
  *   const result = await window.API.getOverview();
  **/
@@ -355,6 +357,20 @@ window.API = {
         method: "POST",
         body: formData(body),
         operationId: "SendChunk",
+    }),
+    // PUT /assets
+    replaceAsset: (body) => apiFetch("/assets", {
+        method: "PUT",
+        body: body,
+        headers: { "Content-Type": "application/octet-stream" },
+        operationId: "ReplaceAsset",
+    }),
+    // POST /assets
+    uploadAsset: (contentType, body) => apiFetch("/assets", {
+        method: "POST",
+        body: body,
+        headers: { "Content-Type": contentType },
+        operationId: "UploadAsset",
     }),
     // GET /query?function=GLOBAL_QUOTE
     getGlobalQuote: (params = {}) => {

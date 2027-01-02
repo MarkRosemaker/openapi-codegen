@@ -38,7 +38,7 @@ func (UnimplementedService) GetChannel(context.Context) (*ChannelPage, error) {
 }
 
 // GetExport answers 501 Not Implemented.
-func (UnimplementedService) GetExport(context.Context) (*GetExportOk, error) {
+func (UnimplementedService) GetExport(context.Context, *GetExportParams) (*GetExportOk, error) {
 	return nil, unimplemented("GetExport")
 }
 
@@ -185,6 +185,16 @@ func (UnimplementedService) CreateView(context.Context, CreateView) error {
 // SendChunk answers 501 Not Implemented.
 func (UnimplementedService) SendChunk(context.Context, *Chunk) error {
 	return unimplemented("SendChunk")
+}
+
+// ReplaceAsset answers 501 Not Implemented.
+func (UnimplementedService) ReplaceAsset(context.Context, io.Reader) error {
+	return unimplemented("ReplaceAsset")
+}
+
+// UploadAsset answers 501 Not Implemented.
+func (UnimplementedService) UploadAsset(context.Context, string, io.Reader) error {
+	return unimplemented("UploadAsset")
 }
 
 // GetGlobalQuote answers 501 Not Implemented.

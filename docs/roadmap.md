@@ -24,6 +24,13 @@ Query parameters are written in every style OpenAPI defines. A path parameter
 is still a single value, with no `label` or `matrix` style and no array or
 object, and a header parameter likewise.
 
+## Paging by link with a key in the query
+
+An operation that sends its API key in the query gets no iterators by `Link`
+header: the link may hold the key too, so following it as it is would send the
+key twice, or one the link gave. Taking it out of the link first would do. No
+library needs it yet.
+
 ## Parts of a specification passed over in silence
 
 Each of these generates code that does not do what the specification says,
@@ -32,8 +39,15 @@ without an error:
 - **A map's values that may be null** read as their zero value: a number's null
   is a 0, where a field or a list's item is a pointer.
 - **Request bodies that are neither JSON nor `multipart/form-data`**, such as
-  `application/x-www-form-urlencoded`, `text/plain` or a file of
-  `application/octet-stream`, are sent as JSON under the media type declared.
+  `application/x-www-form-urlencoded` or a `text/plain` whose schema is not
+  `binary`, are sent as JSON under the media type declared.
+- **Several kinds of text in one answer**, as GitHub's file contents come as
+  JSON, `application/vnd.github.raw+json`, which is the file itself, a diff or a
+  patch. An answer holds one text at most, a media type that is neither JSON,
+  XML nor text is left out of it, and one that ends in `+json` is decoded as
+  JSON, into a field no caller can reach where its schema is a string. Each
+  wants a field of its own, as it came; an `Accept` parameter chooses between
+  them already.
 - **Cookie parameters** are left out, required ones too. Only an `apiKey`
   scheme's cookie is sent.
 - **Security schemes of type `oauth2`, `openIdConnect` and `mutualTLS`** are

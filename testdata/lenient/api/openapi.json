@@ -1,0 +1,32 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Lenient", "version": "1", "description": "A client in production of an API that changes without notice, and what a document chooses at its root. TestCodegen_TestData generates pkg/lenient from it, in debug mode, and the tests written by hand there check what the client does. Edit them by hand."},
+  "servers": [{"url": "https://api.example.com"}],
+  "x-clearable": true,
+  "security": [{}, {"token": []}],
+  "paths": {
+    "/event": {"get": {"operationId": "getEvent", "responses": {
+      "200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Event"}}}}
+    }},
+    "patch": {"operationId": "patchEvent", "security": [{"token": []}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EventPatch"}}}}, "responses": {
+      "204": {"description": "ok"}
+    }}}
+  },
+  "components": {
+    "securitySchemes": {"token": {"type": "http", "scheme": "bearer"}},
+    "schemas": {
+      "Event": {"type": "object", "required": ["id"], "properties": {"id": {"type": "string"}, "change": {"$ref": "#/components/schemas/Change"}, "set": {"$ref": "#/components/schemas/EventPatch"}}},
+      "EventPatch": {"type": "object", "required": ["owner"], "properties": {
+        "title": {"type": "string", "description": "May be empty, so a pointer."},
+        "label": {"type": "string", "minLength": 1, "description": "May not be empty."},
+        "milestone": {"type": ["integer", "null"]},
+        "state": {"oneOf": [{"type": "string", "enum": ["open", "closed"]}, {"type": "null"}]},
+        "owner": {"type": ["string", "null"], "description": "Required, so null where it is not set."},
+        "parent": {"oneOf": [{"$ref": "#/components/schemas/EventPatch"}, {"type": "null"}], "description": "Holds itself, so through a pointer."}
+      }},
+      "Change": {"description": "Its alternatives require nothing, so leniently the first would take any object.", "oneOf": [{"$ref": "#/components/schemas/Edited"}, {"$ref": "#/components/schemas/Moved"}]},
+      "Edited": {"type": "object", "properties": {"by": {"type": "string"}}},
+      "Moved": {"type": "object", "properties": {"by": {"type": "string"}, "to": {"type": "string"}}}
+    }
+  }
+}
